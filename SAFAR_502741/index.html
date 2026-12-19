@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAFAR Bus Terminal Assistant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Questions and accessibility">
+    <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2v2h-2v-2H8v2H6v-2a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zm1 3v5h12V7H6zm2 7.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm8 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></div>
+      <h2 class="side-title">Travel helper</h2>
+    </div>
+    <p class="group">Ask</p>
+    <div id="intents" class="intents"></div>
+    <div id="access" class="access" hidden></div>
+  </nav>
+  <main class="main">
+    <header class="top">
+      <div class="title-block">
+        <h1 id="title-line"><span class="app-name">SAFAR</span></h1>
+        <p class="byline" id="byline">SAFAR-26 by Shehroz Riaz and Aliyan Zulfiqar, CMS ID 502741 and 479753</p>
+      </div>
+      <div class="top-right">
+        <div id="tools" class="tools" role="toolbar" aria-label="Scene controls"></div>
+        <p class="clock" id="live-time" aria-label="Scene time">10:00</p>
+      </div>
+    </header>
+    <div class="chips" id="facts"></div>
+    <div class="content">
+      <div class="stage">
+        <figure class="stage-frame">
+          <canvas id="scene" width="800" height="500">This page needs WebGL.</canvas>
+          <span id="depth-flag" class="flag" hidden>Depth test off</span>
+          <pre id="pause-box" hidden></pre>
+        </figure>
+        <div class="scene-bar" role="group" aria-label="Time of day and weather">
+          <div class="seg" id="time-chips" role="group" aria-label="Time of day"></div>
+          <div class="seg" id="weather-chips" role="group" aria-label="Weather"></div>
+        </div>
+      </div>
+      <aside class="rail" aria-label="Live information">
+        <section class="widget now" aria-live="polite">
+          <h3 class="widget-title">Right now</h3>
+          <p id="live-bus" class="now-text"></p>
+          <p class="meter-label"><span>Walking slowly</span><strong id="live-slow"></strong></p>
+          <div id="meter-bars" class="bars" aria-hidden="true"></div>
+        </section>
+        <section class="widget">
+          <h3 class="widget-title">Departures</h3>
+          <ol id="departures" class="dep-list"></ol>
+        </section>
+        <section class="widget">
+          <div class="widget-head">
+            <h3 class="widget-title">Answers</h3>
+            <button id="undo" type="button" class="undo"><span class="icon-slot" aria-hidden="true"></span>Undo</button>
+          </div>
+          <div id="chat" class="chat" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="settings.js"></script>
+<script src="math.js"></script>
+<script src="scene.js"></script>
+<script src="props.js"></script>
+<script src="world.js"></script>
+<script src="weather.js"></script>
+<script src="hall.js"></script>
+<script src="buses.js"></script>
+<script src="busmotion.js"></script>
+<script src="board.js"></script>
+<script src="crowd.js"></script>
+<script src="access.js"></script>
+<script src="panel.js"></script>
+<script src="post.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
