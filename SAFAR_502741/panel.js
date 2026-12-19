@@ -244,6 +244,7 @@ function addChat(question, reply) {
   r.className = "reply"; r.textContent = reply;
   chat.prepend(r); chat.prepend(q);
   while (chat.children.length > SETTINGS.chatLines * 2) chat.removeChild(chat.lastChild);
+  speakText(reply);
 }
 
 // Sets the panel font size from the text size level (normal, large, extra large) and
