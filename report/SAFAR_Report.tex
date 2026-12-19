@@ -1,0 +1,364 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../presentation/img/}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\emergencystretch=1.5em
+\definecolor{brand}{HTML}{247CA8}
+\definecolor{ink}{HTML}{1A1A1A}
+\newcommand{\todo}[1]{\fbox{\parbox{0.9\columnwidth}{\small\textbf{To fill in after the real test sessions:} #1}}}
+
+\begin{document}
+
+\title{SAFAR-26: A Bus Terminal Assistant that Answers Travellers' Questions as Changes in a Live WebGL Scene}
+
+\author{\IEEEauthorblockN{Shehroz Riaz (CMS 502741) \quad Aliyan Zulfiqar (CMS 479753)}
+\IEEEauthorblockA{HCI and Computer Graphics, End Semester Project\\
+Department of Computer Sciences, NUST Balochistan Campus (NBC), Quetta\\
+Code: \url{https://github.com/zorhehs/hci-safar26}\\
+Figma: \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}}}
+
+\maketitle
+
+\begin{abstract}
+A bus terminal hall is loud and crowded, and many of its travellers are tired, old or first-time visitors who cannot read small text. SAFAR-26 is a traveller assistant for such a hall. It has two parts that share one state: a live 3D view of the terminal for the control-room screen, and a panel of plain buttons for the traveller. Each button gives a short written answer and changes the scene to match it, so a traveller can check the answer with their eyes. The 3D view is written in plain WebGL~1 with our own shaders and matrix functions and no library. A 2D control board in one corner is drawn pixel by pixel with Bresenham lines, the midpoint circle and a scanline fill. About thirty passengers move as a flock, buses arrive on a fixed timetable, and the sun, the sky, a lamp and the board clock all follow one scene hour. We designed for an elderly traveller going to Lahore, bay 4. Because of that persona the panel has three text sizes and seven accessibility switches. The program has 243 functions, none longer than 40 lines, and holds every tunable number in one settings object. This paper describes the design, the algorithms and the checks we ran. It also describes the usability study we use to evaluate the design; its results are filled in from the real sessions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+human-computer interaction, accessibility, WebGL, computer graphics, flocking, usability
+\end{IEEEkeywords}
+
+\section{Introduction}
+A bus terminal is a hard place to find information. The hall is loud, announcements are hard to hear, and staff cannot answer every question. Many travellers are first-timers: a grandmother going to a wedding, a student with two bags, a mother with three children, a worker who cannot read English. They wander between bays, miss buses and crowd the aisles.
+
+The brief for this project asks for two things. The first is a \emph{traveller assistant}, a simple app that answers the questions travellers ask most. The second is a live 3D view of the terminal for the control room, with buses, stalls, guides and moving crowds. The link between the two is the core idea of our design: \emph{every answer is also a change in the picture}. When the assistant says ``Your bus uses Bay 4'', the bay pulses and a route appears on the board. When it says ``13 people are walking slowly'', the people are coloured by speed.
+
+This paper makes four contributions:
+\begin{itemize}
+\item a persona-driven design of the assistant, with six testable requirements, six intents and a full accessibility panel (Sections~\ref{sec:users} and~\ref{sec:panel});
+\item a plain WebGL~1 terminal scene with a pixel-drawn 2D board, a bus timetable, a flocking crowd, depth, Gouraud shading and a sun, a lamp and a sky that follow one hour (Section~\ref{sec:scene});
+\item a set of smoothing rules that keep numbers and movement steady, found by looking for the cause of visible lag (Section~\ref{sec:smooth});
+\item the checks we ran on the code and the usability study we use to evaluate the design (Section~\ref{sec:eval}).
+\end{itemize}
+
+\section{Background}
+\subsection{Design principles}
+Norman describes how people act in terms of seven stages, from forming a goal to comparing the result with it, and names two gaps: the gulf of execution (how to do it) and the gulf of evaluation (did it work)~\cite{norman}. His principles of visibility, feedback, mapping, constraints, consistency and signifiers are the checklist we used to design the panel. For accessibility we followed the ideas of the Web Content Accessibility Guidelines~\cite{wcag}, mainly the contrast ratio of at least 4.5:1 for normal text.
+
+\subsection{Graphics methods}
+The 2D board uses methods that draw one pixel at a time. Bresenham's algorithm draws a line with integer arithmetic only~\cite{bresenham}. The midpoint method draws a circle by walking one octant and mirroring it. A scanline fill colours a polygon one horizontal row at a time. The 3D scene uses Gouraud shading~\cite{gouraud}, where light is calculated at each vertex and blended across the face, and a depth buffer so that near surfaces hide far ones. The crowd follows the boids model of Reynolds, with separation, alignment and cohesion rules~\cite{reynolds}.
+
+\subsection{Usability measures}
+The System Usability Scale (SUS) is a ten-question form that gives one score from 0 to 100~\cite{sus}. Odd items score the answer minus one, even items score five minus the answer, and the sum is multiplied by 2.5. A study with five users finds most of the major problems but not all of them~\cite{nielsen}.
+
+\section{Users and Requirements}\label{sec:users}
+\subsection{Four kinds of traveller}
+The brief names four groups. A \emph{family traveller} has children, heavy bags and one free hand. An \emph{elderly traveller} finds small text hard, may not use a smartphone with confidence and tires quickly. A \emph{student or worker} knows phones and wants a fast answer. A \emph{low-literacy traveller} knows numbers and symbols better than words. We chose the elderly traveller, because the limits of this group push the design hardest: text size, the number of steps and the speed of the interface.
+
+\subsection{Registered choices}
+Table~\ref{tab:choices} shows our registered choices. White text on the brand colour HSL(200, 65\%, 40\%), which is rgb(36, 124, 168), has a contrast ratio of 4.64:1, above the 4.5:1 limit.
+
+\begin{table}[t]
+\caption{Registered choices (all in \code{settings.js})}\label{tab:choices}
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Persona & Elderly traveller\\
+Destination city & Lahore (\code{myCity})\\
+Bay & 4 (\code{myBay})\\
+Brand colour & HSL(200, 65\%, 40\%)\\
+Contrast, white on brand & 4.64:1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Problem statement and requirements}
+\emph{Problem.} Elderly and first-time travellers in a loud terminal cannot easily find the bay of their bus, so they miss buses and add to the crowd. A simple assistant that also shows its answers on a big screen can lower that risk.
+
+The six requirements are written so that each can be tested.
+\begin{enumerate}
+\item[R1] A traveller can find the bay of their bus in at most two taps.
+\item[R2] Every answer is shown in the scene as well as in words.
+\item[R3] The text size can be raised to at least 22~px in at most two taps.
+\item[R4] Every answer except ``Start again'' can be undone with one tap.
+\item[R5] Colour is never the only signal: slow walkers are also counted in text and shown as bars.
+\item[R6] Every control can be reached and used with Tab and Enter and has a text label.
+\end{enumerate}
+R3, R5 and R6 are the accessibility requirements.
+
+\section{The Terminal Scene}\label{sec:scene}
+\subsection{Structure}
+The program is a folder of plain JavaScript files that opens by double-clicking \code{index.html}. It makes no network call and uses no library. Fig.~\ref{fig:arch} shows how the files relate. Every number that may be changed (counts, speeds, weights, timings, colours, the start hour) is a key of one \code{SETTINGS} object in \code{settings.js}; it has 489 keys. The code has 243 functions in 3\,817 lines of JavaScript. Each function has a comment above it that says what it does, its inputs and its outputs, and none is longer than 40 lines.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+box/.style={draw=brand,rounded corners=2pt,fill=white,minimum height=0.55cm,align=center,inner sep=2pt},
+lab/.style={font=\tiny,text=ink!70}]
+\node[box,minimum width=7.6cm] (set) {settings.js: one \code{SETTINGS} object (489 keys)};
+\node[box,below=0.5cm of set.south west,anchor=north west,minimum width=2.4cm] (world) {world, hall, props,\\buses, busmotion, weather};
+\node[box,right=0.2cm of world,minimum width=2.4cm] (crowd) {crowd.js\\(flock, guides, gait)};
+\node[box,right=0.2cm of crowd,minimum width=2.4cm] (panel) {panel.js, access.js\\(intents, Undo, options)};
+\node[box,below=0.55cm of world,minimum width=2.4cm] (scene) {scene.js\\(shaders, meshes, light)};
+\node[box,below=0.55cm of crowd,minimum width=2.4cm] (post) {post.js\\(glow, soft focus)};
+\node[box,below=0.55cm of panel,minimum width=2.4cm] (board) {board.js\\(2D board, pixels)};
+\node[box,below=0.5cm of post,minimum width=3.4cm,fill=brand!10] (canvas) {canvas 800$\times$500};
+\draw[->] (world) -- (scene);
+\draw[->] (crowd) -- (scene);
+\draw[->] (scene) -- (post);
+\draw[->] (post) -- (canvas);
+\draw[->] (board) -- (canvas);
+\draw[<->] (panel) -- node[lab,right]{shared state} (board);
+\draw[<->] (panel) -- (crowd);
+\draw[->] (set) -- ($(set.south)+(0,-0.25)$);
+\end{tikzpicture}
+\caption{Files and data flow. The 2D board is drawn after the picture effects, straight to the screen, so it stays pixel-exact.}\label{fig:arch}
+\end{figure}
+
+\subsection{The 2D control board}
+The board is drawn in the top-left corner as \code{gl.POINTS}, one point per pixel, with no canvas 2D call and no line primitive. It has a bay map with six rectangles drawn by Bresenham lines and numbered 1 to 6 with a 3$\times$5 pixel font, a circle from the midpoint algorithm at every bay with a bus (a filled brand-colour disc for our bus), a hall zone filled by scanlines, a route line when asked for, and a clock. The clock has twelve tick marks and two thick hands made of lines. It starts at 10:00 and runs one scene minute per real second (Fig.~\ref{fig:board}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{board-card.jpg}
+\caption{The 2D board. Bay 4 (our bus, in the brand colour) has a bus. The clock reads 12:04.}\label{fig:board}
+\end{figure}
+
+\subsection{Buses and timetable}
+Bus $k$ enters from the left at $8k-30$~s, so some bays already hold a bus at 10:00. It drives at a fixed speed, brakes evenly over the last 70 units, stays 24~s, speeds up again and leaves to the right. Its city is the $(k \bmod 6)$th of Karachi, Lahore, Islamabad, Peshawar, Multan and Sukkur. The Lahore bus always uses bay 4, and every other city has its own fixed bay. With a bus every 8~s and a stay of 24~s, about three buses are parked at once (Fig.~\ref{fig:time}). Bus $k$ would leave at the moment bus $k+3$ drives past, so the departure time is moved later, by small steps and by at most 8~s, while a coming bus would be too close. This is a pure function of time, so the panel and the scene read the same minutes.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.058cm,y=0.32cm,font=\tiny]
+\foreach \k in {0,...,6}{
+  \fill[brand!70] ({8*\k},{-\k}) rectangle ({8*\k+24},{-\k+0.6});
+  \node[anchor=east] at (-1,{-\k+0.3}) {bus \k};
+}
+\draw[->] (0,-7.2) -- (62,-7.2) node[right]{time (s)};
+\foreach \t in {0,8,...,56}{\draw (\t,-7.2) -- (\t,-7.4) node[below]{\t};}
+\end{tikzpicture}
+\caption{Each bar is one bus parked for 24~s. A new bus arrives every 8~s.}\label{fig:time}
+\end{figure}
+
+\subsection{Transformations}
+Buses, stalls, pillars and the hall are built from a few meshes (cube, cylinder, sphere, prism, triangle, arrow) placed by matrices; no final coordinate is typed for a copy of an object. Order matters. A wheel is drawn with $M_\text{bus}\,T\,R_z\,R_x(90^\circ)\,S$, where the matrix nearest the point acts first. If $T$ and $R_z$ are swapped, the wheel spins around the bus origin and orbits the bus. If $R_x$ and $S$ are swapped, the cylinder is stretched along the wrong axis and becomes a tall thin disc.
+
+\subsection{Depth, light and sky}
+The depth buffer makes a bus drive behind a pillar and in front of a stall. Key D turns the test off: whichever object is drawn last then wins, and buses appear in front of pillars (Fig.~\ref{fig:run2}). When the hour $H$ is between 6 and 18 the sun elevation is
+\begin{equation}
+A = 15\,(H-6)^\circ,\qquad \mathbf{L} = (\cos A,\ \sin A,\ 0),
+\end{equation}
+so at 10:00 it is $60^\circ$. The light on a surface is $\max(0, \mathbf{n}\cdot\mathbf{L})$ plus an ambient part. Outside 6 to 18 the sun is off and a point lamp over the stalls is on, with a brightness that falls with distance. Light is worked out per vertex in the vertex shader and blended across each face (Gouraud). The pillars, lamp posts, wheels and tree crowns have smooth normals. Distance fog and a flat paint of camera-facing walls by the hour are two additions that we explain in the code comments. The sky, sun, lamp and board clock all read the same two values, \code{app.minutes} and \code{app.hour}, so they cannot drift apart (Fig.~\ref{fig:day}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.32\textwidth]{scene-day.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-dusk.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-night.jpg}
+\caption{The same terminal at noon, at dusk and at night. At night the sun is off, the lamp is on, and the windows and the ISLAMABAD station board glow.}\label{fig:day}
+\end{figure*}
+
+\subsection{The crowd}
+Thirty passengers move as a flock. Each is drawn as a small triangle that points where it walks. Three rules steer them: separation with weight 900, alignment with 1.2 and cohesion with 0.4. Separation is a sum of terms of size about $1/d$, so a large weight is needed to give a push of about 90 units/s$^2$ at 10~px. Cohesion is kept weak so the crowd does not collapse into one clump. Each passenger has its own preferred speed between 12 and 42 units/s, capped at 48, and a walker below 22 counts as slow. Three guides pull any passenger within 80 pixels. Passengers go round the stalls and stay in the hall. A fixed seed gives the same start every time, so key R restarts with exactly the same positions. For the colour by speed, the panel shows the number of slow walkers as text and bars, so colour is not the only signal (R5).
+
+\subsection{Weather and picture effects}
+As an addition we built six weather modes (clear, windy, rain, storm, fog, snow) with four times of day. Rain thickens the haze and wets the ground, a rainbow can follow it, a storm adds lightning, and snow falls and settles on the roof, the pines and the mountains (Fig.~\ref{fig:weather}). Weather changes only how the scene looks. It never changes the crowd or the timetable. A last pass draws the scene at twice the size into a texture and shrinks it to 800$\times$500, which smooths every edge. Bright parts are blurred into a glow, the top and bottom get a soft focus, and a light colour grade and a vignette are added (Fig.~\ref{fig:pipe}). The pass can be turned off for a slow computer, and if the graphics card cannot make the texture, the scene is drawn straight to the screen.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\tiny,>=Stealth,
+b/.style={draw=brand,rounded corners=2pt,fill=white,minimum height=0.55cm,minimum width=1.0cm,align=center,inner sep=2pt}]
+\node[b] (a) {scene\\2$\times$ size};
+\node[b,right=0.25cm of a] (b) {bright\\pass};
+\node[b,right=0.25cm of b] (c) {blur\\$\times$2};
+\node[b,right=0.25cm of c] (d) {mix, grade,\\vignette};
+\node[b,right=0.25cm of d,fill=brand!10] (e) {screen};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\draw[->] (a) to[bend right=35] (d);
+\end{tikzpicture}
+\caption{The picture-effects pass. The 2D board is drawn after it.}\label{fig:pipe}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.32\textwidth]{scene-rain.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-fog.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-snow.jpg}
+\caption{Rain, fog and snow.}\label{fig:weather}
+\end{figure*}
+
+\section{The Assistant Panel}\label{sec:panel}
+\subsection{Intents}
+The assistant is not a chatbot. It is a column of buttons. A tap adds the question and a written reply to the answers box, and changes the scene (Table~\ref{tab:intents}). The panel picked six intents: the compulsory 1, 2 and 12, a crowd intent (5 and 6), and an accessibility intent (11). We chose them for the persona. Intents 1 and 2 answer the two questions an elderly traveller has first: when does my bus come, and where do I walk. Intent 6 brings a person to lead the way. Intent 11 is for the main limit of the persona. The reply and the scene read the same functions that move the buses (\code{nextBusToMyCity}, \code{busTimes}), so they cannot disagree. The state is saved before every answer, so Undo returns the exact previous state.
+
+\begin{table}[t]
+\caption{The six intents}\label{tab:intents}
+\centering\small
+\begin{tabular}{@{}cL{2.5cm}L{4.1cm}@{}}
+\toprule
+No. & Button & Change in the scene\\
+\midrule
+1 & Next bus to Lahore & Marker over the Lahore bus, arrow turns to bay 4, minutes in the reply\\
+2 & Which bay is my bus? & Bay 4 pulses, a route is drawn on the board\\
+5 & How crowded is it? & People coloured by speed, slow count shown\\
+6 & Take me with a guide & A guide leads the 8 nearest passengers to bay 4\\
+11 & Accessibility & Text sizes and switches open\\
+12 & Start again & Everything returns to the start state\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.32\textwidth]{intent-bay.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{intent-crowd.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{intent-guide.jpg}
+\caption{Intent~2 (route to bay 4), intent~5 (colour by speed) and intent~6 (a guide leads a group).}\label{fig:intents}
+\end{figure*}
+
+\subsection{Accessibility}
+Accessibility is a panel, not a single button. It has three text sizes (18, 24 and 30~px; the large sizes also double the board digits) and seven switches: picture effects, high contrast, calm motion, colour-blind safe colours (blue and yellow instead of green and orange), larger people, easy-read spacing, and reading answers aloud with the browser voice. Calm motion starts on when the device asks for reduced motion. A text size change is an answer, so Undo takes it back; the switches are saved preferences stored in the browser. The layout becomes one column on a small screen, and every control is a native button with a text label, so Tab and Enter work (R6). The six round tool buttons beside the clock (restart, pause, depth, next hour, weather, log) show their name and key in a tooltip, so no key list takes up space.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\columnwidth]{crop-access.jpg}\hfill
+\includegraphics[width=0.48\columnwidth]{crop-huge.jpg}
+\caption{The accessibility panel at normal and extra large text.}\label{fig:access}
+\end{figure}
+
+\subsection{Required runs}
+Fig.~\ref{fig:run2} shows the second required run: depth test off, the pause screen with three passenger positions, and the evening scene.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.32\textwidth]{scene-depthoff.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-paused.jpg}\hfill
+\includegraphics[width=0.32\textwidth]{scene-dusk.jpg}
+\caption{Depth test off (D), pause with passenger positions (P), and the evening scene.}\label{fig:run2}
+\end{figure*}
+
+\section{Smooth Numbers and Movement}\label{sec:smooth}
+After a first round of review we found that some values looked jerky. We looked for the cause of each.
+\begin{itemize}
+\item \emph{Departure times jumped between two values.} Floating-point noise made the minute flip between, for example, 11:10 and 11:11 at an exact minute. The minute is now taken from $\lfloor m+10^{-6}\rfloor$. The departure key now changes about once per scene minute.
+\item \emph{The list rebuilt every frame.} Departure rows are now kept for each bus, only a changed text is rewritten and fades in, and rows glide to their new place when a bus leaves.
+\item \emph{The slow-walker bars flickered.} Each walker has an eased value that moves toward slow or fast at a fixed rate, and a walker switches on above 0.75 and off below 0.25 (two limits), so it does not toggle at one limit. The count text changes at most every 0.8~s.
+\item \emph{Colour and pitch.} People fade between the fast and slow colour. The bus body pitch follows the change of speed over the last 0.7~s, with a small cruise sway.
+\end{itemize}
+These changes are visual only. The crowd simulation, the line and circle tables and the timetable are unchanged; a script that prints them before and after the changes gives identical output.
+
+\section{Evaluation}\label{sec:eval}
+\subsection{Checks on the code}
+We ran these checks after the last change.
+\begin{itemize}
+\item \emph{Rules of the brief.} A script reads every file and checks that every function has a comment above it, that none is longer than 40 lines, and that no banned call appears (no canvas 2D drawing, no \code{gl.LINES}, no network call). It finds 243 functions and 0 problems.
+\item \emph{No change to checked values.} The script from Section~\ref{sec:smooth} compares the Bresenham and midpoint-circle pixel tables, the first crowd positions after restart, and the bus times. The output is identical to the earlier output.
+\item \emph{Scripted run.} A script pressed every intent, the keys R, P, D, H and W, every hour of the day and all six weather modes, and set the text sizes. The browser console showed no error.
+\item \emph{Speed.} In a Chromium-based browser on the development laptop, with the picture effects on, a frame took a median of 16.7~ms (95th percentile 18 to 20~ms), with about 1\,700 draw calls, so the scene runs at 60 frames per second.
+\item \emph{Rendering.} The screenshots in this paper come from a headless Chromium with a software renderer, so the same pictures can be made on any computer.
+\end{itemize}
+We did not test on the lab computers, on other browsers, or on other graphics hardware. A page that depends on WebGL shows the message ``This page needs WebGL.'' when it is not available.
+
+\subsection{Usability study}
+We test the finished prototype with at least five people who are not in our group, P1 to P5, and we do not write their names. We tell each that they can stop at any time and that we test the design, not them. Five test cases were written before the tests (Table~\ref{tab:tc}). For every person and every case we record the time, the number of errors, the number of help requests and one thing that surprised us. After the tasks each person fills in the SUS form. The test kit, the observation sheet and the SUS sheet are in the repository.
+
+\begin{table}[t]
+\caption{Test cases}\label{tab:tc}
+\centering\small
+\begin{tabular}{@{}cL{3.6cm}L{2.9cm}@{}}
+\toprule
+ID & Task read to the user & Pass condition\\
+\midrule
+TC1 & Find when your bus to Lahore comes & Under 60~s, at most 1 error\\
+TC2 & Say which bay to walk to & Correct bay, under 30~s, no help\\
+TC3 & Make the text bigger, then back to normal & Under 45~s, at most 1 error\\
+TC4 & Ask for a person to walk you to your bus & Understands the answer, finds bay 4\\
+TC5 & Go back to the very beginning & Under 20~s, no error\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Results per participant}\label{tab:results}
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ & Age & Phone & Errors & Help & SUS\\
+\midrule
+P1 & & & & & \\
+P2 & & & & & \\
+P3 & & & & & \\
+P4 & & & & & \\
+P5 & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Table~\ref{tab:results} with the real numbers; the average SUS score; the three biggest problems in order, with the evidence; the two changes made because of the test, with before and after screenshots and the repeated Task~1 times for at least two of the same people. Do not use invented numbers.}
+
+\section{Discussion}
+\subsection{Norman's principles in the design}
+Table~\ref{tab:norman} shows where each principle appears in the web page. The group scores the Figma screens on a scale of 1 to 5 in the report that is printed.
+
+\begin{table}[t]
+\caption{Norman's principles in SAFAR-26}\label{tab:norman}
+\centering\small
+\begin{tabular}{@{}L{1.7cm}L{5.7cm}@{}}
+\toprule
+Principle & Where it appears\\
+\midrule
+Visibility & One main button in the brand colour, chips that show the registered choices, the live ``Right now'' text\\
+Feedback & Each answer shows in words and in the scene; a changed number fades in\\
+Mapping & Bay numbers 1 to 6 are the same on the board, on the floor and in the departure list\\
+Constraints & Only six buttons, always in the same place; Undo returns the last state\\
+Consistency & Same brand colour, same rounded shapes and same tooltips everywhere\\
+Signifiers & Round tool buttons with icons and a tooltip; a chevron on the main button\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limits}
+The station sign says ISLAMABAD, because the hills in the backdrop look like those near Islamabad. The brief tells the story at the Quetta terminal and fixes Islamabad as one of the six destinations, so the timetable still has an Islamabad route. The name is only a setting (\code{stationName}) and can be changed in one line. The terminal is fictional, so all names and numbers are made up.
+
+The crowd is simple: passengers do not queue, sit or board. The picture effects cost speed on a slow graphics card, which is why they can be turned off. The speech option uses the voice of the browser, which differs between devices. The usability study is small, and it does not include a blind or deaf traveller; a screen-reader test of the whole page would be the next step.
+
+\section{Conclusion}
+SAFAR-26 joins an assistant for travellers to a live terminal scene so that each answer is also a change in the picture. The design follows from one persona, an elderly traveller, and shows in the large text sizes, the plain words, the Undo on every answer and the switches for contrast and motion. The scene uses only plain WebGL and our own algorithms, and keeps every tunable number in one place. The next steps are to finish the usability study, to change the design where it fails, and to test with a screen reader.
+
+\appendices
+\section{Declaration of AI use}
+We declare that an AI tool was used in this project, as the brief asks us to state.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}L{1.6cm}L{2.7cm}L{3.0cm}@{}}
+\toprule
+Tool & What we asked (topic only) & How it helped\\
+\midrule
+Claude (Anthropic) & Building the WebGL page to the brief, the panel and the accessibility options, the smoothing rules, the test kit, this report and the slides & Wrote and revised code and text, which we read, ran, and checked\\
+\bottomrule
+\end{tabular}
+\end{table}
+The usability test sessions, the SUS scores, the handwritten tasks and the sketches are our own work and are not produced by an AI tool.
+
+\begin{thebibliography}{9}
+\bibitem{norman} D. A. Norman, \emph{The Design of Everyday Things}, revised ed. New York: Basic Books, 2013.
+\bibitem{wcag} W3C, ``Web Content Accessibility Guidelines (WCAG) 2.1,'' W3C Recommendation, 2018.
+\bibitem{bresenham} J. E. Bresenham, ``Algorithm for computer control of a digital plotter,'' \emph{IBM Systems Journal}, vol. 4, no. 1, pp. 25--30, 1965.
+\bibitem{gouraud} H. Gouraud, ``Continuous shading of curved surfaces,'' \emph{IEEE Trans. Computers}, vol. C-20, no. 6, pp. 623--629, 1971.
+\bibitem{reynolds} C. W. Reynolds, ``Flocks, herds and schools: A distributed behavioral model,'' in \emph{Proc. SIGGRAPH}, 1987, pp. 25--34.
+\bibitem{sus} J. Brooke, ``SUS: a quick and dirty usability scale,'' in \emph{Usability Evaluation in Industry}. London: Taylor \& Francis, 1996, pp. 189--194.
+\bibitem{nielsen} J. Nielsen and T. K. Landauer, ``A mathematical model of the finding of usability problems,'' in \emph{Proc. INTERCHI}, 1993, pp. 206--213.
+\end{thebibliography}
+
+\end{document}
