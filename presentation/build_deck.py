@@ -1,408 +1,286 @@
-import copy
 import sys
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
-from pptx.oxml.ns import qn
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from lxml import etree
 from PIL import Image
 
-TEMPLATE = sys.argv[1]
+NOTES_FROM = sys.argv[1]
 OUT = sys.argv[2]
 IMG = "presentation/img/"
+
+W, H = 20.0, 11.25
 BRAND = "247CA8"
+DARK = "0E3A52"
 INK = "1A1A1A"
-FONT = "Georgia"
-TOTAL = 16
+MUTED = "5A6570"
+TINT = "EAF3F8"
+WHITE = "FFFFFF"
+HEAD = "Georgia"
+BODY = "Arial"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+old = Presentation(NOTES_FROM)
+NOTES = [s.notes_slide.notes_text_frame.text for s in old.slides]
+NOTES[15] = NOTES[15].replace(
+    "The slide template is free from SlidesCarnival, and the screenshots are from our own program.",
+    "All pictures are screenshots of our own program.")
+
+prs = Presentation()
+prs.slide_width = Inches(W)
+prs.slide_height = Inches(H)
+BLANK = prs.slide_layouts[6]
 
 
-def clone(prs, src):
-    new = prs.slides.add_slide(src.slide_layout)
-    tree = new.shapes._spTree
-    for sh in list(new.shapes):
-        tree.remove(sh._element)
-    bg = src._element.find(qn("p:cSld")).find(qn("p:bg"))
-    if bg is not None:
-        new._element.find(qn("p:cSld")).insert(0, copy.deepcopy(bg))
-    rmap = {}
-    for rel in src.part.rels.values():
-        if rel.reltype.endswith("/image"):
-            rmap[rel.rId] = new.part.relate_to(rel.target_part, rel.reltype)
-    for el in src.shapes._spTree:
-        if el.tag in (qn("p:nvGrpSpPr"), qn("p:grpSpPr")):
-            continue
-        tree.append(copy.deepcopy(el))
-    for node in new._element.iter():
-        for attr in (qn("r:embed"), qn("r:link"), qn("r:id")):
-            if node.get(attr) in rmap:
-                node.set(attr, rmap[node.get(attr)])
-    return new
+def rgb(h):
+    return RGBColor.from_string(h)
 
 
-def flat(shapes):
-    out = []
-    for sh in shapes:
-        if sh.shape_type == 6:
-            out += flat(sh.shapes)
-        else:
-            out.append(sh)
-    return out
-
-
-def text_of(sh):
-    return sh.text_frame.text if sh.has_text_frame else ""
-
-
-def find(slide, prefix, nth=0):
-    hits = [s for s in flat(slide.shapes) if s.has_text_frame and text_of(s).strip().startswith(prefix)]
-    hits.sort(key=lambda s: (round(s.top / 914400 * 4), s.left))
-    return hits[nth]
-
-
-def set_lines(sh, lines, size=None):
-    tf = sh.text_frame
-    paras = tf.paragraphs
-    first = paras[0]
-    for extra in paras[1:]:
-        extra._p.getparent().remove(extra._p)
-    for r in first.runs[1:]:
-        r._r.getparent().remove(r._r)
-    if isinstance(lines, str):
-        lines = [lines]
-    first.runs[0].text = lines[0]
-    base = copy.deepcopy(first._p)
-    prev = first._p
-    for line in lines[1:]:
-        p = copy.deepcopy(base)
-        p.findall(qn("a:r"))[0].find(qn("a:t")).text = line
-        prev.addnext(p)
-        prev = p
-    for p in tf.paragraphs:
-        if len(lines) > 1 and size and size <= 24:
-            p.space_after = Pt(16)
-        for r in p.runs:
-            if size:
-                r.font.size = Pt(size)
-    tf.word_wrap = True
-
-
-def put(sh, x=None, y=None, w=None, h=None):
-    if x is not None:
-        sh.left = Inches(x)
-    if y is not None:
-        sh.top = Inches(y)
-    if w is not None:
-        sh.width = Inches(w)
-    if h is not None:
-        sh.height = Inches(h)
-
-
-def drop(sh):
-    sh._element.getparent().remove(sh._element)
-
-
-def add_pic(slide, path, x, y, w, h, focus=(0.5, 0.5), frame=True):
-    pic = slide.shapes.add_picture(path, Inches(x), Inches(y), Inches(w), Inches(h))
-    iw, ih = Image.open(path).size
-    box, img = w / h, iw / ih
-    if img > box:
-        keep = box / img
-        left = (1 - keep) * focus[0]
-        pic.crop_left, pic.crop_right = left, 1 - keep - left
+def rect(sl, x, y, w, h, fill, alpha=None, line=None, shape=MSO_SHAPE.RECTANGLE):
+    s = sl.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    s.fill.solid()
+    s.fill.fore_color.rgb = rgb(fill)
+    if line:
+        s.line.color.rgb = rgb(line)
+        s.line.width = Pt(1.25)
     else:
-        keep = img / box
-        top = (1 - keep) * focus[1]
-        pic.crop_top, pic.crop_bottom = top, 1 - keep - top
-    if frame:
-        pic.line.color.rgb = RGBColor.from_string(BRAND)
-        pic.line.width = Pt(1.5)
-    return pic
-
-
-def swap_pic(slide, old, path, x=None, y=None, w=None, h=None, focus=(0.5, 0.5)):
-    x = old.left / 914400 if x is None else x
-    y = old.top / 914400 if y is None else y
-    w = old.width / 914400 if w is None else w
-    h = old.height / 914400 if h is None else h
-    tree = slide.shapes._spTree
-    pos = list(tree).index(old._element)
-    drop(old)
-    pic = add_pic(slide, path, x, y, w, h, focus)
-    tree.remove(pic._element)
-    tree.insert(pos, pic._element)
-
-
-def add_text(slide, x, y, w, h, lines, size, color=INK, bold=False):
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    if isinstance(lines, str):
-        lines = [lines]
-    for i, line in enumerate(lines):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        r = p.add_run()
-        r.text = line
-        r.font.name = FONT
-        r.font.size = Pt(size)
-        r.font.bold = bold
-        r.font.color.rgb = RGBColor.from_string(color)
-    return tb
-
-
-def square(path, out):
-    im = Image.open(path)
-    im.save(out, quality=90)
-    return out
-
-
-def crop_to(path, out, box):
-    im = Image.open(path)
-    W, H = im.size
-    im.crop((int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))).save(out, quality=90)
-    return out
-
-
-def header(slide, n):
-    if not [x for x in flat(slide.shapes) if text_of(x).startswith("SlidesCarnival")]:
-        return
-    set_lines(find(slide, "SlidesCarnival"), "SAFAR-26")
-    mid = find(slide, "Minimalist White")
-    set_lines(mid, "HCI and Computer Graphics")
-    put(mid, x=7.0, w=6.0)
-    mid.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
-    right = find(slide, "08/12/2024")
-    set_lines(right, f"{n} / {TOTAL}")
-    put(right, x=16.88, w=2.0)
-    right.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
-
-
-def notes(slide, text):
-    slide.notes_slide.notes_text_frame.text = text
-
-
-prs = Presentation(TEMPLATE)
-T = list(prs.slides)
-count = [0]
-
-
-def new_slide(i):
-    s = clone(prs, T[i])
-    count[0] += 1
-    header(s, count[0])
+        s.line.fill.background()
+    s.shadow.inherit = False
+    if alpha is not None:
+        clr = s.fill._xPr.find(".//" + A + "srgbClr")
+        etree.SubElement(clr, A + "alpha").set("val", str(int(alpha * 1000)))
     return s
 
 
-def three_pics(s, names, captions, descs):
-    xs = [1.12, 7.12, 13.12]
-    for name, x, cap, d in zip(names, xs, captions, descs):
-        add_pic(s, IMG + name + ".jpg", x, 3.9, 5.76, 3.6)
-        add_text(s, x, 7.7, 5.76, 0.6, cap, 28, BRAND)
-        add_text(s, x, 8.35, 5.76, 1.6, d, 20)
+def text(sl, x, y, w, h, paras, anchor="top", align="left"):
+    tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANCHOR.BOTTOM}[anchor]
+    for i, p in enumerate(paras):
+        t, size, color = p[0], p[1], p[2]
+        bold = p[3] if len(p) > 3 else False
+        font = p[4] if len(p) > 4 else BODY
+        after = p[5] if len(p) > 5 else 0
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        para.alignment = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}[align]
+        para.space_after = Pt(after)
+        r = para.add_run()
+        r.text = t
+        r.font.size = Pt(size)
+        r.font.bold = bold
+        r.font.name = font
+        r.font.color.rgb = rgb(color)
+    return tb
 
 
-# 1 title
-s = new_slide(0)
-set_lines(find(s, "Minimalist White\n"), ["SAFAR-26", "Bus Terminal", "Assistant."], size=80)
-put(find(s, "SAFAR-26\n"), y=2.3, w=9.3, h=4.4)
-add_pic(s, IMG + "scene-day.jpg", 10.6, 2.3, 8.28, 5.18)
-add_text(s, 1.12, 8.7, 17.5, 0.6, "Shehroz Riaz (502741) and Aliyan Zulfiqar (479753)", 26)
-add_text(s, 1.12, 9.3, 17.5, 0.6, "HCI and Computer Graphics, NUST Balochistan Campus, Fall 2026", 20, "555555")
-notes(s, "SHEHROZ. Good morning. We are Shehroz Riaz and Aliyan Zulfiqar. Our project is SAFAR-26, the Bus Terminal Assistant, for HCI and Computer Graphics. It has two parts that work together: a live 3D picture of a bus terminal, and a simple helper panel for travellers. When a traveller asks a question, the answer is shown in words and also as a change in the picture. I will start with the people and the design. Aliyan will then explain the 3D scene, the crowd, the helper and the testing.")
+def pic(sl, name, x, y, w, h, frame=False):
+    iw, ih = Image.open(IMG + name).size
+    box = w / h
+    src = iw / ih
+    p = sl.shapes.add_picture(IMG + name, Inches(x), Inches(y), Inches(w), Inches(h))
+    if src > box:
+        p.crop_left = p.crop_right = (1 - box / src) / 2
+    else:
+        p.crop_top = p.crop_bottom = (1 - src / box) / 2
+    if frame:
+        p.line.color.rgb = rgb(BRAND)
+        p.line.width = Pt(2)
+    return p
 
-# 2 contents
-s = new_slide(2)
-box = find(s, "Introduction")
-set_lines(box, ["The problem", "Our traveller", "The terminal we built", "The helper and accessibility", "Testing"], size=48)
-notes(s, "SHEHROZ. Our talk has three parts. First, the problem and the person we designed for. Second, how we built it: the 2D board, the 3D scene, the crowd, the helper panel and the accessibility options. Third, how we test it and what we learn from the tests. After the slides we will show the live program and change a setting in front of you.")
 
-# 3 problem
-s = new_slide(5)
-set_lines(find(s, "Our company"), "Terminals are loud. Travellers are tired.", size=52)
-qa = [("Who has the problem?", "First-time, tired and elderly travellers who cannot read small text."),
-      ("What goes wrong?", "Announcements are hard to hear. People miss buses and crowd the aisles."),
-      ("What do we build?", "A helper panel and a live 3D view that shows every answer.")]
-for (q, a), qk, ak in zip(qa, ["Who we are?", "What we do?", "Why we do?"], [None, None, None]):
-    pass
-heads = [find(s, "Who we are?"), find(s, "What we do?"), find(s, "Why we do?")]
-bodies = sorted([x for x in flat(s.shapes) if text_of(x).startswith("Elaborate")], key=lambda x: x.top)
-for h, b, (q, a) in zip(heads, bodies, qa):
-    set_lines(h, q)
-    set_lines(b, a, size=22)
-    put(b, h=1.5)
-notes(s, "SHEHROZ. A bus terminal hall is loud, and announcements are hard to hear. Many travellers are first-timers. Some are tired, old, in a hurry, or cannot read small text. Staff cannot answer every question, so people wander between bays, miss buses and crowd the aisles. The Terminal Management Office asked for two things: a traveller assistant that answers the most common questions, and a live 3D view for the control room that shows each answer. All the names and numbers in our project are made up, but the problems are real.")
+def pic_fit(sl, name, x, y, w, h, frame=True):
+    iw, ih = Image.open(IMG + name).size
+    k = min(w / iw, h / ih)
+    pw, ph = iw * k, ih * k
+    p = sl.shapes.add_picture(IMG + name, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
+    if frame:
+        p.line.color.rgb = rgb(BRAND)
+        p.line.width = Pt(2)
+    return p
 
-# 4 four travellers
-s = new_slide(11)
-set_lines(find(s, "Our Products"), "Four travellers", size=56)
-items = [("Family", "Children, heavy bags, one free hand."),
-         ("Elderly (our persona)", "Small text is hard. Tires quickly."),
-         ("Student or worker", "Knows phones. In a hurry."),
-         ("Low literacy", "Knows numbers and symbols, not words.")]
-dd = [x for x in flat(s.shapes) if text_of(x).startswith("Elaborate")]
-for i, (h, d) in enumerate(items):
-    hh = find(s, "Project " + ["One", "Two", "Three", "Four"][i])
-    set_lines(hh, h)
-    set_lines(dd[i], d, size=20)
-    put(dd[i], w=7.6)
-notes(s, "SHEHROZ. The brief names four kinds of traveller. A family traveller has children, heavy bags and only one free hand. An elderly traveller finds small text hard, may not trust a smartphone, and tires quickly. A student or worker knows phones and wants a fast answer. A low-literacy traveller understands numbers and symbols better than words. We chose to design for the elderly traveller, because their limits push the design the hardest: text size, number of steps and speed.")
 
-# 5 our traveller
-s = new_slide(4)
-set_lines(find(s, "Welcome to Presentation"), "Our traveller", size=56)
-put(find(s, "Our traveller"), y=2.6, w=10.8)
-body = find(s, "I'm Rain")
-set_lines(body, ["An elderly traveller going to Lahore. The bus uses Bay 4.",
-                 "Big text, short words, one button for each question, and every answer also shown on the big screen.",
-                 "Brand colour HSL(200, 65%, 40%). White text on it has a contrast ratio of 4.64 to 1."], size=22)
-put(body, y=4.0, w=10.4, h=5.5)
-swap_pic(s, [x for x in flat(s.shapes) if x.shape_type == 13][0], IMG + "phone.jpg", x=12.6, y=1.12, w=6.28, h=9.0, focus=(0.5, 0.0))
-notes(s, "SHEHROZ. Our persona is an elderly traveller going to Lahore, and the Lahore bus uses Bay 4. We registered Lahore, Bay 4 and a brand colour with hue 200, a calm blue. White text on this blue has a contrast ratio of 4.64 to 1, which passes the 4.5 rule. The design choices follow from the persona: big readable text, short words, one button for each question, and every answer also shown on the big screen so the traveller can check it with their own eyes. The picture is the same page on a phone.")
+def new(n, bg=WHITE):
+    sl = prs.slides.add_slide(BLANK)
+    sl.background.fill.solid()
+    sl.background.fill.fore_color.rgb = rgb(bg)
+    sl.notes_slide.notes_text_frame.text = NOTES[n - 1]
+    return sl
 
-# 6 one scene all day
-s = new_slide(16)
-drop([x for x in flat(s.shapes) if x.shape_type == 13][0])
-set_lines(find(s, "Market Research"), "One scene, all day", size=56)
-d = find(s, "Presentations are")
-set_lines(d, "Sun, sky, lamp and board clock all follow one hour. The sun is on from 6:00 to 18:00, at angle A = 15 x (H - 6).", size=22)
-three_pics(s, ["scene-day", "scene-dusk", "scene-night"], ["Day", "Dusk", "Night"],
-           ["Sun at 60 degrees at 10:00.", "The sky fades. Sun and lamp switch at 18:00.", "The lamp is on. Windows and the sign glow."])
-notes(s, "SHEHROZ. This is the terminal. It is a hill-station bus hall with six bays, six stalls, buses that arrive every eight seconds, and about thirty passengers. The sky, the sun, the lamp and the clock on the 2D board all follow one hour. Between six and eighteen the sun is on, and its angle is fifteen times the hour minus six, so at ten o'clock it is sixty degrees. At night the sun is off and a lamp over the stalls turns on, and the windows and the station sign glow. The station name, Islamabad, is only the name of our fictional station.")
 
-# 7 2D board
-s = new_slide(13)
-swap_pic(s, [x for x in flat(s.shapes) if x.shape_type == 13][0], IMG + "board-card.jpg", x=1.12, y=3.6, w=8.88, h=3.5)
-set_lines(find(s, "Project Two"), "The 2D board")
-body = find(s, "Presentations are")
-set_lines(body, "Drawn pixel by pixel as points. Lines use the integer line algorithm, circles the midpoint circle algorithm, and the hall zone is filled by scanlines. The clock has 12 ticks and two hands and runs one scene minute for each real second.", size=22)
-put(body, h=4.5)
-notes(s, "SHEHROZ. The brief asks for a 2D control board in the top-left corner, drawn pixel by pixel with our own algorithms. Every pixel is a small point. Lines use the integer line algorithm, circles use the midpoint circle algorithm, and the hall zone is filled with a scanline method. The board shows six bays, a circle at every bay that has a bus, a filled blue disc for our bus, the route to our bay, and a clock with twelve tick marks and two hands. The clock starts at ten and runs one scene minute for each real second.")
+def foot(sl, n, color=MUTED):
+    text(sl, 0.8, 10.6, 8, 0.4, [("SAFAR-26  |  HCI and Computer Graphics", 14, color)])
+    text(sl, 17.2, 10.6, 2.0, 0.4, [(f"{n} / 16", 14, color)], align="right")
 
-# 8 3D scene
-s = new_slide(12)
-pics = sorted([x for x in flat(s.shapes) if x.shape_type == 13], key=lambda x: (x.top, x.left))
-swap_pic(s, pics[0], IMG + "scene-day.jpg", focus=(0.5, 0.5))
-for pic, name in zip(pics[1:], ["scene-depthoff", "scene-paused", "scene-dusk"]):
-    swap_pic(s, pic, IMG + name + ".jpg")
-for x, cap in zip([10.0, 12.95, 15.9], ["Depth test off (D)", "Crowd paused (P)", "Dusk"]):
-    add_text(s, x, 10.2, 3.0, 0.4, cap, 14, "555555")
-st = find(s, "Project One")
-set_lines(st, "Plain WebGL. Our own shaders. Our own matrix maths.", size=44)
-put(st, y=1.6, w=8.0, h=4.5)
-add_text(s, 1.12, 6.4, 8.0, 3.5, "Buses, stalls, pillars and the hall are simple shapes placed by translate, rotate and scale. The depth test hides far things behind near ones. Round parts use Gouraud shading with vertex normals.", 22, BRAND)
-notes(s, "ALIYAN. The 3D scene uses plain WebGL with our own shaders and our own matrix maths. No library is used. Buses, stalls, pillars and the hall are made from a few simple shapes that we place with translate, rotate and scale. For example, a wheel is the bus matrix, then translate, then spin, then rotate, then scale. If we swap translate and spin, the wheel orbits the bus instead of turning on its own centre. The depth test makes near things hide far things, and key D turns it off so you can see what goes wrong. Round parts use Gouraud shading: the light is worked out at each vertex and blended across the surface.")
 
-# 9 crowd
-s = new_slide(15)
-set_lines(find(s, "Market Research"), "The crowd", size=56)
-body = find(s, "Presentations are")
-set_lines(body, "About 30 passengers move like a flock. Each is a small triangle that points where it walks. Guides pull people within 80 pixels. A fixed seed makes key R restart with the same positions.", size=22)
-put(body, h=4.5)
-stats = [("900", "Separation weight: move away from close neighbours."),
-         ("1.2", "Alignment weight: match the heading of neighbours."),
-         ("0.4", "Cohesion weight: move toward the centre of neighbours.")]
-for big, (n, d), old in zip(["+88%", "+400k", "-12%"], stats, [0, 1, 2]):
-    set_lines(find(s, big), n)
-for old, (n, d) in zip(sorted([x for x in flat(s.shapes) if text_of(x).startswith("Elaborate on the statistic")], key=lambda x: x.top), stats):
-    set_lines(old, d, size=20)
-    put(old, h=0.9)
-notes(s, "ALIYAN. About thirty passengers move like a flock. Each one is a small triangle that points the way it walks. Three rules drive them. Separation pushes away from close neighbours, with weight 900. Alignment matches the heading of neighbours, with weight 1.2. Cohesion pulls toward the centre of neighbours, with weight 0.4, kept small so the crowd does not collapse into one clump. A passenger within 80 pixels of a guide follows the guide. Passengers go round the stalls and stay in the hall. Slow walkers have a different colour. A fixed seed means key R restarts with exactly the same positions.")
+def title(sl, t, color=DARK, y=0.7, size=46, x=0.8, w=18.4):
+    text(sl, x, y, w, 1.2, [(t, size, color, False, HEAD)])
 
-# 10 intents
-s = new_slide(11)
-set_lines(find(s, "Our Products"), "The helper panel", size=56)
-put(find(s, "The helper panel"), y=4.3)
-add_text(s, 1.12, 5.6, 8.2, 2.0, "Not a chatbot. Each button changes the scene. Also: Accessibility and Start again. Every answer has an Undo.", 22, BRAND)
-items = [("1  Next bus to Lahore", "Marks the bus, turns the arrow, says the minutes."),
-         ("2  Which bay is my bus?", "Bay 4 pulses and a route is drawn on the board."),
-         ("5  How crowded is it?", "People change colour by speed. Slow walkers are counted."),
-         ("6  Take me with a guide", "A guide leads a group to Bay 4.")]
-dd = sorted([x for x in flat(s.shapes) if text_of(x).startswith("Elaborate")], key=lambda x: x.top)
-for i, (h, d) in enumerate(items):
-    set_lines(find(s, "Project " + ["One", "Two", "Three", "Four"][i]), h)
-    set_lines(dd[i], d, size=20)
-    put(dd[i], w=7.6)
-notes(s, "ALIYAN. The assistant is not a real chatbot. It is a set of buttons, and each button changes the scene. Next bus to Lahore marks the Lahore bus and turns the arrow. Which bay is my bus pulses Bay 4 and draws a route on the board. How crowded is it colours people by speed and shows how many walk slowly, so colour is not the only signal. Take me with a guide sends a guide to lead a group to Bay 4. We also have Accessibility and Start again. Every question has a plain reply, a visible change and an Undo. The reply and the scene use the same timetable functions, so they cannot disagree.")
 
-# 11 accessibility
-s = new_slide(9)
-set_lines(find(s, "Meet the Team"), "Accessibility", size=56)
-put(find(s, "Accessibility"), y=3.6)
-add_text(s, 1.12, 5.0, 8.2, 3.0, "Our persona is elderly, so accessibility is a full panel, not a single button. The choices are saved in the browser.", 22, BRAND)
-c1 = crop_to(IMG + "full-access.jpg", IMG + "crop-access.jpg", (0, 0, 0.5, 0.95))
-c2 = crop_to(IMG + "full-hugetext.jpg", IMG + "crop-huge.jpg", (0, 0, 0.5, 0.95))
-c3 = crop_to(IMG + "phone.jpg", IMG + "crop-phone.jpg", (0, 0, 1, 0.55))
-pics = sorted([x for x in flat(s.shapes) if x.shape_type == 13], key=lambda x: x.top)
-for pic, path in zip(pics, [c1, c2, c3]):
-    swap_pic(s, pic, path, focus=(0.5, 0.0))
-names = [find(s, "John Doe", 0), find(s, "Jane Doe"), find(s, "John Doe", 1)]
-poss = sorted([x for x in flat(s.shapes) if text_of(x).strip() == "position"], key=lambda x: x.top)
-for n, p, (h, d) in zip(names, poss, [("Seven switches", "Contrast, calm motion, colour-blind safe, larger people, read aloud."),
-                                      ("Three text sizes", "18, 24 and 30 px. Undo takes a size back."),
-                                      ("Phone layout", "One column on a small screen.")]):
-    set_lines(n, h, size=26)
-    set_lines(p, d, size=18)
-    put(p, h=1.2)
-notes(s, "ALIYAN. Because our persona is elderly, accessibility is a full panel, not one button. There are three text sizes: 18, 24 and 30 pixels. There are seven switches: picture effects, high contrast, calm motion, colour-blind safe colours, larger people, easy-read spacing, and read answers aloud. The choices are saved in the browser, and Start again does not reset them. On a phone the layout collapses to one column. Everything can be used with Tab and Enter, and every button has a text label.")
+def caption_row(sl, items, y, w=6.0, gap=0.3, h=3.75):
+    for i, (img, cap, sub) in enumerate(items):
+        x = 0.8 + i * (w + gap)
+        pic(sl, img, x, y, w, h, frame=True)
+        text(sl, x, y + h + 0.25, w, 1.6, [(cap, 30, BRAND, True, HEAD, 4), (sub, 22, INK)])
 
-# 12 weather
-s = new_slide(16)
-drop([x for x in flat(s.shapes) if x.shape_type == 13][0])
-set_lines(find(s, "Market Research"), "Weather and sky", size=56)
-set_lines(find(s, "Presentations are"), "Six weather modes and four times of day. Weather changes only how it looks, never the crowd or the bus timetable.", size=22)
-three_pics(s, ["scene-rain", "scene-fog", "scene-snow"], ["Rain", "Fog", "Snow"],
-           ["Wet ground, thicker haze, a rainbow after.", "The far distance fades into the sky.", "Flakes settle on the roof, pines and hills."])
-notes(s, "ALIYAN. We added weather as an extra: clear, windy, rain, storm, fog and snow, together with dawn, day, dusk and night. Rain wets the ground and thickens the haze, and a rainbow can appear after it. A storm adds lightning. Snow falls and settles on the roof, the pines and the mountains. Weather only changes how the scene looks. It never changes the crowd or the bus timetable. There is also a picture-effects pass that smooths edges and adds glow at night, and it can be switched off on a slow computer.")
 
-# 13 testing
-s = new_slide(15)
-set_lines(find(s, "Market Research"), "How we test", size=56)
-body = find(s, "Presentations are")
-set_lines(body, "We write the test cases first. Then people who are not in our group try the program. We record time, errors, help requests and one surprise for each person.", size=22)
-put(body, h=4.5)
-stats = [("5", "test cases written before testing."), ("5", "people, not in our group (P1 to P5)."), ("10", "questions in the System Usability Scale.")]
-for big, (n, d) in zip(["+88%", "+400k", "-12%"], stats):
-    set_lines(find(s, big), n)
-for old, (n, d) in zip(sorted([x for x in flat(s.shapes) if text_of(x).startswith("Elaborate on the statistic")], key=lambda x: x.top), stats):
-    set_lines(old, d, size=20)
-    put(old, h=0.9)
-notes(s, "ALIYAN. Now testing. We wrote five test cases before testing: find the Lahore bus, find the bay, change the text size and go back, ask for a guide, and start again. We test with at least five people who are not in our group, and for each person we record time, errors, help requests and one surprise. Then each person fills in the System Usability Scale. [SAY YOUR REAL RESULTS HERE: how many people, the average SUS score, the three biggest problems, and the two changes you made.] We also keep a test log with at least twelve tests.")
+s = new(1)
+pic(s, "scene-day.jpg", 0, 0, W, H)
+rect(s, 0, 0, 9.6, H, DARK, alpha=95)
+rect(s, 0.8, 3.0, 0.12, 3.2, "7CC4E8")
+text(s, 1.3, 2.9, 8.0, 3.4, [("SAFAR-26", 72, WHITE, False, HEAD, 6), ("Bus Terminal Assistant", 36, "BFE3F5", False, HEAD)])
+text(s, 1.3, 7.3, 8.0, 2.2, [("Shehroz Riaz (502741)", 24, WHITE, True, BODY, 2), ("Aliyan Zulfiqar (479753)", 24, WHITE, True, BODY, 14),
+                             ("HCI and Computer Graphics", 18, "BFE3F5", False, BODY, 2), ("NUST Balochistan Campus, Fall 2026", 18, "BFE3F5")])
 
-# 14 quote
-s = new_slide(17)
-set_lines(find(s, "Write an original"), "Every answer is also a change in the picture.", size=52)
-put(find(s, "Every answer"), x=3.5, w=13.0, h=2.6)
-put(find(s, "\u2014 Include"), y=8.0)
-set_lines(find(s, "\u2014 Include"), "The idea behind the SAFAR-26 assistant")
-notes(s, "SHEHROZ. If we say our idea in one line: every answer is also a change in the picture. The traveller reads a short answer and sees the same answer in the scene. That helps people who cannot read well, and it lets a control-room operator check an answer at a glance.")
+s = new(2)
+rect(s, 0, 0, 7.4, H, BRAND)
+text(s, 0.9, 4.4, 6, 2.5, [("Contents", 56, WHITE, False, HEAD)])
+for i, t in enumerate(["The problem", "Our traveller", "The terminal we built", "The helper and accessibility", "How we test"]):
+    y = 1.5 + i * 1.65
+    text(s, 8.6, y, 1.6, 1.2, [(str(i + 1), 54, BRAND, False, HEAD)], anchor="middle")
+    text(s, 10.2, y, 9, 1.2, [(t, 36, INK, False, HEAD)], anchor="middle")
+    if i < 4:
+        rect(s, 8.6, y + 1.42, 10.4, 0.02, "C9DCE6")
 
-# 15 thank you
-s = new_slide(18)
-set_lines(find(s, "Contact Us"), "Thank you.", size=64)
-lines = ["Shehroz Riaz, CMS 502741", "Aliyan Zulfiqar, CMS 479753", "HCI and Computer Graphics, NUST Balochistan Campus", "github.com/zorhehs/hci-safar26", "Questions are welcome"]
-slots = sorted([find(s, p) for p in ["123 Anywhere", "123-456", "hello@", "@really", "reallygreat"]], key=lambda x: x.top)
-for i, (sh, t) in enumerate(zip(slots, lines)):
-    set_lines(sh, t, size=24)
-    put(sh, y=5.3 + i * 0.7, w=14)
-notes(s, "SHEHROZ. Thank you. The code is on GitHub at zorhehs slash hci-safar26. We are happy to show the live program, to change a setting in settings.js, or to answer questions about any part of the work.")
+s = new(3)
+pic(s, "scene-rain.jpg", 0, 0, W, H)
+rect(s, 0, 0, W, H, DARK, alpha=84)
+text(s, 1.0, 0.9, 18, 3.4, [("Terminals are loud.", 80, WHITE, False, HEAD), ("Travellers are tired.", 80, "7CC4E8", False, HEAD)])
+for i, (a, b) in enumerate([("Who has the problem?", "First-time, tired and elderly travellers who cannot read small text."),
+                            ("What goes wrong?", "Announcements are hard to hear. People miss buses and crowd the aisles."),
+                            ("What do we build?", "A helper panel and a live 3D view that shows every answer.")]):
+    x = 1.0 + i * 6.1
+    rect(s, x, 6.2, 5.7, 3.6, WHITE)
+    rect(s, x, 6.2, 5.7, 0.14, BRAND)
+    text(s, x + 0.4, 6.7, 4.9, 3.0, [(a, 28, BRAND, True, HEAD, 10), (b, 24, INK)])
 
-# 16 credits
-s = new_slide(20)
-set_lines(find(s, "Pexels, Pixabay"), "Our own screenshots", size=40)
-set_lines(find(s, "for the photos"), "AI help is declared in Appendix B of our report.")
-set_lines(find(s, "Happy designing!"), "Thank you")
-notes(s, "SHEHROZ. The slide template is free from SlidesCarnival, and the screenshots are from our own program. We declare the AI help we used in Appendix B of the report.")
+s = new(4, TINT)
+title(s, "Four travellers")
+for i, (a, b, hi) in enumerate([("Family", "Children, heavy bags, one free hand.", False), ("Elderly", "Small text is hard. Tires quickly. Our persona.", True),
+                                ("Student or worker", "Knows phones. In a hurry.", False), ("Low literacy", "Knows numbers and symbols, not words.", False)]):
+    x = 0.8 + i * 4.65
+    rect(s, x, 2.6, 4.35, 6.8, BRAND if hi else WHITE, line=None if hi else "C9DCE6")
+    text(s, x + 0.45, 3.0, 3.5, 1.6, [(str(i + 1), 80, WHITE if hi else BRAND, False, HEAD)])
+    text(s, x + 0.45, 5.2, 3.5, 4.0, [(a, 36, WHITE if hi else DARK, False, HEAD, 14), (b, 24, WHITE if hi else INK)])
+foot(s, 4)
 
-ids = prs.slides._sldIdLst
-for sid in list(ids)[:21]:
-    prs.part.drop_rel(sid.rId)
-    ids.remove(sid)
+s = new(5, TINT)
+rect(s, 0, 0, 12.2, H, WHITE)
+title(s, "Our traveller")
+text(s, 0.8, 2.3, 10.6, 3.6, [("An elderly traveller going to Lahore.", 30, INK, True, BODY, 10), ("The bus uses Bay 4.", 30, INK, False, BODY, 22),
+                              ("Big text, short words, one button for each question. Every answer also shows on the big screen.", 24, MUTED)])
+rect(s, 0.8, 6.5, 2.6, 2.6, BRAND)
+text(s, 3.8, 6.5, 8, 2.6, [("4.64 : 1", 72, BRAND, False, HEAD, 4), ("White on our blue. The rule asks for 4.5 : 1 or more.", 22, MUTED, False, BODY, 4),
+                          ("Brand colour HSL(200, 65%, 40%)", 18, MUTED)], anchor="middle")
+pic_fit(s, "phone.jpg", 12.9, 0.7, 6.4, 9.9, frame=False)
+foot(s, 5)
 
-for sl in prs.slides:
-    for el in sl._element.iter():
-        if el.get("typeface") in ("DM Serif Display", "Calibri"):
-            el.set("typeface", FONT)
-        if el.tag == qn("a:srgbClr") and el.get("val") == "C03221":
-            el.set("val", BRAND)
+s = new(6, TINT)
+title(s, "One scene, all day")
+text(s, 0.8, 1.9, 18.4, 0.9, [("Sun, sky, lamp and board clock follow one hour.  Sun on from 6:00 to 18:00 at angle A = 15 x (H - 6).", 22, MUTED)])
+caption_row(s, [("scene-day.jpg", "Day", "Sun at 60 degrees at 10:00."), ("scene-dusk.jpg", "Dusk", "The sky fades. Sun and lamp switch at 18:00."),
+                ("scene-night.jpg", "Night", "The lamp is on. Windows and the sign glow.")], 3.3)
+foot(s, 6)
+
+s = new(7, TINT)
+title(s, "The 2D board")
+pic_fit(s, "board-card.jpg", 0.8, 2.4, 11.2, 7.4)
+text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points.", 26, DARK, False, HEAD, 22),
+                              ("Bresenham line", 24, BRAND, True, BODY, 2), ("Integer steps only.", 20, INK, False, BODY, 16),
+                              ("Midpoint circle", 24, BRAND, True, BODY, 2), ("One eighth, mirrored.", 20, INK, False, BODY, 16),
+                              ("Scanline fill", 24, BRAND, True, BODY, 2), ("One row at a time.", 20, INK, False, BODY, 16),
+                              ("Clock", 24, BRAND, True, BODY, 2), ("12 ticks, 2 hands, 1 scene minute per second.", 20, INK)])
+foot(s, 7)
+
+s = new(8, DARK)
+title(s, "Plain WebGL. Our own shaders. Our own matrix maths.", WHITE, size=40)
+for i, (img, cap) in enumerate([("scene-day.jpg", "Depth test on"), ("scene-depthoff.jpg", "Depth test off (key D)")]):
+    x = 0.8 + i * 9.3
+    pic(s, img, x, 2.3, 9.1, 5.69)
+    text(s, x, 8.2, 9.1, 0.6, [(cap, 24, "7CC4E8", True, HEAD)])
+text(s, 0.8, 9.0, 18.4, 1.6, [("Buses, stalls and the hall are simple shapes placed by translate, rotate and scale. Round parts use Gouraud shading with vertex normals.", 22, "D5E8F2")])
+
+s = new(9)
+rect(s, 9.6, 0, 10.4, H, TINT)
+pic(s, "intent-crowd.jpg", 9.9, 2.2, 9.8, 6.125, frame=True)
+text(s, 9.9, 8.6, 9.8, 0.8, [("People coloured by speed. Slow walkers are counted.", 22, BRAND, True, HEAD)])
+title(s, "The crowd", w=8.5)
+text(s, 0.8, 2.0, 8.4, 2.0, [("About 30 passengers move like a flock. Guides pull people within 80 pixels. A fixed seed makes key R restart with the same positions.", 22, MUTED)])
+for i, (n, a, b) in enumerate([("900", "Separation", "Move away from close neighbours."), ("1.2", "Alignment", "Match the heading of neighbours."),
+                               ("0.4", "Cohesion", "Move toward the centre of neighbours.")]):
+    y = 4.3 + i * 2.1
+    rect(s, 0.8, y, 8.4, 1.85, TINT)
+    rect(s, 0.8, y, 0.12, 1.85, BRAND)
+    text(s, 1.2, y, 2.9, 1.85, [(n, 54, BRAND, False, HEAD)], anchor="middle")
+    text(s, 4.2, y, 4.9, 1.85, [(a, 28, DARK, True, BODY, 2), (b, 22, MUTED)], anchor="middle")
+
+s = new(10)
+rect(s, 8.8, 0, 11.2, H, TINT)
+pic(s, "intent-bay.jpg", 9.2, 2.2, 10.4, 6.5, frame=True)
+text(s, 9.2, 8.95, 10.4, 0.8, [("Intent 2: Bay 4 pulses and a route is drawn on the board.", 22, BRAND, True, HEAD)])
+title(s, "The helper panel", w=7.8)
+text(s, 0.8, 1.9, 7.6, 1.8, [("Not a chatbot. Each button changes the scene. Every answer has an Undo.", 22, MUTED)])
+for i, (n, a, b) in enumerate([("1", "Next bus to Lahore", "Marks the bus and says the minutes."), ("2", "Which bay is my bus?", "Bay 4 pulses. A route is drawn."),
+                               ("5", "How crowded is it?", "People change colour by speed."), ("6", "Take me with a guide", "A guide leads a group to Bay 4.")]):
+    y = 3.8 + i * 1.7
+    rect(s, 0.8, y + 0.1, 1.1, 1.1, BRAND, shape=MSO_SHAPE.OVAL)
+    text(s, 0.8, y + 0.1, 1.1, 1.1, [(n, 32, WHITE, False, HEAD)], anchor="middle", align="center")
+    text(s, 2.2, y, 6.2, 1.4, [(a, 28, DARK, True, BODY, 2), (b, 21, MUTED)], anchor="middle")
+text(s, 0.8, 10.6, 7.6, 0.4, [("Also: Accessibility and Start again.", 16, MUTED)])
+
+s = new(11, TINT)
+title(s, "Accessibility")
+text(s, 0.8, 1.9, 18.4, 0.9, [("Our persona is elderly, so accessibility is a full panel, not a single button. Choices are saved in the browser.", 22, MUTED)])
+for i, (img, a, b) in enumerate([("crop-access.jpg", "Seven switches", "Contrast, calm motion, colour-blind safe, larger people, read aloud."),
+                                 ("crop-huge.jpg", "Three text sizes", "18, 24 and 30 px. Undo takes a size back."),
+                                 ("crop-phone.jpg", "Phone layout", "One column on a small screen.")]):
+    x = 0.8 + i * 6.3
+    pic_fit(s, img, x, 3.0, 6.0, 5.2)
+    text(s, x, 8.45, 6.0, 2.0, [(a, 26, BRAND, True, HEAD, 4), (b, 22, INK)])
+
+s = new(12, TINT)
+title(s, "Weather and sky")
+text(s, 0.8, 1.9, 18.4, 0.9, [("Six weather modes and four times of day. Weather changes only how it looks, never the crowd or the bus timetable.", 22, MUTED)])
+caption_row(s, [("scene-rain.jpg", "Rain", "Wet ground, thicker haze, a rainbow after."), ("scene-fog.jpg", "Fog", "The far distance fades into the sky."),
+                ("scene-snow.jpg", "Snow", "Flakes settle on the roof, pines and hills.")], 3.3)
+foot(s, 12)
+
+s = new(13, BRAND)
+text(s, 0.8, 0.8, 18.4, 1.4, [("How we test", 46, WHITE, False, HEAD)])
+text(s, 0.8, 2.0, 18.4, 1.4, [("We write the test cases first. People who are not in our group try the program. We record time, errors, help requests and one surprise for each person.", 22, "D5E8F2")])
+for i, (n, t) in enumerate([("5", "test cases, written before testing"), ("5", "people, not in our group (P1 to P5)"), ("10", "questions in the System Usability Scale")]):
+    x = 0.8 + i * 6.3
+    rect(s, x, 4.1, 6.0, 5.6, WHITE)
+    text(s, x + 0.5, 4.5, 5.0, 3.0, [(n, 140, BRAND, False, HEAD)], anchor="middle")
+    text(s, x + 0.5, 7.7, 5.0, 1.8, [(t, 28, INK)])
+
+s = new(14)
+pic(s, "scene-dusk.jpg", 0, 0, W, H)
+rect(s, 0, 0, W, H, DARK, alpha=78)
+text(s, 2.0, 2.2, 16, 4.5, [("Every answer is also a change in the picture.", 72, WHITE, False, HEAD)], anchor="middle")
+rect(s, 2.0, 7.2, 1.6, 0.1, "7CC4E8")
+text(s, 2.0, 7.6, 16, 1.0, [("The idea behind the SAFAR-26 assistant", 26, "BFE3F5")])
+
+s = new(15)
+pic(s, "scene-night.jpg", 9.8, 0, 10.2, H)
+text(s, 0.8, 1.8, 8.6, 1.6, [("Thank you.", 72, DARK, False, HEAD)])
+rect(s, 0.8, 3.7, 1.6, 0.1, BRAND)
+text(s, 0.8, 4.3, 8.6, 5.5, [("Shehroz Riaz, CMS 502741", 26, INK, True, BODY, 4), ("Aliyan Zulfiqar, CMS 479753", 26, INK, True, BODY, 20),
+                             ("HCI and Computer Graphics", 20, MUTED, False, BODY, 2), ("NUST Balochistan Campus", 20, MUTED, False, BODY, 20),
+                             ("github.com/zorhehs/hci-safar26", 22, BRAND, True, BODY, 20), ("Questions are welcome.", 22, INK)])
+
+s = new(16, TINT)
+text(s, 0.8, 0.8, 18.4, 1.4, [("Credits", 46, DARK, False, HEAD)])
+for i, (a, b) in enumerate([("Our own screenshots", "Every picture is a screenshot of the SAFAR-26 program, taken from our own code."),
+                            ("AI help", "We used an AI tool for code and text and declare it in Appendix B of our report."),
+                            ("Code and files", "github.com/zorhehs/hci-safar26")]):
+    x = 0.8 + i * 6.3
+    rect(s, x, 3.0, 6.0, 4.6, WHITE, line="C9DCE6")
+    rect(s, x, 3.0, 6.0, 0.14, BRAND)
+    text(s, x + 0.5, 3.7, 5.0, 4.0, [(a, 32, BRAND, True, HEAD, 12), (b, 26, INK)])
 
 prs.save(OUT)
-print("saved", OUT, len(prs.slides), "slides")
+print("saved", OUT)

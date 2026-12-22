@@ -10,4 +10,4 @@ HCI and Computer Graphics, NUST Balochistan Campus. Shehroz Riaz (502741) and Al
 | `report/` | `SAFAR_Report.pdf`, an IEEE-style paper (LaTeX source included). |
 | `guide/` | `SAFAR_Presentation_Guide.pdf`: what to say on each slide, who speaks, the demo steps, likely questions and quick changes. |
 
-The slide template is Minimalist White from SlidesCarnival (free to use). AI help is declared in the report, Appendix B.
+The slides are built with `presentation/build_deck.py` (python-pptx) from our own screenshots. AI help is declared in the report, Appendix B.

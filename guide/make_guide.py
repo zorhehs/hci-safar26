@@ -49,7 +49,7 @@ SLIDES = [
       ("Scanline fill", "Fill a shape one horizontal row at a time, between the left edge and the right edge.")],
      [("Are you using canvas 2D or gl.LINES?", "No. The board is gl.POINTS only, one point per pixel. A script checks the code for banned calls and finds none."),
       ("Why is the board pixelated?", "On purpose. Every pixel is a point we plot ourselves, as the brief asks.")]),
-    ("The 3D scene", "A", "Large scene screenshot with three small ones (depth off, paused, dusk), and the plain-WebGL statement.",
+    ("The 3D scene", "A", "Two large screenshots side by side: depth test on and depth test off (key D), the plain-WebGL title, and one line on shapes, transformations and Gouraud shading.",
      [("Shader", "A small program that runs on the graphics card. The vertex shader places points, the fragment shader colours them."),
       ("Depth buffer", "Memory that stores how far each pixel is, so near things hide far things."),
       ("Gouraud shading", "Work out the light at each corner (vertex) and blend it across the face."),
@@ -87,7 +87,7 @@ SLIDES = [
      [], []),
     ("Thank you", "S", "Both names and CMS IDs, the course, the GitHub link and ``Questions are welcome''.",
      [], [("Where is the code?", "github.com/zorhehs/hci-safar26. It is public. The submission folder is SAFAR_502741.")]),
-    ("Credits", "S", "The SlidesCarnival credit, our own screenshots, and the AI-use line.",
+    ("Credits", "S", "Three cards: our own screenshots, the AI-help declaration, and the code link.",
      [], [("Did you use AI?", "Yes. It is declared in Appendix B of the report. Both of us must be able to explain and change every part of the code, so read the code guide and the README before the viva.")]),
 ]
 
