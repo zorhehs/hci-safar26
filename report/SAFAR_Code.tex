@@ -4,11 +4,15 @@
 \setmonofont{Courier New}
 \usepackage{listings}
 \usepackage{fancyhdr}
+\usepackage{lastpage}
+\InputIfFileExists{totals.tex}{}{\def\reportpages{0}\def\codepages{0}}
 \pagestyle{fancy}\fancyhf{}
-\fancyfoot[C]{\small Source code, page \thepage}
+\fancyhead[C]{\small Shehroz Riaz (CMS 502741) and Aliyan Zulfiqar (CMS 479753)}
+\fancyfoot[C]{\small Page \thepage}
 \setlength{\headheight}{14pt}
 \lstset{basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont,numbers=left,numberstyle=\ttfamily\fontsize{7}{8}\selectfont,numbersep=6pt,breaklines=true,breakatwhitespace=false,columns=fixed,keepspaces=true,showstringspaces=false,tabsize=2}
 \begin{document}
+\setcounter{page}{\numexpr\reportpages+1\relax}
 \section*{Full source code, folder SAFAR\_502741}
 The printed code is exactly the same as the uploaded folder. Files are in the order they load in \texttt{index.html}.
 

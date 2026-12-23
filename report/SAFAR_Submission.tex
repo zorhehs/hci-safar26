@@ -12,6 +12,8 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
+\usepackage{lastpage}
+\InputIfFileExists{totals.tex}{}{\def\reportpages{0}\def\codepages{0}}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
@@ -20,8 +22,9 @@
 \definecolor{warn}{HTML}{B3261E}
 \definecolor{fill}{HTML}{8A5A00}
 \pagestyle{fancy}\fancyhf{}
+\fancyhead[C]{\small Shehroz Riaz (CMS 502741) and Aliyan Zulfiqar (CMS 479753)}
 \fancyfoot[C]{\small Page \thepage}
-\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}\setlength{\tabcolsep}{3pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -69,8 +72,12 @@
 \textbf{CMS ID} & 502741\\\hline
 \textbf{Member 2} & Aliyan Zulfiqar\\\hline
 \textbf{CMS ID} & 479753\\\hline
+\textbf{Persona, destination city, bay and brand hue} & Elderly traveller, Lahore, Bay 4, hue 200\\\hline
+\textbf{Program and section} & BSCS, Fall 2026\\\hline
 \textbf{Submitted to} & Dr. Fahad\\\hline
+\textbf{Figma link} & \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}\\\hline
 \textbf{Date of submission} & 24 December 2026\\\hline
+\textbf{Total pages} & \the\numexpr\reportpages+\codepages\relax\ (report \reportpages, code \codepages)\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
@@ -398,17 +405,17 @@ Final & Last teaching week & Everything complete, usability test done, report pr
 \renewcommand{\arraystretch}{1}
 
 \subsection*{Work log}
-One line for each working day. AI-made work is written as AI-made and matches Appendix B.
+One line for each working day, with the date, the hours, who did what, what was finished and what is stuck. AI-made work is written as AI-made and matches Appendix B.
 \renewcommand{\arraystretch}{1.4}
-\par\noindent\begin{tabular}{|L{2cm}|L{3cm}|L{6.3cm}|L{3.2cm}|L{1.1cm}|}
+\par\noindent\begin{tabular}{|L{1.9cm}|L{1.1cm}|L{2.6cm}|L{5.4cm}|L{3.2cm}|L{1.1cm}|}
 \hline
-\textbf{Date} & \textbf{Who} & \textbf{What was done} & \textbf{Finished} & \textbf{Stuck on}\\\hline
-2026-11-29 & Shehroz, with Claude (AI) & Chose the registered items (elderly traveller, Lahore, Bay 4, hue 200). Claude wrote the first WebGL program and panel. & WebGL page, panel, six intents & --\\\hline
-2026-11-29 & Shehroz, with Claude (AI) & Claude built the five Figma screens and linked them, and wrote the usability test kit and the sketch guide. & Five Figma screens, test kit & --\\\hline
-2026-12-19 & Shehroz, with Claude (AI) & Added the 2D board, weather and accessibility options; spoken answers; test log, test kit and work log templates; first slides and paper. & Board, weather, access panel, templates & --\\\hline
-2026-12-22 & Shehroz, with Claude (AI) & Rebuilt the slides with larger pictures and updated the presentation guide. & Slides and guide & --\\\hline
-2026-12-23 & Shehroz, with Claude (AI) & White minimal slides; removed the station board from the scene; retook all screenshots; stopped the right panel from flickering. & Slides, screenshots, smooth panel & --\\\hline
-2026-12-23 & Shehroz, with Claude (AI) & Checked the whole project against the manual; added the low-fidelity page in Figma; wrote the report in the manual's order with the NUST title page; wrote the handwriting guide. & Compliance check, report, handwriting guide & --\\\hline
+\textbf{Date} & \textbf{Hours} & \textbf{Who} & \textbf{What was done} & \textbf{Finished} & \textbf{Stuck on}\\\hline
+2026-11-29 &  & Shehroz, with Claude (AI) & Chose the registered items (elderly traveller, Lahore, Bay 4, hue 200). Claude wrote the first WebGL program and panel. & WebGL page, panel, six intents & --\\\hline
+2026-11-29 &  & Shehroz, with Claude (AI) & Claude built the five Figma screens and linked them, and wrote the usability test kit and the sketch guide. & Five Figma screens, test kit & --\\\hline
+2026-12-19 &  & Shehroz, with Claude (AI) & Added the 2D board, weather and accessibility options; spoken answers; test log, test kit and work log templates; first slides and paper. & Board, weather, access panel, templates & --\\\hline
+2026-12-22 &  & Shehroz, with Claude (AI) & Rebuilt the slides with larger pictures and updated the presentation guide. & Slides and guide & --\\\hline
+2026-12-23 &  & Shehroz, with Claude (AI) & White minimal slides; removed the station board from the scene; retook all screenshots; stopped the right panel from flickering. & Slides, screenshots, smooth panel & --\\\hline
+2026-12-23 &  & Shehroz, with Claude (AI) & Checked the whole project against the manual; added the low-fidelity page in Figma; wrote the report in the manual's order with the NUST title page. & Compliance check, report & --\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 

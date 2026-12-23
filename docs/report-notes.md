@@ -4,4 +4,5 @@
 - The persona, the Norman scores and the test case details are drafts. Change them to your own view.
 - Appendix B: if you used these notes for the hand tasks, say so in the AI table.
 - Number the code pages so they continue after the last page of the report.
-- The manual says to write names and CMS IDs at the top of every page. The report now has them only on the title page and in Appendix B, as you asked. To put them back, add `\fancyhead[C]{\small Shehroz Riaz (CMS 502741) and Aliyan Zulfiqar (CMS 479753)}` after `\pagestyle{fancy}\fancyhf{}` in `report/SAFAR_Submission.tpl.tex`, and the same in `build_submission.py` for the code listing, then rebuild.
+- The manual (Printing and binding, Appendix A) asks for names and CMS IDs at the top of every page and for the persona row, program, Figma link and total pages on the title page, and cuts up to 5 marks if they are missing. The report has them. Total pages is worked out by `report/make_report.sh`, and the code pages continue the numbering after the report.
+- Rebuild everything with `report/make_report.sh` (needs tectonic and mutool).
