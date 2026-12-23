@@ -115,9 +115,9 @@ function drawHalfPeak(app, peak, side, range, z) {
   const rock = snowCoat(app, range.color, SETTINGS.snowPineShare);
   drawPart(app, half, mat4Chain(mat4Translate(peak.x, 0, z), mat4Scale(side * w, peak.h, 1)), rock);
   const rib = rock.map((v) => v * 0.8);
-  drawPart(app, half, mat4Chain(mat4Translate(peak.x - side * w * 0.12, 0, z + 1), mat4Scale(side * w * 0.55, peak.h * 0.82, 1)), rib);
+  drawPart(app, half, mat4Chain(mat4Translate(peak.x - side * w * 0.12, 0, z + 8), mat4Scale(side * w * 0.55, peak.h * 0.82, 1)), rib);
   const line = Math.max(range.snow, app.weather.cover * SETTINGS.snowLine);
-  if (line > 0) drawPart(app, half, at(line, 2), range.snow > 0 ? range.snowColor : SETTINGS.snowCoverColor);
+  if (line > 0) drawPart(app, half, at(line, 16), range.snow > 0 ? range.snowColor : SETTINGS.snowCoverColor);
 }
 
 // Draws the three mountain ranges behind the hall, far one first. Mountains get a

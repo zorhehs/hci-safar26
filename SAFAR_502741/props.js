@@ -98,3 +98,27 @@ function drawStreetLights(app) {
     drawPart(app, c, mat4Chain(mat4Translate(x, h - 1.5, z - 18), mat4Scale(7, 2, 9)), night ? s.bulbOnColor : s.bulbOffColor, 0);
   }
 }
+
+// Gives a point on the sagging string between two lantern pillars. Input: pillar number i, share
+// along the span 0-1. Output: [x, y].
+function buntingPoint(i, share) {
+  const s = SETTINGS, x = s.pillarFirstX + (i + share) * s.pillarSpacing;
+  return [x, s.buntingHeight - s.buntingSag * 4 * share * (1 - share)];
+}
+
+// Draws the festival bunting that hangs between the lantern pillars: a string that sags and a
+// row of small coloured flags that swing in the wind, each a little after the one next to it.
+// Input: app. Output: none.
+function drawBunting(app) {
+  const s = SETTINGS, c = app.scene.cube, n = s.buntingCount, z = s.pillarZ;
+  for (let i = 0; i < s.pillarCount - 1; i++) {
+    for (let k = 0; k < n; k++) {
+      const a = buntingPoint(i, k / n), b = buntingPoint(i, (k + 1) / n), mid = buntingPoint(i, (k + 0.5) / n);
+      const slope = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      drawPart(app, c, mat4Chain(mat4Translate(mid[0], mid[1], z), mat4RotateZ(slope), mat4Scale(Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.5, 0.7, 0.7)), s.busRopeColor, 0);
+      const swing = windBend(app, i * 3 + k * 0.6, s.buntingSwing, 0.08) + 0.05 * Math.sin(app.weather.t * 2 + k + i);
+      const flag = mat4Chain(mat4Translate(mid[0], mid[1], z), mat4RotateZ(swing), mat4RotateZ(-Math.PI / 2), mat4RotateX(Math.PI / 2), mat4Scale(s.buntingSize, 1, s.buntingSize * 0.8));
+      drawPart(app, app.scene.triangle, flag, s.buntingColors[(i * n + k) % s.buntingColors.length], 0);
+    }
+  }
+}

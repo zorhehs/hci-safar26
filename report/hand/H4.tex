@@ -1,5 +1,5 @@
 \handhead{H4}{Transformations (by hand)}{Take one vertex of your own bus and write its coordinates in the bus's own space. Scale it by 2, rotate it 90 degrees anticlockwise about the origin, then translate it by (40, 25). Write the point after each step. Then do the same three steps in the order translate, rotate, scale and compare the two answers. Check the first answer in your program.}
-\textbf{Write this.} The bus body is a unit cube scaled by (100, 40, 40) and lifted by 26 (\code{drawBus}). Take its front-top corner. In the bus's own space (x, y) it is \textbf{(50, 46)}.
+The bus body is a unit cube scaled by (100, 40, 40) and lifted by 26 (\code{drawBus}). Take its front-top corner. In the bus's own space (x, y) it is \textbf{(50, 46)}.
 
 \textbf{Order 1: scale by 2, rotate 90$^\circ$ anticlockwise, translate by (40, 25)}
 \par\noindent\renewcommand{\arraystretch}{1.3}\begin{tabular}{|L{3.4cm}|L{5.2cm}|L{3.6cm}|}
@@ -28,5 +28,4 @@ const m = mat4Chain(mat4Translate(40, 25, 0),\\[0pt]
 \hspace*{2em}mat4RotateZ(Math.PI / 2), mat4Scale(2, 2, 1));\\[0pt]
 [m[0] * 50 + m[4] * 46 + m[12], m[1] * 50 + m[5] * 46 + m[13]]
 \end{quote}
-It prints $[-52, 125]$. Write ``matches the program''. (In \code{mat4Chain} the matrix written last touches the point first.)
-\handfoot
+It prints $[-52, 125]$. They match. (In \code{mat4Chain} the matrix written last touches the point first.)

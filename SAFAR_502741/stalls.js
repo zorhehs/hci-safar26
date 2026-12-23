@@ -98,6 +98,39 @@ function drawQueueRopes(app, stall) {
   }
 }
 
+// Gives where one person of the ticket queue is. Place j is the j-th place in the line (0 at the
+// window). A person walks one place forward every queuePeriod seconds; the one at the window
+// walks off to the right behind the stall, and a new one arrives from the right at the back.
+// Input: stall, j (-1 = leaving, queueCount = arriving), u = share of the shuffle done 0-1.
+// Output: [x, z].
+function queuePosition(stall, j, u) {
+  const s = SETTINGS, here = queueSlot(stall, Math.min(j, s.queueCount - 1));
+  if (j === s.queueCount) {
+    const back = queueSlot(stall, s.queueCount - 1);
+    return [back[0] + 60 * (1 - u), back[1]];
+  }
+  if (j < 0) return [here[0] + 46 * u, here[1] - 8 * u];
+  const from = queueSlot(stall, j + 1), to = queueSlot(stall, j);
+  return [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u];
+}
+
+// Draws the people waiting at the ticket window. Every queuePeriod seconds they all take a
+// short walk one place forward; between the walks they stand and breathe. The person who has
+// bought a ticket walks away behind the stall and a new one joins the back. These people are
+// scenery: they are not part of the 30 passengers, and they are grey so the speed colours stay
+// clear. Input: app, stall. Output: none.
+function drawTicketQueue(app, stall) {
+  const s = SETTINGS, t = app.weather.t, turn = Math.floor(t / s.queuePeriod), u = smooth01(((t / s.queuePeriod) % 1) * s.queuePeriod / s.queueShuffle);
+  const moving = ((t / s.queuePeriod) % 1) * s.queuePeriod < s.queueShuffle;
+  for (let j = -1; j <= s.queueCount; j++) {
+    const id = turn - j, p = queuePosition(stall, j, u), q = queuePosition(stall, j, Math.min(1, u + 0.05));
+    const heading = moving && (q[0] !== p[0] || q[1] !== p[1]) ? Math.atan2(-(q[1] - p[1]), q[0] - p[0]) : Math.PI / 2;
+    const gait = { phase: t * 7 + id, amp: moving ? 1 : 0, bank: 0, tone: 0, last: null, kit: [3, 1, 0][Math.abs(id) % 3], bagColor: Math.abs(id) % s.bagColors.length,
+      cane: false, outfit: Math.abs(id * 3) % s.outfits.length, skin: Math.abs(id) % s.skinTones.length, head: Math.abs(id * 5) % 5 };
+    drawPerson(app, p[0], p[1], heading, s.passengerSize, s.personHeight, s.queueColor, gait);
+  }
+}
+
 // Draws the ticket stall goods: a glass booking window with three lights that blink in turn,
 // a ticket machine that prints a slip, and the rope barriers of the queue. Input: app, stall.
 // Output: none.
@@ -114,6 +147,7 @@ function drawTicketGoods(app, stall) {
   stallBox(app, stall, 17, top + 4.4, 9.2, 7, 3, 0.5, s.fastColor, 0);
   stallBox(app, stall, 17, top + 6.4, 9 + out * 3, 5, 0.4, 6 * out + 0.2, s.paperColor, 0);
   drawQueueRopes(app, stall);
+  drawTicketQueue(app, stall);
 }
 
 // Draws the book stall goods: two shelves of book spines in many colours, stacks of books on

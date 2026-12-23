@@ -49,6 +49,7 @@ function setHour(app, hour) {
   const s = SETTINGS;
   app.hourOffset = hour - s.startHour - (app.clockTime * s.minutesPerSecond) / 60;
   updateTime(app);
+  addChat("Time of day", "The scene time is now " + clockText(app.minutes) + ".");
 }
 
 // Runs the action of a key: restart, pause, depth, next hour, weather or pixel log. The
@@ -61,18 +62,26 @@ function runKey(app, key) {
     if (app.paused) { app.watched = pickWatched(app.crowd); console.log("Pause", app.watched.map((i) => app.crowd.passengers[i])); }
   }
   if (key === s.keyDepth) app.depthOn = !app.depthOn;
-  if (key === s.keyNextHour) { app.hourOffset += 1; updateTime(app); }
+  if (key === s.keyNextHour) { app.hourOffset += 1; updateTime(app); addChat("Key H", "The scene time is now " + clockText(app.minutes) + "."); }
   if (key === s.keyWeather) setWeather(app, app.weather.mode + 1);
   if (key === s.keyLog) logBoardPixels();
 }
 
-// Handles a key press by running its action, except Enter and Space on a button, which
-// belong to the button. Input: app, key event. Output: none.
+// Handles a key press. Escape closes the accessibility panel and hides the tool tips. Every other
+// key runs its action, except Enter and Space on a button, which belong to the button, and
+// except when the user has turned the letter-key shortcuts off. Input: app, key event. Output: none.
 function handleKey(app, event) {
   const key = event.key.toLowerCase();
+  if (key === "escape") { closeAccessPanel(); document.body.classList.add("tips-off"); return; }
   if (event.target.tagName === "BUTTON" && (key === "enter" || key === " ")) return;
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || !access.keys) return;
   runKey(app, key);
+}
+
+// Shows the tool tips again after Escape hid them, as soon as the pointer or the focus moves.
+// Input: none. Output: none.
+function showTips() {
+  document.body.classList.remove("tips-off");
 }
 
 // Draws one frame and asks the browser for the next one. Input: app, time stamp
@@ -97,6 +106,8 @@ function start() {
   const app = createApp();
   buildPanel(app);
   document.addEventListener("keydown", (e) => handleKey(app, e));
+  document.addEventListener("mousemove", showTips);
+  document.addEventListener("focusin", showTips);
   addChat("Welcome", "Press a button to ask a question. Every answer also shows on the big screen.");
   window.safar = app;
   requestAnimationFrame((t) => frame(app, t));

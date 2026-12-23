@@ -7,17 +7,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#scene-view">Skip to the terminal view</a>
 <div class="shell">
-  <nav class="side" aria-label="Questions and accessibility">
+  <nav class="side" aria-labelledby="ask-label">
     <div class="brand">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2v2h-2v-2H8v2H6v-2a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zm1 3v5h12V7H6zm2 7.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm8 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></div>
-      <h2 class="side-title">Travel helper</h2>
+      <p class="side-title">Travel helper</p>
     </div>
-    <p class="group">Ask</p>
+    <p class="group" id="ask-label">Ask</p>
     <div id="intents" class="intents"></div>
     <div id="access" class="access" hidden></div>
   </nav>
-  <main class="main">
+  <main class="main" id="main">
     <header class="top">
       <div class="title-block">
         <h1 id="title-line"><span class="app-name">SAFAR</span></h1>
@@ -25,14 +26,15 @@
       </div>
       <div class="top-right">
         <div id="tools" class="tools" role="toolbar" aria-label="Scene controls"></div>
-        <p class="clock" id="live-time" aria-label="Scene time">10:00</p>
+        <p class="clock"><span class="sr-only">Scene time </span><span id="live-time">10:00</span></p>
       </div>
     </header>
     <div class="chips" id="facts"></div>
     <div class="content">
       <div class="stage">
-        <figure class="stage-frame">
-          <canvas id="scene" width="800" height="500">This page needs WebGL.</canvas>
+        <figure class="stage-frame" id="scene-view" tabindex="-1">
+          <canvas id="scene" width="800" height="500" role="img" aria-labelledby="scene-desc live-bus">This page needs WebGL to show the bus terminal. The timetable on the right still works.</canvas>
+          <p id="scene-desc" class="sr-only">Moving 3D picture of a hill-station bus terminal: six bays, six stalls, three guides and about thirty travellers. A new bus arrives every 8 minutes.</p>
           <span id="depth-flag" class="flag" hidden>Depth test off</span>
           <pre id="pause-box" hidden></pre>
         </figure>
@@ -42,22 +44,22 @@
         </div>
       </div>
       <aside class="rail" aria-label="Live information">
-        <section class="widget now" aria-live="polite">
-          <h3 class="widget-title">Right now</h3>
+        <section class="widget now">
+          <h2 class="widget-title">Right now</h2>
           <p id="live-bus" class="now-text"></p>
           <p class="meter-label"><span>Walking slowly</span><strong id="live-slow"></strong></p>
           <div id="meter-bars" class="bars" aria-hidden="true"></div>
         </section>
         <section class="widget">
-          <h3 class="widget-title">Departures</h3>
+          <h2 class="widget-title">Departures</h2>
           <ol id="departures" class="dep-list"></ol>
         </section>
         <section class="widget">
           <div class="widget-head">
-            <h3 class="widget-title">Answers</h3>
+            <h2 class="widget-title">Answers</h2>
             <button id="undo" type="button" class="undo"><span class="icon-slot" aria-hidden="true"></span>Undo</button>
           </div>
-          <div id="chat" class="chat" aria-live="polite"></div>
+          <div id="chat" class="chat" tabindex="0" role="log" aria-label="Answers" aria-live="polite"></div>
         </section>
       </aside>
     </div>

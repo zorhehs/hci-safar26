@@ -47,6 +47,7 @@ function updateWeather(app, dt) {
 // Chooses a weather mode by number. Input: app, mode number. Output: none.
 function setWeather(app, mode) {
   app.weather.mode = mode % SETTINGS.weatherModes.length;
+  addChat("Weather", "The weather is now " + SETTINGS.weatherModes[app.weather.mode].name.toLowerCase() + ".");
 }
 
 // Gives how far a plant bends in the wind right now: a steady lean away from the wind plus

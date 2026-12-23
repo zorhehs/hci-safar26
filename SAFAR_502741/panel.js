@@ -92,6 +92,16 @@ function intentAccess(app) {
   return box.hidden ? "The accessibility options are closed." : "The accessibility options are open: text size, contrast, calm motion and more.";
 }
 
+// Closes the accessibility panel when it is open and puts the focus back on its button, so a
+// keyboard user is never left inside a panel that has gone. Input: none. Output: none.
+function closeAccessPanel() {
+  const box = document.getElementById("access"), button = document.querySelector(".intent.access");
+  if (box.hidden) return;
+  box.hidden = true;
+  button.setAttribute("aria-expanded", "false");
+  button.focus();
+}
+
 // Intent 12: put everything back to the start. Input: app. Output: reply text.
 function intentReset(app) {
   resetApp(app);

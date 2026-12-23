@@ -358,11 +358,23 @@ function fogColorFor(sky) {
   return mixColor(sky.horizon, sky.glowColor, sky.glow * 0.25);
 }
 
-// Gives the camera position for this frame: the set position plus a very slow sway, so the
-// picture is never perfectly still. Calm motion turns the sway off. Input: app. Output: [x, y, z].
+// Eases the sideways camera slide toward my bus: the camera leans toward the Lahore bus while it
+// drives in and slides back when it has left, so a bus arriving feels followed. A jump to a
+// new bus is never seen because the slide is eased. Calm motion keeps it at zero.
+// Input: app, seconds since last frame. Output: none.
+function updateCameraFollow(app, dt) {
+  const s = SETTINGS, bus = busState(nextBusToMyCity(app.clockTime).k, app.clockTime);
+  const lean = bus && !access.calm ? Math.max(-1, Math.min(1, (bus.x - bayX(s.myBay)) / s.cameraFollowRange)) : 0;
+  const goal = lean * s.cameraFollow;
+  app.camShift = (app.camShift || 0) + (goal - (app.camShift || 0)) * Math.min(1, dt * s.cameraFollowEase);
+}
+
+// Gives the camera position for this frame: the set position plus a very slow sway and the slide
+// toward my bus, so the picture is never perfectly still. Calm motion turns the sway off.
+// Input: app. Output: [x, y, z].
 function cameraEyeNow(app) {
   const s = SETTINGS, e = s.cameraEye, t = app.weather.t, d = access.calm ? 0 : s.cameraDrift;
-  return [e[0] + Math.sin(t * 0.23) * d, e[1] + Math.sin(t * 0.17 + 1) * d * 0.35, e[2]];
+  return [e[0] + Math.sin(t * 0.23) * d + (app.camShift || 0), e[1] + Math.sin(t * 0.17 + 1) * d * 0.35, e[2]];
 }
 
 // Sets the camera and light values shared by every object this frame.
@@ -373,9 +385,9 @@ function setFrameUniforms(app, light) {
   app.scene.boundMesh = null;
   gl.enableVertexAttribArray(app.scene.aPosition);
   gl.enableVertexAttribArray(app.scene.aNormal);
-  const projection = mat4Perspective(s.cameraFov, s.canvasWidth / s.canvasHeight, 10, 4000);
+  const projection = mat4Perspective(s.cameraFov, s.canvasWidth / s.canvasHeight, s.cameraNear, s.cameraFar);
   const eye = cameraEyeNow(app);
-  const view = mat4LookAt(eye, s.cameraTarget, [0, 1, 0]);
+  const view = mat4LookAt(eye, [s.cameraTarget[0] + (app.camShift || 0) * 0.6, s.cameraTarget[1], s.cameraTarget[2]], [0, 1, 0]);
   app.scene.viewProjection = mat4Multiply(projection, view);
   gl.uniformMatrix4fv(u.uViewProjection, false, new Float32Array(app.scene.viewProjection));
   const flash = light.flash * s.flashAmbient;
@@ -596,6 +608,7 @@ function drawBus(app, bus) {
   drawBusBody(app, bus, top, mine);
   drawBusWheels(app, bus, part);
   drawExhaust(app, bus);
+  drawBrakeDust(app, bus);
   if (mine && app.state.highlightBus) {
     const float = 4 * Math.sin(app.clockTime * 4);
     top(c, mat4Chain(mat4Translate(0, 96 + float, 0), mat4RotateY(app.clockTime * 2), mat4RotateZ(Math.PI / 4), mat4Scale(16, 16, 5)), s.routeColor, 0);
@@ -624,6 +637,7 @@ function drawScene(app, dt) {
   gl.clearColor(clear[0], clear[1], clear[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (app.depthOn) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+  updateCameraFollow(app, dt);
   setFrameUniforms(app, light);
   app.light = light;
   drawSky(app, light);
@@ -638,6 +652,7 @@ function drawScene(app, dt) {
   drawGroundWeather(app, light);
   drawSelectedBay(app);
   drawRoundThings(app, light);
+  drawBunting(app);
   for (const bus of activeBuses(app.clockTime)) drawBus(app, bus);
   SETTINGS.stalls.forEach((stall, i) => drawStall(app, stall, app.state.highlightStall === i));
   drawBaySigns(app);

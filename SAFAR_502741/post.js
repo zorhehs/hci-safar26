@@ -48,13 +48,14 @@ void main() {
   float blur = uTilt * (smoothstep(uTiltBand.y, 1.0, vUv.y) + smoothstep(uTiltBand.x, 0.0, vUv.y));
   vec3 c = texture2D(uScene, vUv).rgb;
   if (blur > 0.02) {
-    vec2 r = uTexel * blur * 2.0;
-    vec3 sum = c * 2.0;
-    sum += texture2D(uScene, vUv + vec2(r.x, 0.0)).rgb + texture2D(uScene, vUv - vec2(r.x, 0.0)).rgb;
-    sum += texture2D(uScene, vUv + vec2(0.0, r.y)).rgb + texture2D(uScene, vUv - vec2(0.0, r.y)).rgb;
-    sum += texture2D(uScene, vUv + r * 0.7).rgb + texture2D(uScene, vUv - r * 0.7).rgb;
-    sum += texture2D(uScene, vUv + vec2(r.x, -r.y) * 0.7).rgb + texture2D(uScene, vUv - vec2(r.x, -r.y) * 0.7).rgb;
-    c = sum / 10.0;
+    vec3 sum = c;
+    for (int i = 0; i < 12; i++) {
+      float f = float(i) + 0.5;
+      float a = f * 2.39996;
+      vec2 o = vec2(cos(a), sin(a)) * sqrt(f / 12.0) * uTexel * blur * 3.2;
+      sum += texture2D(uScene, vUv + o).rgb;
+    }
+    c = sum / 13.0;
   }
   c += texture2D(uBloom, vUv).rgb * uBloomStrength;
   float l = dot(c, vec3(0.299, 0.587, 0.114));

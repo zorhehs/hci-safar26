@@ -7,13 +7,14 @@ const ACCESS_OPTIONS = [
   { key: "colourSafe", label: "Colour-blind safe colours", hint: "Blue and yellow instead of green and orange" },
   { key: "bigPeople", label: "Larger people", hint: "Draws every person bigger" },
   { key: "easyRead", label: "Easy-read spacing", hint: "More space between letters, words and lines" },
-  { key: "speak", label: "Read answers aloud", hint: "Speaks every answer" }
+  { key: "speak", label: "Read answers aloud", hint: "Speaks every answer" },
+  { key: "keys", label: "Letter-key shortcuts", hint: "R, P, D, H, W and L. Turn off if they get in your way" }
 ];
 
 // Reads the saved accessibility choices. Calm motion starts on when the device asks for
 // reduced motion. Input: none. Output: object with one true or false per option.
 function loadAccess() {
-  const list = { effects: true, contrast: false, calm: false, colourSafe: false, bigPeople: false, easyRead: false, speak: false };
+  const list = { effects: true, contrast: false, calm: false, colourSafe: false, bigPeople: false, easyRead: false, speak: false, keys: true };
   if (typeof window !== "undefined" && window.matchMedia) list.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try {
     if (typeof localStorage !== "undefined") Object.assign(list, JSON.parse(localStorage.getItem(ACCESS_KEY) || "{}"));
@@ -102,10 +103,12 @@ function buildSwitch(option) {
 // Fills the accessibility panel: the text size buttons and one switch for each option.
 // Input: app. Output: none.
 function buildAccess(app) {
-  const box = document.getElementById("access"), title = document.createElement("h3");
+  const box = document.getElementById("access"), title = document.createElement("p");
   title.textContent = "Text size";
+  title.className = "sub";
   box.append(title, buildTextSizes(app));
-  const more = document.createElement("h3");
+  const more = document.createElement("p");
+  more.className = "sub";
   more.textContent = "More options";
   box.appendChild(more);
   for (const option of ACCESS_OPTIONS) box.appendChild(buildSwitch(option));

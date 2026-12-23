@@ -147,3 +147,17 @@ function drawExhaust(app, bus) {
     drawPart(app, app.scene.sphere, mat4Chain(mat4Translate(x, 6 + age * s.exhaustRise, st.z + s.busWidth / 4), mat4Scale(size, size, size)), color, 0);
   }
 }
+
+// Draws the dust that rises from the front wheels while a bus brakes to a stop. A puff stays where
+// it was let out, so the bus leaves a short trail of dust behind it; puffs rise, grow and fade.
+// Input: app, bus. Output: none.
+function drawBrakeDust(app, bus) {
+  const s = SETTINGS, t = app.clockTime, times = busTimes(bus.k);
+  if (t < times.arrive - s.dustBefore || t > times.arrive + s.dustLife) return;
+  for (let i = 0; i < s.dustPuffs; i++) {
+    const age = (((t / s.dustLife + i / s.dustPuffs) % 1) + 1) % 1, born = t - age * s.dustLife, st = busState(bus.k, born);
+    if (!st || st.accel >= 0 || st.speed > 0.7 || born > times.arrive) continue;
+    const size = (1.5 + age * 4) * (1 - Math.max(0, age - 0.7) * 3), color = mixColor(s.dustColor, fogColorFor(app.light.sky), age * 0.6);
+    drawPart(app, app.scene.sphere, mat4Chain(mat4Translate(st.x + 30 - age * 8, 3 + age * 7, st.z + s.busWidth / 2 + 4), mat4Scale(size, size * 0.7, size)), color, 0);
+  }
+}

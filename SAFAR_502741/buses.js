@@ -70,11 +70,12 @@ function drawBusLower(app, bus, pen, livery) {
 // Draws the window band of the coach: one long dark glass band with thin pillars between the
 // windows, a red curtain with a yellow fringe behind the top of every window on the camera
 // side, then the raked windscreen and the lit destination strip at the front. At night the
-// glass glows warm. Input: app, pens, glass colour, glass lit flag. Output: none.
-function drawBusWindows(app, pen, glass, glassLit) {
+// glass glows warm. The frame of the band is a pale tint of the livery. Input: app, pens, glass
+// colour, glass lit flag, livery colour. Output: none.
+function drawBusWindows(app, pen, glass, glassLit, livery) {
   const s = SETTINGS, L = s.busLength, W = s.busWidth, h = s.busUpperHeight, tilt = Math.atan((W / 2) * (1 - s.busUpperTop) / h);
   const [, , yellow] = busPaints(app), curtain = busShade(app, s.busCurtainColor);
-  pen.top(app.scene.tumble, mat4Chain(mat4Translate(0, s.busSillY, 0), mat4Scale(L, h, W)), busShade(app, s.busBodyColor), 0);
+  pen.top(app.scene.tumble, mat4Chain(mat4Translate(0, s.busSillY, 0), mat4Scale(L, h, W)), busShade(app, mixColor(livery, s.busBodyColor, s.busBandTint)), 0);
   const mid = (W / 2) * (1 - (1 - s.busUpperTop) / 2) + 0.5;
   for (const side of [1, -1]) {
     const lean = mat4RotateX(-side * tilt), at = (x) => mat4Chain(mat4Translate(x, s.busSillY + 11, side * mid), lean);
@@ -194,7 +195,7 @@ function drawBusBody(app, bus, top, mine) {
   const livery = mine ? app.brand : s.cityColors[bus.city];
   const glass = night ? s.windowNightColor : s.windowColor, glassLit = night ? 0 : 1;
   drawBusLower(app, bus, pen, livery);
-  drawBusWindows(app, pen, glass, glassLit);
+  drawBusWindows(app, pen, glass, glassLit, livery);
   drawBusRoof(app, bus, pen, livery);
   drawBusFront(app, bus, pen);
   drawBusRear(app, bus, pen, glass, glassLit);

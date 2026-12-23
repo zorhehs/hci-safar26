@@ -89,14 +89,16 @@ function mat4LookAt(eye, target, up) {
 }
 
 // Builds the matrix that turns normals correctly (inverse transpose of the top-left
-// 3x3 part). Input: 4x4 model matrix. Output: 9 numbers in column order.
+// 3x3 part). The cofactors are written transposed, because WebGL reads a matrix column by
+// column; without that, a rotated object gets its normals turned the wrong way.
+// Input: 4x4 model matrix. Output: 9 numbers in column order.
 function normalMatrix(m) {
   const a = m[0], b = m[4], c = m[8], d = m[1], e = m[5], f = m[9], g = m[2], h = m[6], i = m[10];
   const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
   const D = -(b * i - c * h), E = a * i - c * g, F = -(a * h - b * g);
   const G = b * f - c * e, H = -(a * f - c * d), I = a * e - b * d;
   const det = a * A + b * B + c * C || 1;
-  return [A / det, B / det, C / det, D / det, E / det, F / det, G / det, H / det, I / det];
+  return [A / det, D / det, G / det, B / det, E / det, H / det, C / det, F / det, I / det];
 }
 
 // Turns a hue, saturation and lightness into red, green, blue. Input: hue 0-359,
