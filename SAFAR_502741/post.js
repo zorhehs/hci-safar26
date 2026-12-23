@@ -38,6 +38,7 @@ uniform sampler2D uBloom;
 uniform vec2 uTexel;
 uniform float uBloomStrength;
 uniform float uVignette;
+uniform float uGrain;
 uniform float uSaturation;
 uniform float uContrast;
 uniform float uTilt;
@@ -48,14 +49,13 @@ void main() {
   float blur = uTilt * (smoothstep(uTiltBand.y, 1.0, vUv.y) + smoothstep(uTiltBand.x, 0.0, vUv.y));
   vec3 c = texture2D(uScene, vUv).rgb;
   if (blur > 0.02) {
-    vec3 sum = c;
-    for (int i = 0; i < 12; i++) {
-      float f = float(i) + 0.5;
-      float a = f * 2.39996;
-      vec2 o = vec2(cos(a), sin(a)) * sqrt(f / 12.0) * uTexel * blur * 3.2;
-      sum += texture2D(uScene, vUv + o).rgb;
-    }
-    c = sum / 13.0;
+    vec2 r = uTexel * blur * 2.0;
+    vec3 sum = c * 2.0;
+    sum += texture2D(uScene, vUv + vec2(r.x, 0.0)).rgb + texture2D(uScene, vUv - vec2(r.x, 0.0)).rgb;
+    sum += texture2D(uScene, vUv + vec2(0.0, r.y)).rgb + texture2D(uScene, vUv - vec2(0.0, r.y)).rgb;
+    sum += texture2D(uScene, vUv + r * 0.7).rgb + texture2D(uScene, vUv - r * 0.7).rgb;
+    sum += texture2D(uScene, vUv + vec2(r.x, -r.y) * 0.7).rgb + texture2D(uScene, vUv - vec2(r.x, -r.y) * 0.7).rgb;
+    c = sum / 10.0;
   }
   c += texture2D(uBloom, vUv).rgb * uBloomStrength;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
@@ -64,6 +64,10 @@ void main() {
   c *= uTint;
   float d = distance(vUv, vec2(0.5));
   c *= 1.0 - uVignette * smoothstep(0.3, 0.8, d);
+  vec2 cell = floor(gl_FragCoord.xy);
+  float speck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  float fleck = fract(sin(dot(floor(cell / 2.0), vec2(39.3468, 11.135))) * 24634.6345) - 0.5;
+  c += (speck + fleck) * uGrain * (0.35 + 0.65 * dot(c, vec3(0.3, 0.6, 0.1)));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -112,7 +116,7 @@ function initPost(gl) {
     const post = { quad, scene: makeTarget(gl, w, h, true), bloomA: makeTarget(gl, w / 4, h / 4, false), bloomB: makeTarget(gl, w / 4, h / 4, false),
       bright: makePostProgram(gl, BRIGHT_FRAGMENT, ["uTex", "uTexel", "uThreshold", "uGain"]),
       blur: makePostProgram(gl, BLUR_FRAGMENT, ["uTex", "uStep"]),
-      mix: makePostProgram(gl, MIX_FRAGMENT, ["uScene", "uBloom", "uTexel", "uBloomStrength", "uVignette", "uSaturation", "uContrast", "uTilt", "uTiltBand", "uTint"]) };
+      mix: makePostProgram(gl, MIX_FRAGMENT, ["uScene", "uBloom", "uTexel", "uBloomStrength", "uVignette", "uGrain", "uSaturation", "uContrast", "uTilt", "uTiltBand", "uTint"]) };
     return post.scene.ok && post.bloomA.ok && post.bloomB.ok ? post : null;
   } catch (error) {
     return null;
@@ -167,7 +171,7 @@ function endPost(app, light) {
   postPass(app, p.mix, null, [p.scene.tex, p.bloomA.tex], (u) => {
     gl.uniform1i(u.uScene, 0); gl.uniform1i(u.uBloom, 1);
     gl.uniform2f(u.uTexel, 1 / p.scene.w, 1 / p.scene.h);
-    gl.uniform1f(u.uBloomStrength, s.bloomStrength * (1 + 0.8 * light.flash)); gl.uniform1f(u.uVignette, s.vignette);
+    gl.uniform1f(u.uBloomStrength, s.bloomStrength * (1 + 0.8 * light.flash)); gl.uniform1f(u.uVignette, s.vignette); gl.uniform1f(u.uGrain, s.grain);
     gl.uniform1f(u.uSaturation, s.saturation); gl.uniform1f(u.uContrast, s.contrast);
     gl.uniform1f(u.uTilt, s.tiltBlur); gl.uniform2f(u.uTiltBand, s.tiltLow, s.tiltHigh);
     gl.uniform3fv(u.uTint, tint);

@@ -2,23 +2,21 @@
 // Input: x, z, extra margin. Output: true if blocked.
 function insideStall(x, z, margin) {
   const s = SETTINGS;
+  const o = s.office;
+  if (Math.abs(x - o.x) < o.width / 2 + margin && Math.abs(z - o.z) < o.depth / 2 + margin) return true;
   return s.stalls.some((st) => Math.abs(x - st.x) < s.stallWidth / 2 + margin && Math.abs(z - st.z) < s.stallDepth / 2 + margin);
 }
 
 // Makes the walking cycle of every walker (passengers first, then guides) from its own
 // seed, so the crowd seed is not used and the crowd keeps exactly the same positions.
 // What each walker carries comes from the walker's number (no random numbers): 0 nothing,
-// 1 and 2 a backpack, 3 a pulled suitcase, 4 a shoulder bag, 5 a shopping bag in the hand.
-// The look of a walker also comes from its number: the clothes (outfit), the skin tone and what is
-// worn on the head (0 prayer cap, 1 wool cap, 2 head scarf, 3 turban, 4 bare head, 5 white hair
-// and a shawl).
-// Input: number of walkers. Output: list of { phase, amp, bank, last, kit, bagColor, cane, outfit,
-// skin, head }.
+// 1 and 2 a backpack, 3 a pulled suitcase, 4 a shoulder bag, 5 a shopping bag in the hand. The hat
+// is also from the number: 0 and 3 dark hair, 1 a white cap, 2 a head scarf, 4 a wool hat, 5 a wide hat.
+// Input: number of walkers. Output: list of { phase, amp, bank, last, kit, bagColor, hat, cloth, cane }.
 function makeGaits(count) {
-  const s = SETTINGS, random = makeRandom(s.gaitSeed), list = [];
+  const random = makeRandom(SETTINGS.gaitSeed), list = [];
   for (let i = 0; i < count; i++) {
-    list.push({ phase: random() * Math.PI * 2, amp: 0, bank: 0, tone: 0, last: null, kit: (i * 7 + 2) % 6, bagColor: i % s.bagColors.length, cane: false,
-      outfit: Math.floor(hashUnit(i, 3) * s.outfits.length), skin: Math.floor(hashUnit(i, 5) * s.skinTones.length), head: Math.floor(hashUnit(i, 9) * 5) });
+    list.push({ phase: random() * Math.PI * 2, amp: 0, bank: 0, tone: 0, last: null, kit: (i * 7 + 2) % 6, bagColor: i % SETTINGS.bagColors.length, hat: (i * 5 + 1) % 6, cloth: (i * 3) % SETTINGS.clothColors.length, cane: false });
   }
   return list;
 }
@@ -63,8 +61,8 @@ function createCrowd() {
     guides.push({ x: w[0], z: w[1], vx: 0, vz: 0, heading: 0, waypoint: (g * 2 + 1) % s.guideWaypoints.length });
   }
   const gait = makeGaits(passengers.length + guides.length);
-  passengers.forEach((p, i) => { gait[i].cane = p.pref < s.caneSpeed; gait[i].tone = p.slow ? 1 : 0; if (gait[i].cane || hashUnit(i, 11) > 0.85) gait[i].head = 5; });
-  guides.forEach((g, i) => { gait[passengers.length + i].kit = 0; gait[passengers.length + i].outfit = -1; });
+  passengers.forEach((p, i) => { gait[i].cane = p.pref < s.caneSpeed; gait[i].tone = p.slow ? 1 : 0; });
+  guides.forEach((g, i) => { gait[passengers.length + i].kit = 0; gait[passengers.length + i].hat = 1; gait[passengers.length + i].cloth = -1; });
   return { passengers, guides, group: [], gait };
 }
 
@@ -103,6 +101,8 @@ function avoidForce(p) {
     const nz = Math.max(st.z - s.stallDepth / 2, Math.min(p.z, st.z + s.stallDepth / 2));
     pushFrom(nx, nz, m);
   }
+  pushFrom(Math.max(s.office.x - s.office.width / 2, Math.min(p.x, s.office.x + s.office.width / 2)),
+    Math.max(s.office.z - s.office.depth / 2, Math.min(p.z, s.office.z + s.office.depth / 2)), m);
   pushFrom(s.coolerX, s.coolerZ, s.coolerRadius + m);
   pushFrom(s.lampX, s.lampZ, s.lampPostRadius + m);
   if (p.x < s.hallMinX + m) fx += s.wallPush;
@@ -247,27 +247,40 @@ function personPose(g, size, clock) {
 }
 
 // Draws the two legs of a walker: dark sticks that swing in opposite directions around the
-// hip, so each foot lifts and lands. Input: app, x, z, heading, size, pose, gait. Output: none.
-function drawLegs(app, x, z, heading, size, pose, gait) {
-  const s = SETTINGS, w = size * s.legWidth, at = mat4Chain(mat4Translate(x, 1, z), mat4RotateY(heading)), pants = personColors(gait).pants;
+// hip, so each foot lifts and lands. Input: app, x, z, heading, size, pose. Output: none.
+function drawLegs(app, x, z, heading, size, pose) {
+  const s = SETTINGS, w = size * s.legWidth, at = mat4Chain(mat4Translate(x, 1, z), mat4RotateY(heading));
   for (const side of [-1, 1]) {
     const leg = mat4Chain(at, mat4Translate(0, pose.legs, side * size * 0.2), mat4RotateZ(side * pose.swing), mat4Translate(0, -pose.legs / 2, 0), mat4Scale(w, pose.legs, w));
-    drawPart(app, app.scene.cube, leg, pants, 0);
+    drawPart(app, app.scene.cube, leg, s.legColor, 0);
   }
 }
 
-// Draws the two arms of a walker. Each arm swings against the leg on its own side; a person
-// with a cane holds one arm still, and one with a shopping bag carries it in the right hand.
-// Input: app, body matrix, size, body height, pose, gait. Output: none.
-function drawArms(app, body, size, lift, pose, gait) {
-  const s = SETTINGS, c = app.scene.cube, len = size * s.armLength, w = size * s.armWidth, sleeve = personColors(gait).body;
+// Draws the two arms of a walker in the colour of the clothes. Each arm swings against the leg on its
+// own side; a person with a stick holds one arm still, and one with a shopping bag carries it in the
+// right hand. Input: app, body matrix, size, body height, pose, gait, colour. Output: none.
+function drawArms(app, body, size, lift, pose, gait, color) {
+  const s = SETTINGS, c = app.scene.cube, len = size * s.armLength, w = size * s.armWidth;
   for (const side of [-1, 1]) {
     const hold = gait.cane && side === -1 ? 0.3 : 1;
-    const hang = mat4Chain(body, mat4Translate(0, lift * s.armHeight, side * size * 0.45), mat4RotateZ(-side * pose.swing * s.armSwing * hold));
-    drawPart(app, c, mat4Chain(hang, mat4Translate(0, -len / 2, 0), mat4Scale(w, len, w)), sleeve, 0);
-    drawPart(app, app.scene.sphere, mat4Chain(hang, mat4Translate(0, -len, 0), mat4Scale(w * 0.8, w * 0.8, w * 0.8)), s.skinTones[gait.skin % s.skinTones.length], 0);
-    if (gait.kit === 5 && side === 1) drawPart(app, c, mat4Chain(hang, mat4Translate(0, -len - size * 0.12, 0), mat4Scale(size * 0.28, size * 0.3, size * 0.2)), s.bagColors[gait.bagColor], 0);
+    const hang = mat4Chain(body, mat4Translate(0, lift * s.armHeight, side * size * 0.36), mat4RotateZ(-side * pose.swing * s.armSwing * hold));
+    drawPart(app, c, mat4Chain(hang, mat4Translate(0, -len / 2, 0), mat4Scale(w, len, w)), color, 0);
+    if (gait.kit === 5 && side === 1) drawPart(app, c, mat4Chain(hang, mat4Translate(0, -len - size * 0.12, 0), mat4Scale(size * 0.34, size * 0.36, size * 0.2)), s.bagColors[gait.bagColor], 0);
   }
+}
+
+// Draws the head and what is on it: hair, a white cap, a head scarf, a wool hat or a wide hat. The
+// head is small, so the triangle on the shoulders stays easy to see. Input: app, body matrix, size,
+// height of the shoulders, gait. Output: none.
+function drawHead(app, body, size, lift, gait) {
+  const s = SETTINGS, sc = app.scene, r = size * s.headSize, at = mat4Chain(body, mat4Translate(-size * 0.06, lift + r * 0.9, 0));
+  const put = (mesh, x, y, w, h, color) => drawPart(app, mesh, mat4Chain(at, mat4Translate(x * r, y * r, 0), mat4Scale(w * r, h * r, w * r)), busShade(app, color), 0);
+  put(sc.ball, 0, 0, 1, 1.1, s.skinColor);
+  if (gait.hat === 0 || gait.hat === 3) put(sc.ball, -0.25, 0.3, 1.02, 1, s.hairColor);
+  if (gait.hat === 1) put(sc.cylinder, 0, 0.85, 0.95, 0.7, s.capColor);
+  if (gait.hat === 2) put(sc.ball, -0.3, 0.1, 1.2, 1.25, s.bagColors[gait.bagColor]);
+  if (gait.hat === 4) put(sc.cylinder, 0, 0.8, 1.25, 0.5, s.woolHatColor);
+  if (gait.hat === 5) { put(sc.cylinder, 0, 0.55, 1.75, 0.2, s.strawColor); put(sc.cylinder, 0, 0.95, 0.9, 0.7, s.strawColor); }
 }
 
 // Draws what a walker carries: a backpack on the back, a suitcase rolling behind, a bag on the
@@ -284,71 +297,22 @@ function drawCarry(app, x, z, heading, body, size, lift, pose, gait) {
   drawPart(app, c, mat4Chain(flat, mat4Translate(size * 0.3, top, -size * 0.5), mat4RotateZ(-0.12 - pose.swing * 0.3), mat4Translate(0, -top / 2, 0), mat4Scale(size * 0.07, top, size * 0.07)), s.caneColor, 0);
 }
 
-// Gives the clothes of a walker: the colour of the long shirt and of the trousers. A guide wears
-// a yellow vest over dark trousers. Input: gait. Output: { body, pants }.
-function personColors(gait) {
-  const s = SETTINGS;
-  if (gait.outfit < 0) return { body: s.guideColor.map((v) => v * 0.92), pants: s.guideTrousers };
-  return s.outfits[gait.outfit % s.outfits.length];
-}
-
-// Draws what is worn on the head, on top of the head sphere: a white prayer cap, a rolled wool
-// cap, a head scarf, a turban, white hair, or the cap of a guide. Input: app, head matrix, head
-// radius, gait. Output: none.
-function drawHeadgear(app, head, r, gait) {
-  const s = SETTINGS, sc = app.scene, put = (mesh, at, scale, color) => drawPart(app, mesh, mat4Chain(head, at, scale), color, 0);
-  const dark = s.hairColor, hat = gait.outfit < 0 ? 6 : gait.head;
-  if (hat === 0) put(sc.cylinder, mat4Translate(0, r * 0.75, 0), mat4Scale(r * 0.98, r * 0.6, r * 0.98), s.topiColor);
-  if (hat === 1) { put(sc.sphere, mat4Translate(0, r * 0.45, 0), mat4Scale(r * 1.15, r * 0.7, r * 1.15), s.pakolColor); put(sc.cylinder, mat4Translate(0, r * 0.3, 0), mat4Scale(r * 1.14, r * 0.35, r * 1.14), s.pakolColor.map((v) => v * 0.8)); }
-  if (hat === 2) put(sc.sphere, mat4Translate(-r * 0.25, r * 0.12, 0), mat4Scale(r * 1.28, r * 1.18, r * 1.28), s.dupattaColors[gait.outfit % s.dupattaColors.length]);
-  if (hat === 3) for (const [y, k] of [[0.35, 1.2], [0.75, 1.0]]) put(sc.sphere, mat4Translate(0, r * y, 0), mat4Scale(r * k, r * 0.5, r * k), s.turbanColors[gait.skin % s.turbanColors.length]);
-  if (hat === 4) put(sc.sphere, mat4Translate(-r * 0.2, r * 0.4, 0), mat4Scale(r * 1.05, r * 0.75, r * 1.05), dark);
-  if (hat === 5) put(sc.sphere, mat4Translate(-r * 0.2, r * 0.4, 0), mat4Scale(r * 1.05, r * 0.75, r * 1.05), s.whiteHairColor);
-  if (hat === 6) { put(sc.cylinder, mat4Translate(0, r * 0.7, 0), mat4Scale(r * 1.05, r * 0.5, r * 1.05), s.guideCapColor); put(sc.cube, mat4Translate(r * 0.9, r * 0.55, 0), mat4Scale(r * 0.8, r * 0.15, r * 1.0), s.guideCapColor); }
-}
-
-// Draws the cloth that hangs from the shoulders: a long scarf behind a woman, a wide shawl on a
-// older traveller. It trails behind while the person walks and flutters in the wind. Input:
-// app, body matrix, size, body height, gait. Output: none.
-function drawScarf(app, body, size, lift, gait) {
-  if (gait.outfit < 0 || (gait.head !== 2 && gait.head !== 5)) return;
-  const s = SETTINGS, w = app.weather, wind = windBend(app, gait.phase, 0.1, 0.05);
-  const color = gait.head === 5 ? s.shawlColors[gait.skin % s.shawlColors.length] : s.dupattaColors[gait.outfit % s.dupattaColors.length];
-  const trail = -0.25 - gait.amp * (0.45 + s.scarfFlutter * 0.3 * Math.sin(gait.phase * 2 + w.t)) + wind;
-  if (gait.head === 5) drawPart(app, app.scene.cube, mat4Chain(body, mat4Translate(-size * 0.1, lift * 0.78, 0), mat4Scale(size * 0.6, lift * 0.5, size * 1.0)), color, 0);
-  const at = mat4Chain(body, mat4Translate(-size * 0.28, lift * 0.95, 0), mat4RotateZ(trail), mat4Translate(0, -lift * 0.4, 0));
-  drawPart(app, app.scene.cube, mat4Chain(at, mat4Scale(size * 0.14, lift * 0.8, size * 0.8)), color, 0);
-}
-
-// Draws the head of a walker: a skin-coloured ball that nods a little with every step, with the
-// headgear on top and a dark patch of hair at the back. Input: app, body matrix, size, body
-// height, gait. Output: none.
-function drawHead(app, body, size, lift, gait) {
-  const s = SETTINGS, r = size * s.headSize, skin = s.skinTones[gait.skin % s.skinTones.length];
-  const nod = size * s.headBob * 0.12 * gait.amp * Math.sin(gait.phase * 2);
-  const head = mat4Chain(body, mat4Translate(-size * 0.12, lift + r * 0.8 + nod, 0));
-  drawPart(app, app.scene.sphere, mat4Chain(head, mat4Scale(r, r * 1.1, r)), skin, 0);
-  drawHeadgear(app, head, r, gait);
-}
-
-// Draws one person: a shadow that shrinks when the body rises, swinging legs and arms, what the
-// person carries, the clothes as a raised arrowhead, a head with a cap or scarf, and a bright
-// triangle on top, coloured by speed, pointing where the person walks. A thin dark outline under
-// the top triangle keeps it readable on any floor tile.
-// Input: app, x, z, heading, size, height share, colour, gait. Output: none.
+// Draws one person: a shadow, swinging legs and arms, clothes, what the person carries, a bright
+// triangle across the shoulders and a head. The triangle is coloured by speed and points where the
+// person walks; a thin dark edge under it keeps it readable on any floor tile. Input: app, x, z,
+// heading, size, height share, colour, gait. Output: none.
 function drawPerson(app, x, z, heading, size, share, color, gait) {
   const s = SETTINGS, sc = app.scene, lift = size * share, pose = personPose(gait, size, app.clockTime);
-  const squash = 1 - s.shadowSquash * pose.bob / (size * s.bobHeight + 0.001);
+  const cloth = busShade(app, gait.cloth < 0 ? s.inkColor : s.clothColors[gait.cloth]), slim = s.clothWidth;
   const body = mat4Chain(mat4Translate(x, 1 + pose.legs + pose.bob, z), mat4RotateY(heading), mat4RotateZ(-pose.lean), mat4RotateX(pose.roll));
-  drawPart(app, sc.cylinder, mat4Chain(mat4Translate(x - size * 0.15, 0.9, z + size * 0.2), mat4Scale(size * 0.75 * squash, 0.1, size * 0.55 * squash)), s.shadowColor, 0);
-  drawLegs(app, x, z, heading, size, pose, gait);
-  drawArms(app, body, size, lift, pose, gait);
+  drawShade(app, sc.cylinder, mat4Chain(mat4Translate(x - size * 0.1, 0.9, z + size * 0.1), mat4Scale(size * 0.6, 0.1, size * 0.42)));
+  drawLegs(app, x, z, heading, size, pose);
+  drawArms(app, body, size, lift, pose, gait, cloth);
   drawCarry(app, x, z, heading, body, size, lift, pose, gait);
-  drawPart(app, sc.arrowhead, mat4Chain(body, mat4Scale(size, lift, size)), personColors(gait).body);
-  drawScarf(app, body, size, lift, gait);
-  drawHead(app, body, size, lift, gait);
+  drawPart(app, sc.arrowhead, mat4Chain(body, mat4Scale(size * slim, lift, size * slim)), cloth, 0);
   drawPart(app, sc.triangle, mat4Chain(body, mat4Translate(0, lift + 0.2, 0), mat4Scale(size * s.outlineScale, 1, size * s.outlineScale)), s.outlineColor, 0);
-  drawPart(app, sc.triangle, mat4Chain(body, mat4Translate(0, lift + 0.4, 0), mat4Scale(size, 1, size)), color, 0);
+  drawPart(app, sc.triangle, mat4Chain(body, mat4Translate(0, lift + 0.6, 0), mat4Scale(size, 1, size)), color, 0);
+  drawHead(app, body, size, lift + 0.6, gait);
 }
 
 // Draws a guide: a yellow ring on the floor, a taller person, and a flag on a pole that
@@ -357,29 +321,31 @@ function drawPerson(app, x, z, heading, size, share, color, gait) {
 function drawGuide(app, g, gait) {
   const s = SETTINGS, sc = app.scene, size = s.guideSize, w = app.weather;
   drawPart(app, sc.cylinder, mat4Chain(mat4Translate(g.x, 0.9, g.z), mat4Scale(size * 0.95, 0.1, size * 0.8)), s.guideColor, 0);
-  drawPart(app, sc.cylinder, mat4Chain(mat4Translate(g.x, 1, g.z), mat4Scale(size * 0.8, 0.1, size * 0.65)), s.shadowColor, 0);
+  drawPart(app, sc.cylinder, mat4Chain(mat4Translate(g.x, 1, g.z), mat4Scale(size * 0.8, 0.1, size * 0.65)), wetColor(app, s.tileColorB));
   drawPerson(app, g.x, g.z, g.heading, size, s.guideHeightShare, s.guideColor, gait);
-  drawPart(app, sc.cylinder, mat4Chain(mat4Translate(g.x, s.flagHeight / 2, g.z), mat4Scale(0.8, s.flagHeight, 0.8)), s.poleColor);
+  drawPart(app, sc.cylinder, mat4Chain(mat4Translate(g.x, s.flagHeight / 2, g.z), mat4Scale(0.8, s.flagHeight, 0.8)), s.poleColor, 0);
   const wave = (s.flagFlutter[0] + s.flagFlutter[1] * w.windNow) * Math.sin(w.t * s.flagRate * (0.7 + w.windNow) + g.x * 0.05);
   const flag = mat4Chain(mat4Translate(g.x, s.flagHeight - s.flagSize * 0.35, g.z), mat4RotateY(wave), mat4Translate(s.flagSize * 0.3, 0, 0), mat4RotateX(Math.PI / 2), mat4Scale(s.flagSize, 1, s.flagSize));
   drawPart(app, sc.triangle, flag, s.guideColor, 0);
 }
 
-// Gives the colours of fast and slow walkers: green and orange normally, blue and yellow when
-// the colour-blind safe option is on. Input: none. Output: { fast, slow }.
-function crowdPalette() {
+// Gives the colours of fast and slow walkers: green and orange normally, strong green and red when
+// a question asks about the crowd, blue and yellow when the colour-blind safe option is on.
+// Input: true for the strong colours. Output: { fast, slow }.
+function crowdPalette(strong) {
   const s = SETTINGS;
-  return access.colourSafe ? { fast: s.safeFastColor, slow: s.safeSlowColor } : { fast: s.fastColor, slow: s.slowColor };
+  if (access.colourSafe) return { fast: s.safeFastColor, slow: s.safeSlowColor };
+  return strong ? { fast: s.heatFastColor, slow: s.heatSlowColor } : { fast: s.fastColor, slow: s.slowColor };
 }
 
 // Draws every passenger and guide. While paused the three watched passengers are
 // white. In heat mode people are drawn larger. Input: app. Output: none.
 function drawCrowd(app) {
-  const s = SETTINGS, heat = app.state.heat, watched = app.paused ? app.watched : [], palette = crowdPalette();
-  const size = s.passengerSize * (heat ? 1.4 : 1) * (access.bigPeople ? s.bigPeopleScale : 1);
+  const s = SETTINGS, heat = app.state.heat, watched = app.paused ? app.watched : [], palette = crowdPalette(heat);
+  const size = s.passengerSize * (heat ? s.heatPeopleScale : 1) * (access.bigPeople ? s.bigPeopleScale : 1);
   app.crowd.passengers.forEach((p, i) => {
     const tone = app.crowd.gait[i].tone;
-    let color = mixColor(heat ? s.heatFastColor : palette.fast, heat ? s.heatSlowColor : palette.slow, tone);
+    let color = mixColor(palette.fast, palette.slow, tone);
     if (watched.includes(i)) color = s.watchColor;
     drawPerson(app, p.x, p.z, p.heading, size, s.personHeight, color, app.crowd.gait[i]);
   });

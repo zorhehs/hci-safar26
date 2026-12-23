@@ -47,7 +47,6 @@ function updateWeather(app, dt) {
 // Chooses a weather mode by number. Input: app, mode number. Output: none.
 function setWeather(app, mode) {
   app.weather.mode = mode % SETTINGS.weatherModes.length;
-  addChat("Weather", "The weather is now " + SETTINGS.weatherModes[app.weather.mode].name.toLowerCase() + ".");
 }
 
 // Gives how far a plant bends in the wind right now: a steady lean away from the wind plus
@@ -110,7 +109,7 @@ function drawClouds(app, light) {
   const s = SETTINGS, w = app.weather;
   if (!weatherCache.clouds) weatherCache.clouds = makeClouds();
   const show = Math.ceil(s.cloudCount * (0.3 + 0.7 * w.cloud));
-  const bright = cloudColor(light, 1), under = cloudColor(light, 0.72);
+  const bright = cloudColor(light, 1), under = cloudColor(light, SETTINGS.cloudShade);
   weatherCache.clouds.slice(0, show).forEach((c, i) => {
     const far = (c.z - s.cloudZ[0]) / (s.cloudZ[1] - s.cloudZ[0]);
     const x = s.cloudLeft + ((((c.x - s.cloudLeft + w.drift * (0.6 + far)) % s.cloudSpan) + s.cloudSpan) % s.cloudSpan);
@@ -149,27 +148,39 @@ function drawBirds(app, light) {
   }
 }
 
-// Draws the rainbow, the clouds, the birds and the lightning bolt, behind the mountains. Input: app, lighting. Output: none.
+// Draws the rainbow, the clouds, the birds and the lightning bolt, behind the hills. Input: app, lighting. Output: none.
 function drawSkyWeather(app, light) {
   drawRainbow(app, light);
   drawClouds(app, light);
   drawBirds(app, light);
+  drawKites(app, light);
   drawBolt(app, light);
 }
 
-// Draws the smoke that rises from the hall chimneys. Each puff rises, grows, fades into the
-// haze and is pushed sideways by the wind, more the higher it is. Input: app, lighting.
-// Output: none.
-function drawSmoke(app, light) {
-  const s = SETTINGS, w = app.weather, top = s.wallHeight - 2 + s.hallRoofTop - 4 + s.chimneySize[1] + 6;
-  const fade = fogColorFor(light.sky);
-  for (const [cx, cz] of s.chimneys) {
-    for (let i = 0; i < s.smokePuffs; i++) {
-      const age = (((w.t / s.smokeLife + i / s.smokePuffs + cx * 0.01) % 1) + 1) % 1;
-      const x = cx + s.smokeWindPush * w.windNow * age * age + 4 * Math.sin(w.t + i * 2);
-      const color = mixColor(s.smokeColor.map((v) => v * (1 - 0.6 * light.base.dark)), fade, age * 0.8);
-      drawPart(app, app.scene.sphere, mat4Chain(mat4Translate(x, top + age * s.smokeRise, cz), mat4Scale(3 + age * 9, 3 + age * 8, 3 + age * 8)), color, 0);
-    }
+// Draws the paper kites over the city. Each one is a square on its corner in two colours with a
+// short tail, and it swings on its string with the wind. They fly by day when it does not rain or
+// snow. Input: app, lighting. Output: none.
+function drawKites(app, light) {
+  const s = SETTINGS, c = app.scene.cube, w = app.weather;
+  if (light.lampOn || light.rain > 0.1 || w.snow > 0.1 || light.fog > 0.3) return;
+  for (const kite of s.kites) {
+    const [x, y, z] = kite.at, t = w.t * s.kiteRate + kite.phase, r = kite.size, turn = Math.sin(t * 1.7) * 0.22 - 0.15;
+    const at = mat4Chain(mat4Translate(x + Math.sin(t) * s.kiteSwing, y + Math.sin(t * 1.3) * s.kiteSwing * 0.3, z), mat4RotateZ(Math.PI / 4 + turn));
+    const [a, b] = kite.colors.map((color) => busShade(app, color));
+    drawPart(app, c, mat4Chain(at, mat4Scale(r, r, 0.5)), a, 0);
+    drawPart(app, c, mat4Chain(at, mat4Translate(r * 0.22, r * 0.22, 0.6), mat4Scale(r * 0.5, r * 0.5, 0.5)), b, 0);
+    drawPart(app, c, mat4Chain(at, mat4RotateZ(-Math.PI / 4), mat4Translate(0, -r * 0.7 - s.kiteTail / 2, 0), mat4Scale(1.6, s.kiteTail, 0.5)), b, 0);
+  }
+}
+
+// Draws the steam from the kettle on the tea stall. Each puff rises, grows, fades into the haze and
+// is pushed sideways by the wind. Input: app, lighting. Output: none.
+function drawSteam(app, light) {
+  const s = SETTINGS, w = app.weather, [x0, y0, z0] = s.steamPlace, fade = fogColorFor(light.sky);
+  for (let i = 0; i < s.steamPuffs; i++) {
+    const age = (((w.t / s.steamLife + i / s.steamPuffs) % 1) + 1) % 1, r = s.steamSize * (0.4 + age) * Math.min(1, (1 - age) * 4);
+    const x = x0 + s.steamWindPush * w.windNow * age + 1.5 * Math.sin(w.t + i * 2);
+    drawSoft(app, app.scene.ball, mat4Chain(mat4Translate(x, y0 + age * s.steamRise, z0), mat4Scale(r, r, r)), mixColor(busShade(app, s.steamColor), fade, age * 0.7), s.steamAlpha * (1 - age));
   }
 }
 
@@ -206,11 +217,11 @@ function drawSplashes(app, light) {
   }
 }
 
-// Draws what the weather leaves on the ground: smoke from the chimneys, puddles and splashes.
+// Draws what the weather leaves on the ground: steam from the tea stall, puddles and splashes.
 // Input: app, lighting. Output: none.
 function drawGroundWeather(app, light) {
   if (!weatherCache.puddles) makeGroundSpots();
-  drawSmoke(app, light);
+  drawSteam(app, light);
   drawPuddles(app, light);
   drawSplashes(app, light);
 }

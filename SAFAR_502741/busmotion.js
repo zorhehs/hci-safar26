@@ -4,6 +4,13 @@ function smooth01(v) {
   return x * x * (3 - 2 * x);
 }
 
+// Gives a number that eases from 0 to 1, goes a little past 1 and settles back, like a door that
+// hits its stop. Input: any number, how far it goes past. Output: about 0 to 1.
+function overshoot01(v, extra) {
+  const x = Math.max(0, Math.min(1, v)) - 1;
+  return 1 + (extra + 1) * x * x * x + extra * x * x;
+}
+
 // Gives a repeatable number from 0 to 1 for two whole numbers, so every bus gets the same
 // riders on every run. Input: a, b. Output: number 0-1.
 function hashUnit(a, b) {
@@ -12,22 +19,26 @@ function hashUnit(a, b) {
 }
 
 // Works out how a bus moves apart from driving: it rolls into a lane change, its front wheels
-// steer, it nods when it stops, shakes a little when the engine starts, and its doors open
-// after it stops and close before it leaves. Input: app, bus state. Output: { roll, steer,
-// settle, shake, door, signal, blink, since, until }.
+// steer, it nods when it stops, kneels toward the platform, opens its doors with a small bounce,
+// closes them, stands up again, shakes when the engine starts and dips just before it pulls out.
+// Input: app, bus state. Output: { roll, steer, pitch, settle, shake, kneel, door, signal, blink,
+// since, until }.
 function busMotion(app, bus) {
   const s = SETTINGS, t = app.clockTime, times = busTimes(bus.k), ahead = busState(bus.k, t + 0.15);
   const rate = ahead ? (ahead.yaw - bus.yaw) / 0.15 : 0, dz = ahead ? ahead.z - bus.z : 0;
   const since = t - times.arrive, until = times.leave - t, parked = bus.parked;
-  const settle = parked && since < 4 ? s.busSettleSize * Math.exp(-s.busSettleDecay * since) * Math.sin(s.busSettleRate * since) : 0;
-  const open = Math.min(smooth01((since - s.busDoorDelay) / s.busDoorTime), smooth01((until - 0.4) / s.busDoorTime));
+  const ready = parked && until < s.busReadyTime ? -s.busReadyDip * Math.sin((1 - until / s.busReadyTime) * Math.PI) : 0;
+  const settle = ready + (parked && since < 4 ? s.busSettleSize * Math.exp(-s.busSettleDecay * since) * Math.sin(s.busSettleRate * since) : 0);
+  const open = Math.min(overshoot01((since - s.busDoorDelay) / s.busDoorTime, s.busDoorBounce), smooth01((until - s.busReadyTime) / s.busDoorTime) * 1.2);
+  const kneel = Math.min(smooth01((since - s.busKneelDelay) / s.busKneelTime), smooth01((until - s.busReadyTime * 0.7) / s.busKneelTime));
   const sway = s.busCruiseSway * bus.speed * Math.sin(t * 0.9 + bus.k * 2.1);
   return {
     roll: Math.max(-0.05, Math.min(0.05, rate * s.busRoll + sway)),
     steer: Math.max(-0.5, Math.min(0.5, rate * s.busSteer)),
     pitch: busPitchNow(bus, t),
     settle, shake: parked && until < s.busIdleLead ? s.busIdleShake * Math.sin(t * 60) : 0,
-    door: parked ? open : 0,
+    door: parked ? Math.max(0, open) : 0,
+    kneel: parked ? kneel : 0,
     signal: Math.abs(dz) > 0.001 ? Math.sign(dz) : 0,
     blink: Math.floor(t * s.busSignalRate * 2) % 2 === 0,
     since, until
@@ -43,26 +54,24 @@ function busPitchNow(bus, t) {
   return s.busPitch * Math.max(-1, Math.min(1, change / full));
 }
 
-// Draws the two passenger doors. A door slides out of its frame and back along the side
-// while the bus is parked; the dark (or lit) doorway shows behind it. Input: app, bus, pens,
-// night flag. Output: none.
-function drawBusDoors(app, bus, pen, night) {
-  const s = SETTINGS, W = s.busWidth, open = bus.motion.door, out = Math.min(1, open * 5) * 1.6;
-  const inside = night ? s.doorInteriorNight : s.doorInteriorColor;
-  for (const side of [1, -1]) {
-    if (open > 0.01) pen.box(36, 20, side * (W / 2 + 0.3), 9.4, 11.6, 0.5, inside, 0);
-    pen.box(36 - open * 11, 20, side * (W / 2 + 0.5 + out), 10, 12, 0.6, s.doorColor);
-  }
+// Draws the passenger door on the side that faces the camera. It slides back along the side while
+// the bus is parked, and the doorway shows behind it. Input: app, bus, look. Output: none.
+function drawBusDoors(app, bus, k) {
+  const s = SETTINGS, z = s.busWidth / 2, open = bus.motion.door, out = Math.min(1, open * 5) * 1.4, x = s.doorX;
+  const inside = k.night ? s.doorInteriorNight : busShade(app, s.doorInteriorColor);
+  if (open > 0.01) k.box(x, 27, z + 0.5, s.doorWidth, 34, 0.6, inside);
+  k.box(x - open * s.doorSlide, 27, z + 1 + out, s.doorWidth + 1, 34, 0.7, k.dark);
+  for (const side of [-1, 1]) k.box(x - open * s.doorSlide + side * s.doorWidth * 0.24, 29, z + 1.5 + out, s.doorWidth * 0.38, 26, 0.6, k.glass);
 }
 
-// Draws the amber turn signals. The side the bus steers toward blinks while it changes lane;
-// both sides blink together as hazards while the doors are open. Input: app, bus, pens. Output: none.
-function drawBusSignals(app, bus, pen) {
+// Draws the amber turn signals. The side the bus steers toward blinks while it changes lane; both
+// sides blink together as hazards while the doors are open. Input: app, bus, look. Output: none.
+function drawBusSignals(app, bus, k) {
   const s = SETTINGS, m = bus.motion, W = s.busWidth, L = s.busLength, hazard = m.door > 0.05;
   for (const side of [1, -1]) {
     const color = m.blink && (hazard || m.signal === side) ? s.signalOnColor : s.signalOffColor;
-    for (const x of [L / 2 - 3, -L / 2 + 3]) pen.box(x, 14, side * (W / 2 + 0.5), 3.5, 1.6, 0.6, color, 0);
-    pen.box(L / 2 + 0.9, 13, side * (W / 2 - 3), 1, 1.8, 3, color, 0);
+    k.box(L / 2 + 0.8, 22.5, side * (W / 2 - 4), 1, 2.4, 5, color);
+    if (side > 0) for (const x of [L / 2 - 3, -L / 2 + 3]) k.box(x, 15, W / 2 + 0.5, 3.5, 2.4, 0.6, color);
   }
 }
 
@@ -76,57 +85,35 @@ function riderShare(bus) {
   return low + (s.busFullShare - low) * up;
 }
 
-// Draws the people behind the side windows as dark head and shoulder shapes that sway with
-// the bus. Only the side that faces the camera is drawn. Input: app, bus, body-space part
-// function, night flag. Output: none.
-function drawRiders(app, bus, top, night) {
-  const s = SETTINGS, W = s.busWidth, tilt = Math.atan((W / 2) * (1 - s.busUpperTop) / s.busUpperHeight);
-  const mid = (W / 2) * (1 - (1 - s.busUpperTop) / 2) + 0.5, share = riderShare(bus);
-  const color = night ? s.riderNightColor : s.riderColor;
-  let i = 0;
-  for (const x of [-37, -18, 1, 20]) {
-    for (const dx of [-4.2, 4.2]) {
-      i++;
-      if (hashUnit(bus.k, i) >= share) continue;
-      const sway = 0.5 * bus.speed * Math.sin(bus.distance * 0.35 + i * 1.7) - hashUnit(bus.k, i + 50) * 1.4;
-      const at = mat4Chain(mat4Translate(x + dx, s.busSillY + 11 + sway, mid), mat4RotateX(-tilt));
-      top(app.scene.sphere, mat4Chain(at, mat4Translate(0, 1.8, 0.6), mat4Scale(2.3, 2.5, 0.4)), color, 0);
-      top(app.scene.cube, mat4Chain(at, mat4Translate(0, -3.2, 0.6), mat4Scale(8.6, 7, 0.3)), color, 0);
-    }
-  }
+// Draws the people behind one row of side windows as head and shoulder shapes that sway with the
+// bus. Only the side that faces the camera is drawn. Input: app, bus, body-space part function,
+// night flag, height of the window sill. Output: none.
+function drawRiders(app, bus, top, night, sill) {
+  const s = SETTINGS, W = s.busWidth, z = (W / 2) * (1 - (1 - s.busUpperTop) / 2) + 0.9, share = riderShare(bus);
+  s.riderSeats.forEach((x, i) => {
+    if (hashUnit(bus.k + sill, i + 1) >= share) return;
+    const sway = 0.4 * bus.speed * Math.sin(bus.distance * 0.35 + i * 1.7) - hashUnit(bus.k, i + 50) * 1.4;
+    const cloth = night ? s.riderNightColor : busShade(app, s.clothColors[(bus.k + i * 3) % s.clothColors.length]);
+    const skin = night ? s.riderNightColor : busShade(app, s.skinColor);
+    top(app.scene.cube, mat4Chain(mat4Translate(x, sill + 5 + sway * 0.5, z), mat4Scale(7.4, 5, 0.4)), cloth, 0);
+    top(app.scene.ball, mat4Chain(mat4Translate(x, sill + 10 + sway, z), mat4Scale(2.3, 2.8, 0.5)), skin, 0);
+  });
 }
 
-// Draws the four wheels. Every wheel spins with the distance driven; the front wheels also
-// turn with the steering. The camera side of each wheel has a pale hub with a dark cross and a
-// coloured cap, so the spin can be seen. Input: app, bus, function that draws in the bus frame.
-// Output: none.
+// Draws the wheels on the side the camera sees and the two far ones. Every wheel spins with the
+// distance driven; the front wheels also turn with the steering. Input: app, bus, function that
+// draws in the bus frame. Output: none.
 function drawBusWheels(app, bus, part) {
-  const s = SETTINGS, spin = -bus.distance / s.wheelRadius, R = s.wheelRadius, cap = s.busCapColors[bus.k % s.busCapColors.length];
+  const s = SETTINGS, spin = -bus.distance / s.wheelRadius, R = s.wheelRadius, rim = busShade(app, s.spokeColor);
   for (const wx of [-32, 32]) {
-    const steer = wx > 0 ? bus.motion.steer : 0, face = mat4RotateX(Math.PI / 2);
+    const steer = wx > 0 ? bus.motion.steer : 0;
     for (const wz of [-s.busWidth / 2, s.busWidth / 2]) {
-      part(app.scene.cylinder, mat4Chain(mat4Translate(wx, R, wz), mat4RotateY(steer), mat4RotateZ(spin), face, mat4Scale(R, 4, R)), s.wheelColor);
+      const wheel = mat4Chain(mat4Translate(wx, R, wz), mat4RotateY(steer), mat4RotateZ(spin), mat4RotateX(Math.PI / 2), mat4Scale(R, 4, R));
+      part(app.scene.cylinder, wheel, s.wheelColor);
     }
-    const hub = mat4Chain(mat4Translate(wx, R, s.busWidth / 2 + 2.2), mat4RotateY(steer), mat4RotateZ(spin));
-    part(app.scene.cylinder, mat4Chain(hub, face, mat4Scale(R * 0.64, 0.8, R * 0.64)), s.busHubColor);
-    part(app.scene.cube, mat4Chain(hub, mat4Translate(0, 0, 0.5), mat4Scale(R * 1.1, 1.6, 0.6)), s.busSkirtColor);
-    part(app.scene.cube, mat4Chain(hub, mat4Translate(0, 0, 0.5), mat4Scale(1.6, R * 1.1, 0.6)), s.busSkirtColor);
-    part(app.scene.cylinder, mat4Chain(hub, mat4Translate(0, 0, 0.9), face, mat4Scale(R * 0.24, 0.8, R * 0.24)), cap);
-  }
-}
-
-// Draws the row of tassels that hang from the roof edge over the camera-side windows. Braking
-// throws them forward and speeding up throws them back, and while the bus drives every tassel
-// ripples a little after the one in front of it, so the fringe waves along the bus.
-// Input: app, bus (with .motion), pens. Output: none.
-function drawBusTassels(app, bus, pen) {
-  const s = SETTINGS, [red, cream, yellow] = busPaints(app), y = s.busSillY + s.busUpperHeight - 2, len = s.busTasselLength;
-  for (let i = 0; i < s.busTasselCount; i++) {
-    const wave = s.busTasselWave * bus.speed * Math.sin(bus.distance * 0.22 - i * 0.7);
-    const angle = -bus.motion.pitch * s.busTasselSwing + wave + 0.05 * Math.sin(app.clockTime * 2 + i);
-    const at = mat4Chain(mat4Translate(s.busTasselStart + i * s.busTasselStep, y, s.busWidth / 2 - 1), mat4RotateZ(angle), mat4Translate(0, -len / 2, 0));
-    pen.top(app.scene.cube, mat4Chain(at, mat4Scale(2.2, len, 0.9)), i % 2 ? cream : yellow, 0);
-    pen.top(app.scene.sphere, mat4Chain(at, mat4Translate(0, -len / 2, 0), mat4Scale(1.3, 1.3, 1.3)), red, 0);
+    const hub = mat4Chain(mat4Translate(wx, R, s.busWidth / 2 + 2.1), mat4RotateY(steer), mat4RotateZ(spin));
+    part(app.scene.cylinder, mat4Chain(hub, mat4RotateX(Math.PI / 2), mat4Scale(R * 0.52, 0.6, R * 0.52)), rim, 0);
+    for (const a of [0, Math.PI / 2]) part(app.scene.cube, mat4Chain(hub, mat4Translate(0, 0, 0.5), mat4RotateZ(a), mat4Scale(R * 0.9, 1.5, 0.5)), s.wheelColor, 0);
   }
 }
 
@@ -141,23 +128,9 @@ function drawExhaust(app, bus) {
     const age = (((t / s.exhaustLife + i / s.exhaustPuffs) % 1) + 1) % 1, born = t - age * s.exhaustLife;
     const st = born >= from && born <= to ? busState(bus.k, born) : null;
     if (!st) continue;
-    const size = (2 + age * 5.5) * (1 - Math.max(0, age - 0.8) * 4);
+    const size = s.exhaustSize * (0.4 + age);
     const color = mixColor(s.exhaustColor.map((v) => v * (1 - 0.5 * app.light.base.dark)), fade, age * 0.7);
     const x = st.x - s.busLength / 2 - 5 - age * 6 - s.smokeWindPush * 0.3 * w.windNow * age;
-    drawPart(app, app.scene.sphere, mat4Chain(mat4Translate(x, 6 + age * s.exhaustRise, st.z + s.busWidth / 4), mat4Scale(size, size, size)), color, 0);
-  }
-}
-
-// Draws the dust that rises from the front wheels while a bus brakes to a stop. A puff stays where
-// it was let out, so the bus leaves a short trail of dust behind it; puffs rise, grow and fade.
-// Input: app, bus. Output: none.
-function drawBrakeDust(app, bus) {
-  const s = SETTINGS, t = app.clockTime, times = busTimes(bus.k);
-  if (t < times.arrive - s.dustBefore || t > times.arrive + s.dustLife) return;
-  for (let i = 0; i < s.dustPuffs; i++) {
-    const age = (((t / s.dustLife + i / s.dustPuffs) % 1) + 1) % 1, born = t - age * s.dustLife, st = busState(bus.k, born);
-    if (!st || st.accel >= 0 || st.speed > 0.7 || born > times.arrive) continue;
-    const size = (1.5 + age * 4) * (1 - Math.max(0, age - 0.7) * 3), color = mixColor(s.dustColor, fogColorFor(app.light.sky), age * 0.6);
-    drawPart(app, app.scene.sphere, mat4Chain(mat4Translate(st.x + 30 - age * 8, 3 + age * 7, st.z + s.busWidth / 2 + 4), mat4Scale(size, size * 0.7, size)), color, 0);
+    drawSoft(app, app.scene.ball, mat4Chain(mat4Translate(x, 6 + age * s.exhaustRise, st.z + s.busWidth / 4), mat4Scale(size, size, size)), color, s.exhaustAlpha * (1 - age));
   }
 }

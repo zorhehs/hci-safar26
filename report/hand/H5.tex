@@ -4,23 +4,22 @@ Positions read from the pause screen in Run 2 (printed in Part 3). Separation we
 \par\noindent\begin{tabular}{|L{3.5cm}|L{3cm}|L{4cm}|}
 \hline
 \textbf{Role} & \textbf{Passenger} & \textbf{Position (x, z)}\\\hline
-Middle & P1 & (221.7, 101.6)\\\hline
-Neighbour & P22 & (213.9, 98.6)\\\hline
-Neighbour & P16 & (220.8, 111.6)\\\hline
+Middle & P1 & (218.7, 100.4)\\\hline
+Neighbour & P22 & (214.4, 94.9)\\\hline
+Neighbour & P16 & (225.8, 110.0)\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
-\textbf{Neighbour P22.} difference = middle $-$ neighbour = $(221.7-213.9,\; 101.6-98.6) = (7.8,\; 3.0)$.\\
-squared distance $= 7.8^2 + 3.0^2 = 60.84 + 9.00 = 69.84$.\\
-term = difference / squared distance = $(7.8/69.84,\; 3.0/69.84) = (0.11168,\; 0.04296)$.
+\textbf{Neighbour P22.} difference = middle $-$ neighbour = $(218.7-214.4,\; 100.4-94.9) = (4.3,\; 5.5)$.\\
+squared distance $= 4.3^2 + 5.5^2 = 18.49 + 30.25 = 48.74$.\\
+term = difference / squared distance = $(4.3/48.74,\; 5.5/48.74) = (0.08822,\; 0.11284)$.
 
-\textbf{Neighbour P16.} difference = $(221.7-220.8,\; 101.6-111.6) = (0.9,\; -10.0)$.\\
-squared distance $= 0.81 + 100.00 = 100.81$.\\
-term = $(0.9/100.81,\; -10.0/100.81) = (0.00893,\; -0.09920)$.
+\textbf{Neighbour P16.} difference = $(218.7-225.8,\; 100.4-110.0) = (-7.1,\; -9.6)$.\\
+squared distance $= 50.41 + 92.16 = 142.57$.\\
+term = $(-7.1/142.57,\; -9.6/142.57) = (-0.04980,\; -0.06734)$.
 
-\textbf{Sum of the terms} $= (0.11168 + 0.00893,\; 0.04296 - 0.09920) = (0.12061,\; -0.05624)$.
+\textbf{Sum of the terms} $= (0.08822 - 0.04980,\; 0.11284 - 0.06734) = (0.03842,\; 0.04551)$.
 
-\textbf{Multiply by the weight 900:} $(0.12061 \times 900,\; -0.05624 \times 900) = \textbf{(108.55,\; -50.61)}$.
+\textbf{Multiply by the weight 900:} $(0.03842 \times 900,\; 0.04551 \times 900) = \textbf{(34.58,\; 40.96)}$.
 
-\textbf{Check.} The pause box prints ``Separation x weight: (108.85, $-$50.74)''. The small difference is because the screen shows positions to one decimal place and the program uses the exact positions. The pause screen is attached in Part 3.
-
+\textbf{Check.} The pause box prints ``Separation x weight: (34.99, 40.09)''. The small difference is because the screen shows positions to one decimal place and the program uses the exact positions; the neighbours are close, so the rounding is magnified. The pause screen is attached in Part 3.

@@ -7,67 +7,109 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#scene-view">Skip to the terminal view</a>
-<div class="shell">
-  <nav class="side" aria-labelledby="ask-label">
-    <div class="brand">
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2v2h-2v-2H8v2H6v-2a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zm1 3v5h12V7H6zm2 7.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm8 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg></div>
-      <p class="side-title">Travel helper</p>
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="9"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.6"/>
+    <feComposite in="d" operator="in"/>
+  </filter>
+</svg>
+<header class="wrap">
+  <div class="topline">
+    <p class="byline" id="byline">SAFAR-26 by Shehroz Riaz and Aliyan Zulfiqar, CMS ID 502741 and 479753</p>
+    <div id="icon-tools" class="icon-tools" role="toolbar" aria-label="Scene controls"></div>
+    <p class="clock">Terminal clock <strong id="live-time">10:00</strong></p>
+  </div>
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="city">
+        <p class="field">Going to</p>
+        <h1 id="title-line">Lahore</h1>
+        <span id="title-urdu" class="urdu" lang="ur" dir="rtl"></span>
+      </div>
+      <svg class="stamp" viewBox="0 0 150 150" aria-hidden="true">
+        <defs><path id="stamp-arc" d="M22 75a53 53 0 0 1 106 0"/><path id="stamp-low" d="M15 75a60 60 0 0 0 120 0"/></defs>
+        <g filter="url(#rough)">
+          <circle cx="75" cy="75" r="70"/><circle cx="75" cy="75" r="46"/>
+          <text class="arc"><textPath href="#stamp-arc" startOffset="50%">SAFAR BUS</textPath></text>
+          <text class="arc"><textPath href="#stamp-low" startOffset="50%">TERMINAL</textPath></text>
+          <text class="mid" x="75" y="73" id="stamp-one"></text><text class="mid" x="75" y="97" id="stamp-two"></text>
+        </g>
+      </svg>
+      <div class="journey">
+        <p id="live-bus" class="now-text"></p>
+        <div class="trip-road" id="trip-road" aria-hidden="true"><div class="trip-bus" id="trip-bus"></div></div>
+      </div>
+      <div class="plate" aria-hidden="true"><small>Bay</small><span id="trip-bay">4</span></div>
     </div>
-    <p class="group" id="ask-label">Ask</p>
-    <div id="intents" class="intents"></div>
-    <div id="access" class="access" hidden></div>
-  </nav>
-  <main class="main" id="main">
-    <header class="top">
-      <div class="title-block">
-        <h1 id="title-line"><span class="app-name">SAFAR</span></h1>
-        <p class="byline" id="byline">SAFAR-26 by Shehroz Riaz and Aliyan Zulfiqar, CMS ID 502741 and 479753</p>
+    <div class="ticket-stub" aria-hidden="true">
+      <p class="field" id="live-label"></p>
+      <p class="count"><strong id="live-count"></strong> <span>min</span>
+        <svg class="pen-ring" viewBox="0 0 200 120" preserveAspectRatio="none"><path d="M118 8C60 2 10 24 7 60c-3 34 44 53 99 50 52-2 90-24 87-57C190 22 140 4 84 13"/></svg>
+      </p>
+      <p class="serial">No. 502741</p>
+    </div>
+  </div>
+</header>
+<main class="wrap layout">
+  <div class="desk">
+    <div class="stage">
+      <figure class="stage-frame">
+        <canvas id="scene" width="800" height="500">This page needs WebGL.</canvas>
+        <span id="depth-flag" class="flag" hidden>Depth test off</span>
+        <pre id="pause-box" hidden></pre>
+      </figure>
+      <section class="answer" aria-label="Answer">
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <button id="undo" type="button" class="undo">Undo</button>
+      </section>
+    </div>
+    <nav class="ask" id="ask" aria-label="Questions and accessibility">
+      <div class="ask-head">
+        <h2>Ask at the window</h2>
+        <button type="button" class="intent again" data-id="12"><span class="label"></span></button>
       </div>
-      <div class="top-right">
-        <div id="tools" class="tools" role="toolbar" aria-label="Scene controls"></div>
-        <p class="clock"><span class="sr-only">Scene time </span><span id="live-time">10:00</span></p>
-      </div>
-    </header>
-    <div class="chips" id="facts"></div>
-    <div class="content">
-      <div class="stage">
-        <figure class="stage-frame" id="scene-view" tabindex="-1">
-          <canvas id="scene" width="800" height="500" role="img" aria-labelledby="scene-desc live-bus">This page needs WebGL to show the bus terminal. The timetable on the right still works.</canvas>
-          <p id="scene-desc" class="sr-only">Moving 3D picture of a hill-station bus terminal: six bays, six stalls, three guides and about thirty travellers. A new bus arrives every 8 minutes.</p>
-          <span id="depth-flag" class="flag" hidden>Depth test off</span>
-          <pre id="pause-box" hidden></pre>
-        </figure>
-        <div class="scene-bar" role="group" aria-label="Time of day and weather">
-          <div class="seg" id="time-chips" role="group" aria-label="Time of day"></div>
-          <div class="seg" id="weather-chips" role="group" aria-label="Weather"></div>
+      <button type="button" class="intent main" data-id="1"><span class="label"></span></button>
+      <div class="questions">
+        <div class="trip-list">
+          <button type="button" class="intent" data-id="2"><span class="label"></span><b class="small-plate" id="ask-bay" aria-hidden="true">4</b></button>
+          <button type="button" class="intent guide" data-id="6"><span class="label"></span></button>
+          <button type="button" class="intent crowd" data-id="5"><span class="label"></span>
+            <span class="slow-line" id="live-slow"></span>
+            <span class="bars" id="meter-bars" aria-hidden="true"></span></button>
+        </div>
+        <h3>Show me</h3>
+        <div class="place-list">
+          <button type="button" class="intent" data-id="3"><span class="label"></span></button>
+          <button type="button" class="intent" data-id="4"><span class="label"></span></button>
+          <button type="button" class="intent" data-id="10"><span class="label"></span></button>
+          <button type="button" class="intent" data-id="7"><span class="label"></span></button>
+          <button type="button" class="intent" data-id="9"><span class="label"></span></button>
+          <button type="button" class="intent" data-id="8"><span class="label"></span></button>
         </div>
       </div>
-      <aside class="rail" aria-label="Live information">
-        <section class="widget now">
-          <h2 class="widget-title">Right now</h2>
-          <p id="live-bus" class="now-text"></p>
-          <p class="meter-label"><span>Walking slowly</span><strong id="live-slow"></strong></p>
-          <div id="meter-bars" class="bars" aria-hidden="true"></div>
-        </section>
-        <section class="widget">
-          <h2 class="widget-title">Departures</h2>
-          <ol id="departures" class="dep-list"></ol>
-        </section>
-        <section class="widget">
-          <div class="widget-head">
-            <h2 class="widget-title">Answers</h2>
-            <button id="undo" type="button" class="undo"><span class="icon-slot" aria-hidden="true"></span>Undo</button>
-          </div>
-          <div id="chat" class="chat" tabindex="0" role="log" aria-label="Answers" aria-live="polite"></div>
-        </section>
-      </aside>
-    </div>
-  </main>
-</div>
+      <button type="button" class="intent access-button" data-id="11" aria-expanded="false" aria-controls="access"><span class="label"></span></button>
+      <div id="access" class="access" hidden></div>
+    </nav>
+  </div>
+  <section class="timetable">
+    <h2>Leaving next</h2>
+    <ol id="departures" class="dep-list"></ol>
+  </section>
+  <section class="controls">
+    <h2>Behind the counter</h2>
+    <div class="seg" id="time-chips" role="group" aria-label="Time of day"></div>
+    <div class="seg" id="weather-chips" role="group" aria-label="Weather"></div>
+    <p class="hint" id="key-hint"></p>
+  </section>
+</main>
+<footer class="wrap foot"><p id="facts"></p></footer>
 <script src="settings.js"></script>
 <script src="math.js"></script>
 <script src="scene.js"></script>
+<script src="signs.js"></script>
 <script src="props.js"></script>
 <script src="stalls.js"></script>
 <script src="world.js"></script>
@@ -78,6 +120,8 @@
 <script src="board.js"></script>
 <script src="crowd.js"></script>
 <script src="access.js"></script>
+<script src="places.js"></script>
+<script src="intents.js"></script>
 <script src="panel.js"></script>
 <script src="post.js"></script>
 <script src="main.js"></script>

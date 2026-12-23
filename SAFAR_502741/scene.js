@@ -37,9 +37,10 @@ void main() {
 
 const SCENE_FRAGMENT_SHADER = `
 precision mediump float;
+uniform float uAlpha;
 varying vec3 vColor;
 void main() {
-  gl_FragColor = vec4(vColor, 1.0);
+  gl_FragColor = vec4(vColor, uAlpha);
 }`;
 
 // Compiles one shader. Input: gl, shader type, source text. Output: the shader,
@@ -115,13 +116,26 @@ function buildFlat(corners) {
   return { positions, normals };
 }
 
-// Builds half of a mountain: a right triangle standing in the x-y plane with its
-// foot at the origin, base along x from 0 to 1 and top at y = 1. The normal tilts
-// toward the viewer and outward, so the slope catches the sun from one side.
-// Input: none. Output: { positions, normals }.
-function buildHalfPeak() {
-  const n = vec3Normalize([0.6, 0.5, 0.6]);
-  return { positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], normals: [...n, ...n, ...n] };
+// Builds the coloured panel at the back of a bus side: a flat four-sided shape facing +z, full
+// width at the bottom (x from 0 to 1) and narrower at the top, so its front edge slants.
+// Input: width at the top as a share of the bottom. Output: { positions, normals }.
+function buildFlank(topShare) {
+  const positions = [0, 0, 0, 1, 0, 0, topShare, 1, 0, 0, 0, 0, topShare, 1, 0, 0, 1, 0], normals = [];
+  for (let i = 0; i < 6; i++) normals.push(0, 0, 1);
+  return { positions, normals };
+}
+
+// Builds an arch opening facing +z: a rectangle with a half circle on top, 1 wide and centred on
+// x = 0, standing on y = 0. Input: height of the straight part, number of steps in the curve.
+// Output: { positions, normals }.
+function buildArch(straight, steps) {
+  const positions = [-0.5, 0, 0, 0.5, 0, 0, 0.5, straight, 0, -0.5, 0, 0, 0.5, straight, 0, -0.5, straight, 0], normals = [];
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI, b = ((i + 1) / steps) * Math.PI;
+    positions.push(0, straight, 0, Math.cos(a) / 2, straight + Math.sin(a) / 2, 0, Math.cos(b) / 2, straight + Math.sin(b) / 2, 0);
+  }
+  for (let i = 0; i < positions.length / 3; i++) normals.push(0, 0, 1);
+  return { positions, normals };
 }
 
 // Builds the window band of a coach: a block along x (from -0.5 to 0.5) that is full
@@ -140,22 +154,6 @@ function buildTumble(topShare) {
   return { positions, normals };
 }
 
-// Builds a roof: a prism along x (from -0.5 to 0.5) whose cross-section is a triangle,
-// eave at the front (z = 0.5) and back (z = -0.5) on y = 0 and the ridge at y = 1.
-// Both slopes and both end triangles get their own normals.
-// Input: none. Output: { positions, normals }.
-function buildPrism() {
-  const positions = [], normals = [];
-  const add = (corners, n) => { for (const c of corners) { positions.push(...c); normals.push(...n); } };
-  const front = vec3Normalize([0, 0.5, 1]), back = vec3Normalize([0, 0.5, -1]);
-  add([[-0.5, 0, 0.5], [0.5, 0, 0.5], [0.5, 1, 0], [-0.5, 0, 0.5], [0.5, 1, 0], [-0.5, 1, 0]], front);
-  add([[0.5, 0, -0.5], [-0.5, 0, -0.5], [-0.5, 1, 0], [0.5, 0, -0.5], [-0.5, 1, 0], [0.5, 1, 0]], back);
-  add([[0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, 0]], [1, 0, 0]);
-  add([[-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0]], [-1, 0, 0]);
-  add([[-0.5, 0, 0.5], [-0.5, 0, -0.5], [0.5, 0, -0.5], [-0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 0, 0.5]], [0, -1, 0]);
-  return { positions, normals };
-}
-
 // Builds a raised arrowhead for a person: the pointing triangle of the crowd (tip at
 // x = 0.6, back corners at x = -0.4) pushed up from y = 0 to y = 1 with flat sides.
 // Input: none. Output: { positions, normals }.
@@ -167,41 +165,6 @@ function buildArrowhead() {
     add([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], 1, b[1]], [a[0], 0, a[1]], [b[0], 1, b[1]], [a[0], 1, a[1]]], n);
   }
   add([[tip[0], 1, tip[1]], [right[0], 1, right[1]], [left[0], 1, left[1]]], [0, 1, 0]);
-  return { positions, normals };
-}
-
-// Builds a pine tree in a unit box: a thin trunk and three stacked cones, each
-// narrower than the one below, standing on y = 0 with the top at y = 1. The normals
-// lean upward so the sun lights the upper side of every tier.
-// Input: none. Output: { positions, normals }.
-function buildPine() {
-  const positions = [], normals = [], sides = 8;
-  const tiers = [[0.10, 0.50, 1.0], [0.32, 0.45, 0.78], [0.55, 0.45, 0.56]];
-  for (const [y0, height, radius] of tiers) {
-    for (let i = 0; i < sides; i++) {
-      const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2, am = (a0 + a1) / 2;
-      const base = (a) => [Math.cos(a) * radius * 0.5, y0, Math.sin(a) * radius * 0.5];
-      const lean = (a) => vec3Normalize([Math.cos(a), 0.55, Math.sin(a)]);
-      positions.push(...base(a0), ...base(a1), 0, y0 + height, 0);
-      normals.push(...lean(a0), ...lean(a1), ...lean(am));
-    }
-  }
-  return { positions, normals };
-}
-
-// Builds a cone of base radius 1 and height 1 standing on y = 0 with its tip at y = 1. The side
-// normals lean upward and are smooth round the cone. parity 0 or 1 builds only the even or odd
-// slices (two such cones give stripes), -1 builds all of them. Input: segments, parity.
-// Output: { positions, normals }.
-function buildCone(segments, parity) {
-  const positions = [], normals = [];
-  for (let i = 0; i < segments; i++) {
-    if (parity >= 0 && i % 2 !== parity) continue;
-    const a0 = (i / segments) * Math.PI * 2, a1 = ((i + 1) / segments) * Math.PI * 2;
-    const lean = (a) => vec3Normalize([Math.cos(a), 0.5, Math.sin(a)]);
-    positions.push(Math.cos(a0), 0, Math.sin(a0), Math.cos(a1), 0, Math.sin(a1), 0, 1, 0);
-    normals.push(...lean(a0), ...lean(a1), ...lean((a0 + a1) / 2));
-  }
   return { positions, normals };
 }
 
@@ -228,7 +191,7 @@ function buildSphere(rings, segments) {
 function initScene(gl) {
   const program = createProgram(gl, SCENE_VERTEX_SHADER, SCENE_FRAGMENT_SHADER);
   const names = ["uModel", "uViewProjection", "uNormalMatrix", "uColor", "uLit", "uSunDirection", "uSunOn",
-    "uAmbient", "uSunColor", "uAmbientColor", "uLampColor", "uLampPosition", "uLampOn", "uLampPower", "uLampFalloff", "uEye", "uFogColor", "uFogNear", "uFogFar", "uFogMax"];
+    "uAmbient", "uSunColor", "uAmbientColor", "uLampColor", "uLampPosition", "uLampOn", "uLampPower", "uLampFalloff", "uEye", "uFogColor", "uFogNear", "uFogFar", "uFogMax", "uAlpha"];
   const uniforms = {};
   for (const n of names) uniforms[n] = gl.getUniformLocation(program, n);
   const make = (shape) => createMesh(gl, shape.positions, shape.normals);
@@ -242,15 +205,13 @@ function initScene(gl) {
     cylinder: make(buildCylinder(24)),
     arrow: make(buildFlat(arrow)),
     triangle: make(buildFlat([[0.6, 0], [-0.4, -0.35], [-0.4, 0.35]])),
-    halfPeak: make(buildHalfPeak()),
-    pine: make(buildPine()),
-    prism: make(buildPrism()),
+    flank: make(buildFlank(SETTINGS.busFlankTop)),
+    arch: make(buildArch(SETTINGS.archStraight, 14)),
     arrowhead: make(buildArrowhead()),
     tumble: make(buildTumble(SETTINGS.busUpperTop)),
     sphere: make(buildSphere(10, 16)),
-    cone: make(buildCone(12, -1)),
-    coneA: make(buildCone(12, 0)),
-    coneB: make(buildCone(12, 1))
+    ball: make(buildSphere(6, 10)),
+    kept: {}
   };
 }
 
@@ -303,17 +264,22 @@ function lightingForHour(hour, weather) {
   const grey = Math.max(0, Math.min(1, (w.cloud - 0.4) / 0.6)), common = { sky, base, dim: 1 - s.overcastDim * grey, flash: w.flash, wet: w.wet, rain: w.rain, wind: w.windNow, fog: w.fog, mist: hour < 12 ? base.glow : 0 };
   if (hour >= s.sunRiseHour && hour < s.sunSetHour) {
     const elevation = s.sunDegreesPerHour * (hour - s.sunRiseHour), a = (elevation * Math.PI) / 180;
-    return { ...common, sunOn: 1, sunDirection: [Math.cos(a), Math.sin(a), 0], elevation, lampOn: 0, sunPower: 1 - 0.7 * grey };
+    return { ...common, sunOn: 1, sunDirection: [Math.cos(a), Math.sin(a), 0], elevation, lampOn: 0, sunPower: s.sunPower * (1 - 0.7 * grey) };
   }
   return { ...common, sunOn: 0, sunDirection: [0, 1, 0], elevation: null, lampOn: 1, sunPower: 0 };
+}
+
+// Tells how low the sun is: 0 when it is high, 1 at sunrise and sunset. Input: lighting.
+// Output: number from 0 to 1.
+function lowSun(light) {
+  const e = light.elevation === null ? 90 : Math.min(light.elevation, 180 - light.elevation);
+  return Math.max(0, Math.min(1, 1 - e / (SETTINGS.sunDegreesPerHour * SETTINGS.edgeSunHours * 2)));
 }
 
 // Gives the colour of the direct sun for a lighting result: white high in the sky and
 // the tint of the dawn or dusk look when the sun is low. Input: lighting. Output: colour.
 function sunLightColor(light) {
-  const e = light.elevation === null ? 90 : Math.min(light.elevation, 180 - light.elevation);
-  const low = Math.max(0, Math.min(1, 1 - e / (SETTINGS.sunDegreesPerHour * SETTINGS.edgeSunHours * 2)));
-  return mixColor([1, 1, 1], light.base.tint, low);
+  return mixColor([1, 1, 1], light.base.tint, lowSun(light));
 }
 
 const modelArray = new Float32Array(16), normalArray = new Float32Array(9);
@@ -358,23 +324,11 @@ function fogColorFor(sky) {
   return mixColor(sky.horizon, sky.glowColor, sky.glow * 0.25);
 }
 
-// Eases the sideways camera slide toward my bus: the camera leans toward the Lahore bus while it
-// drives in and slides back when it has left, so a bus arriving feels followed. A jump to a
-// new bus is never seen because the slide is eased. Calm motion keeps it at zero.
-// Input: app, seconds since last frame. Output: none.
-function updateCameraFollow(app, dt) {
-  const s = SETTINGS, bus = busState(nextBusToMyCity(app.clockTime).k, app.clockTime);
-  const lean = bus && !access.calm ? Math.max(-1, Math.min(1, (bus.x - bayX(s.myBay)) / s.cameraFollowRange)) : 0;
-  const goal = lean * s.cameraFollow;
-  app.camShift = (app.camShift || 0) + (goal - (app.camShift || 0)) * Math.min(1, dt * s.cameraFollowEase);
-}
-
-// Gives the camera position for this frame: the set position plus a very slow sway and the slide
-// toward my bus, so the picture is never perfectly still. Calm motion turns the sway off.
-// Input: app. Output: [x, y, z].
+// Gives the camera position for this frame: the set position plus a very slow sway, so the
+// picture is never perfectly still. Calm motion turns the sway off. Input: app. Output: [x, y, z].
 function cameraEyeNow(app) {
   const s = SETTINGS, e = s.cameraEye, t = app.weather.t, d = access.calm ? 0 : s.cameraDrift;
-  return [e[0] + Math.sin(t * 0.23) * d + (app.camShift || 0), e[1] + Math.sin(t * 0.17 + 1) * d * 0.35, e[2]];
+  return [e[0] + Math.sin(t * 0.23) * d, e[1] + Math.sin(t * 0.17 + 1) * d * 0.35, e[2]];
 }
 
 // Sets the camera and light values shared by every object this frame.
@@ -387,15 +341,15 @@ function setFrameUniforms(app, light) {
   gl.enableVertexAttribArray(app.scene.aNormal);
   const projection = mat4Perspective(s.cameraFov, s.canvasWidth / s.canvasHeight, s.cameraNear, s.cameraFar);
   const eye = cameraEyeNow(app);
-  const view = mat4LookAt(eye, [s.cameraTarget[0] + (app.camShift || 0) * 0.6, s.cameraTarget[1], s.cameraTarget[2]], [0, 1, 0]);
+  const view = mat4LookAt(eye, s.cameraTarget, [0, 1, 0]);
   app.scene.viewProjection = mat4Multiply(projection, view);
   gl.uniformMatrix4fv(u.uViewProjection, false, new Float32Array(app.scene.viewProjection));
   const flash = light.flash * s.flashAmbient;
-  app.ambientNow = s.ambient + flash;
+  app.ambientNow = s.ambient + (s.ambientNight - s.ambient) * light.base.dark + s.lowSunAmbient * lowSun(light) * light.sunOn + flash;
   gl.uniform3fv(u.uSunDirection, light.sunDirection);
   gl.uniform1f(u.uSunOn, light.sunOn * light.sunPower);
   gl.uniform3fv(u.uSunColor, sunLightColor(light));
-  gl.uniform3fv(u.uAmbientColor, mixColor([1, 1, 1], light.base.tint, 0.5));
+  gl.uniform3fv(u.uAmbientColor, mixColor(s.ambientColor, light.base.tint, 0.4));
   gl.uniform3fv(u.uLampColor, s.lampColor);
   gl.uniform1f(u.uAmbient, app.ambientNow);
   gl.uniform3fv(u.uLampPosition, [s.lampX, s.lampY, s.lampZ]);
@@ -403,6 +357,7 @@ function setFrameUniforms(app, light) {
   gl.uniform1f(u.uLampPower, s.lampPower);
   gl.uniform1f(u.uLampFalloff, s.lampFalloff);
   gl.uniform3fv(u.uEye, eye);
+  gl.uniform1f(u.uAlpha, 1);
   gl.uniform3fv(u.uFogColor, fogColorFor(light.sky));
   gl.uniform1f(u.uFogNear, s.fogNear * (1 - s.rainFogNear * light.rain) * (1 - s.mistNear * light.mist) * (1 - s.fogModeNear * light.fog));
   gl.uniform1f(u.uFogFar, s.fogFar * (1 - s.fogModeFar * light.fog));
@@ -537,19 +492,41 @@ function nextBusToMyCity(t) {
   return { k, arrive: times.arrive, leave: times.leave, parked: t >= times.arrive };
 }
 
-// Draws the floor, road, platform edge, back wall and entrance mat.
-// Input: app. Output: none.
+// Builds the grass as many squares instead of one big one, so the haze, which is worked out at the
+// corners, looks right close up and far away. Input: none. Output: { positions, normals }.
+function buildGrass() {
+  const s = SETTINGS, a = s.grassArea, t = s.grassStep, corners = [];
+  for (let x = a[0]; x < a[2]; x += t) {
+    for (let z = a[1]; z < a[3]; z += t) corners.push([x, z], [x + t, z], [x + t, z + t], [x, z], [x + t, z + t], [x, z + t]);
+  }
+  return buildFlat(corners);
+}
+
+// Draws the flat ground: grass, waiting hall floor, road, kerb, front pavement, the yellow raised
+// strip at the platform edge and the entrance mat. Input: app. Output: none.
 function drawGround(app) {
-  const s = SETTINGS, c = app.scene.cube;
-  drawPart(app, c, mat4Chain(mat4Translate(400, -0.5, 107), mat4Scale(820, 1, 226)), wetColor(app, s.floorColor));
-  drawPart(app, c, mat4Chain(mat4Translate(400, -0.5, 290), mat4Scale(1400, 1, 150)), wetColor(app, s.laneColor));
-  drawPart(app, c, mat4Chain(mat4Translate(400, -0.6, 600), mat4Scale(1600, 1, 480)), s.grassColor);
-  drawPart(app, c, mat4Chain(mat4Translate(400, 0.3, 215), mat4Scale(820, 1.5, 8)), s.platformColor);
-  drawPart(app, c, mat4Chain(mat4Translate(400, s.wallHeight / 2, -4), mat4Scale(820, s.wallHeight, 8)), s.hallPlasterColor);
-  drawPart(app, c, mat4Chain(mat4Translate(s.entranceX - 20, 0.4, s.entranceZ), mat4Scale(26, 1, 60)), app.brand);
+  const s = SETTINGS, c = app.scene.cube, far = s.groundWidth;
+  const slab = (y, z, w, d, color) => drawPart(app, c, mat4Chain(mat4Translate(400, y - 0.5, z), mat4Scale(w, 1, d)), color);
+  drawPart(app, keptMesh(app, "grass", buildGrass), mat4Translate(0, -0.6, 0), snowCoat(app, s.grassColor, s.snowGroundShare));
+  slab(0, 107, 824, 226, wetColor(app, s.floorColor));
+  slab(0, 291, far, 146, wetColor(app, s.laneColor));
+  slab(0.2, 520, far, 312, wetColor(app, s.pavementColor));
+  slab(1.4, 366, far, 5, snowCoat(app, s.kerbColor, s.snowGroundShare));
+  slab(1.2, 214, 824, 9, s.platformColor);
+  const mat = [s.entranceX - 22, s.entranceZ];
+  drawPart(app, c, mat4Chain(mat4Translate(mat[0], 0.4, mat[1]), mat4Scale(s.entranceMat[0], 1, s.entranceMat[1])), s.inkColor);
+  drawText(app, mat4Chain(mat4Translate(mat[0], 1.4, mat[1]), mat4RotateX(-Math.PI / 2), mat4Scale(1, s.roadNumberStretch, 1)), s.entranceWord, s.entranceWordSize, s.entranceMat[0], s.signWhite);
+}
+
+// Draws the parking pad of every bay with its number painted on the road in front of it. My bay
+// is painted in the brand colour. Input: app. Output: none.
+function drawBayPads(app) {
+  const s = SETTINGS, mine = busShade(app, app.brand);
   for (let b = 1; b <= s.bayCount; b++) {
     const pad = mat4Chain(mat4Translate(bayX(b), 0.2, s.bayZ), mat4Scale(s.bayPadWidth, 1, s.bayPadDepth));
-    drawPart(app, c, pad, s.padColor);
+    drawPart(app, app.scene.cube, pad, b === s.myBay ? mine : wetColor(app, s.padColor), b === s.myBay ? 0 : 1);
+    const flat = mat4Chain(mat4Translate(bayX(b), 1, s.roadNumberZ), mat4RotateX(-Math.PI / 2), mat4Scale(1, s.roadNumberStretch, 1));
+    drawText(app, flat, String(b), s.roadNumberSize, s.bayPadWidth, busShade(app, s.laneMarkColor));
   }
 }
 
@@ -559,75 +536,68 @@ function drawSelectedBay(app) {
   const s = SETTINGS, bay = app.state.selectedBay;
   if (!bay) return;
   const p = 1 + s.pulseAmount * Math.sin(app.clockTime * s.pulseSpeed);
-  const pad = mat4Chain(mat4Translate(bayX(bay), 0.5, s.bayZ), mat4Scale(p, 1, p), mat4Scale(s.bayPadWidth + 14, 1, s.bayPadDepth + 10));
+  const pad = mat4Chain(mat4Translate(bayX(bay), 0.6, s.bayZ), mat4Scale(p, 1, p), mat4Scale(s.bayPadWidth + 8, 1, s.bayPadDepth + 6));
   drawPart(app, app.scene.cube, pad, s.routeColor, 0);
 }
 
-// Draws one lantern pillar: a stone plinth, a round timber shaft, a dark capital and a
-// lantern with a cap on top. The lantern glows at night. Input: app, x, lighting.
-// Output: none.
-function drawLanternPillar(app, x, light) {
-  const s = SETTINGS, cyl = app.scene.cylinder, c = app.scene.cube, r = s.pillarRadius, h = s.pillarHeight, z = s.pillarZ;
-  const box = (y, w, hh, color, lit) => drawPart(app, c, mat4Chain(mat4Translate(x, y, z), mat4Scale(w, hh, w)), color, lit);
-  box(4, r * 3.4, 8, s.pillarTrimColor);
-  drawPart(app, cyl, mat4Chain(mat4Translate(x, h / 2, z), mat4Scale(r, h, r)), s.pillarColor);
-  box(h + 1, r * 2.8, 4, s.lanternCap);
-  const glow = light.lampOn ? s.lanternGlass : s.lanternGlass.map((v) => v * 0.55);
-  box(h + 9, r * 2, 12, glow, 0);
-  box(h + 16, r * 3, 3, s.lanternCap);
-  box(h + 19, r * 1.2, 4, s.lanternCap);
-}
-
-// Draws the lantern pillars, the water cooler with its bottle, and the lamp post with
-// its shade and bulb. Input: app, lighting. Output: none.
+// Draws the round things that show the smooth shading: the row of low road posts with a light
+// band, the water cooler with its bottle, and the lamp post. Input: app, lighting. Output: none.
 function drawRoundThings(app, light) {
-  const s = SETTINGS, cyl = app.scene.cylinder;
+  const s = SETTINGS, cyl = app.scene.cylinder, night = light.lampOn;
   const round = (x, y, z, radius, height, color, lit) => drawPart(app, cyl, mat4Chain(mat4Translate(x, y, z), mat4Scale(radius, height, radius)), color, lit);
-  for (let i = 0; i < s.pillarCount; i++) drawLanternPillar(app, s.pillarFirstX + i * s.pillarSpacing, light);
+  for (let i = 0; i < s.pillarCount; i++) {
+    const x = s.pillarFirstX + i * s.pillarSpacing, r = s.pillarRadius, h = s.pillarHeight;
+    drawShadow(app, x, s.pillarZ, r * 2, r * 2, h);
+    round(x, h / 2, s.pillarZ, r, h, s.pillarColor);
+    round(x, h - 5, s.pillarZ, r + 0.3, 5, night ? s.bulbOnColor : s.pillarBandColor, 0);
+  }
   round(s.coolerX, s.coolerHeight / 2, s.coolerZ, s.coolerRadius, s.coolerHeight, s.coolerColor);
   round(s.coolerX, s.coolerHeight + 7, s.coolerZ, s.coolerRadius * 0.6, 14, s.coolerBottleColor);
   round(s.lampX, s.lampY / 2, s.lampZ, s.lampPostRadius, s.lampY, s.lampPostColor);
   round(s.lampX, s.lampY + 4, s.lampZ, 12, 4, s.lampPostColor);
-  round(s.lampX, s.lampY + 0.5, s.lampZ, 6, 3, light.lampOn ? s.bulbOnColor : s.bulbOffColor, 0);
+  round(s.lampX, s.lampY + 0.5, s.lampZ, 7, 3, night ? s.bulbOnColor : s.bulbOffColor, 0);
 }
 
-// Draws one bus from its parts. The body dips forward while braking, leans back while
-// speeding up, bounces a little while it drives, nods when it stops, rolls into a lane
-// change and shakes when the engine starts. The wheels, doors, signals, riders and exhaust
-// come from busmotion.js. Input: app, bus state. Output: none.
+// Draws one bus from its parts. The body leans while it brakes and speeds up, nods when it stops,
+// rolls into a lane change, kneels toward the platform while the doors are open and shakes when
+// the engine starts. Input: app, bus state. Output: none.
 function drawBus(app, bus) {
-  const s = SETTINGS, c = app.scene.cube, mine = s.cities[bus.city] === s.myCity, m = busMotion(app, bus);
+  const s = SETTINGS, mine = s.cities[bus.city] === s.myCity, m = busMotion(app, bus);
   bus.motion = m;
   const base = mat4Multiply(mat4Translate(bus.x, 0, bus.z), mat4RotateY(bus.yaw));
   const part = (mesh, mat, color, lit) => drawPart(app, mesh, mat4Multiply(base, mat), color, lit);
-  const pitch = m.pitch + m.settle;
-  const bob = s.busBounce * bus.speed * Math.sin(bus.distance * s.busBounceRate) + m.shake;
-  const body = mat4Chain(base, mat4Translate(0, s.wheelRadius + bob, 0), mat4RotateX(m.roll), mat4RotateZ(pitch), mat4Translate(0, -s.wheelRadius, 0));
+  const bob = s.busBounce * bus.speed * Math.sin(bus.distance * s.busBounceRate) + m.shake - m.kneel * s.busKneelDrop;
+  const body = mat4Chain(base, mat4Translate(0, s.wheelRadius + bob, 0), mat4RotateX(m.roll - m.kneel * s.busKneelAngle), mat4RotateZ(m.pitch + m.settle), mat4Translate(0, -s.wheelRadius, 0));
   const top = (mesh, mat, color, lit) => drawPart(app, mesh, mat4Multiply(body, mat), color, lit);
-  drawShadow(app, bus.x, bus.z, s.busLength + 6, s.busWidth + 4, s.busHeight);
+  drawShadow(app, bus.x, bus.z + 2, s.busLength + 4, s.busWidth + 6, s.busHeight);
   drawBusBody(app, bus, top, mine);
   drawBusWheels(app, bus, part);
   drawExhaust(app, bus);
-  drawBrakeDust(app, bus);
-  if (mine && app.state.highlightBus) {
-    const float = 4 * Math.sin(app.clockTime * 4);
-    top(c, mat4Chain(mat4Translate(0, 96 + float, 0), mat4RotateY(app.clockTime * 2), mat4RotateZ(Math.PI / 4), mat4Scale(16, 16, 5)), s.routeColor, 0);
-  }
+  if (mine && app.state.highlightBus) drawPointer(app, bus.x, s.pointerY, bus.z + s.busWidth / 2);
+}
+
+// Draws the yellow arrow that points down at the thing an answer talks about: my bus, a stall, a
+// place on the floor or the guide. It drops, rests on the spot and lifts again. Input: app, x,
+// height, z. Output: none.
+function drawPointer(app, x, y, z) {
+  const s = SETTINGS, hop = Math.abs(Math.sin(app.clockTime * s.pointerRate)) * s.pointerHop;
+  const at = mat4Chain(mat4Translate(x, y + hop, z), mat4RotateZ(-Math.PI / 2), mat4RotateX(Math.PI / 2));
+  drawPart(app, app.scene.triangle, mat4Chain(at, mat4Translate(0, -0.4, 0), mat4Scale(s.pointerSize * (1 + s.pointerEdge), 1, s.pointerSize * (s.pointerTall + s.pointerEdge))), s.outlineColor, 0);
+  drawPart(app, app.scene.triangle, mat4Chain(at, mat4Translate(0, 0.6, 0), mat4Scale(s.pointerSize, 1, s.pointerSize * s.pointerTall)), s.routeColor, 0);
 }
 
 // Turns the entrance arrow a little toward its target each frame and draws it.
 // Input: app, seconds since last frame. Output: none.
 function drawArrow(app, dt) {
-  const s = SETTINGS, ax = s.entranceX + 30, az = s.entranceZ;
-  const bay = app.state.selectedBay;
-  const tx = bay ? bayX(bay) : ax + 100, tz = bay ? s.hallMaxZ : az;
-  const goal = Math.atan2(-(tz - az), tx - ax);
+  const s = SETTINGS, ax = s.arrowX, az = s.arrowZ;
+  const target = arrowGoal(app);
+  const goal = Math.atan2(-(target.z - az), target.x - ax);
   app.arrowAngle = turnToward(app.arrowAngle, goal, dt * s.arrowTurnRate);
-  const m = mat4Chain(mat4Translate(ax, 1.5, az), mat4RotateY(app.arrowAngle), mat4Scale(s.arrowLength, 1, s.arrowLength));
+  const m = mat4Chain(mat4Translate(ax, 1.5, az), mat4RotateY(app.arrowAngle), mat4Scale(s.arrowLength, 1, s.arrowLength * s.arrowFat));
   drawPart(app, app.scene.arrow, m, app.brand, 0);
 }
 
-// Draws the whole 3D terminal. Pillars are drawn before the buses and stalls after
+// Draws the whole 3D terminal. The bollards are drawn before the buses and stalls after
 // them, so with the depth test off the wrong one ends up in front.
 // Input: app, seconds since last frame. Output: none.
 function drawScene(app, dt) {
@@ -637,30 +607,30 @@ function drawScene(app, dt) {
   gl.clearColor(clear[0], clear[1], clear[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (app.depthOn) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
-  updateCameraFollow(app, dt);
   setFrameUniforms(app, light);
   app.light = light;
   drawSky(app, light);
   drawSkyWeather(app, light);
-  drawValley(app);
-  drawMountains(app);
-  drawForest(app);
   drawGround(app);
+  drawHills(app);
   drawHall(app);
+  drawTrees(app);
   drawTiles(app);
+  drawBayPads(app);
   drawRoadMarks(app);
   drawGroundWeather(app, light);
   drawSelectedBay(app);
+  drawPlaceMarker(app);
+  drawOffice(app);
   drawRoundThings(app, light);
-  drawBunting(app);
   for (const bus of activeBuses(app.clockTime)) drawBus(app, bus);
-  SETTINGS.stalls.forEach((stall, i) => drawStall(app, stall, app.state.highlightStall === i));
+  SETTINGS.stalls.forEach((stall, i) => drawStall(app, stall, app.state.highlightStall === i, i));
   drawBaySigns(app);
   drawBenches(app);
-  drawTrees(app);
   drawStreetLights(app);
   drawArrow(app, dt);
   drawCrowd(app);
+  drawPlacePointer(app);
   drawFalling(app, light);
   endPost(app, light);
 }

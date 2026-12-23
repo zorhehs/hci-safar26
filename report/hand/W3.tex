@@ -2,8 +2,8 @@
 
 \textbf{1. More separation.} Passengers keep more distance, so the crowd spreads over more of the hall. A huge weight makes separation stronger than alignment, cohesion and the guide pull, so people are pushed into walls and stalls and stop moving as a flock. Maximum speed also limits how far any force can push.
 
-\textbf{2. Depth test off (key D).} Objects are drawn in the order sent, so a far object drawn later covers a near one: buses appear over the pillars they should be behind. With the test on, each pixel keeps only the nearest fragment.
+\textbf{2. Depth test off (key D).} Objects are drawn in the order sent, so a far object drawn later covers a near one: buses appear over the bollards they should be behind. With the test on, each pixel keeps only the nearest fragment.
 
-\textbf{3. Flat and round.} One colour gives every point the same light. With Gouraud shading (lecture 12) the light is computed at each vertex from its normal and the intensity is interpolated, so the shade changes smoothly and the pillar looks round. It looks wrong when a highlight lies inside a face and not at a vertex, because it is missed.
+\textbf{3. Flat and round.} One colour gives every point the same light. With Gouraud shading (lecture 12) the light is computed at each vertex from its normal and the intensity is interpolated, so the shade changes smoothly and the bollard looks round. It looks wrong when a highlight lies inside a face and not at a vertex, because it is missed.
 
 \textbf{4. Clock, sun, lamp.} One variable, the scene minutes, is the only source of time. The board clock, the hour for the sun ($A = 15(H-6)$), the sky colour and the lamp switch all read it every frame, so they cannot disagree.

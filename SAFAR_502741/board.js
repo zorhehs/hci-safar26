@@ -162,7 +162,7 @@ function roundedRect(x, y, w, h, r) {
   return points;
 }
 
-// Draws the board: a cream card with rounded corners, the waiting hall in sand colour,
+// Draws the board: a white card with small round corners, the waiting hall in light grey,
 // every stall as a small filled block in its own colour (scanline fill) and a small
 // brand-coloured arrow at the entrance. Input: app, point list. Output: none.
 function drawBoardBase(app, points) {
@@ -183,12 +183,12 @@ function drawBoardBase(app, points) {
 }
 
 // Draws the marker circle of a parked bus with the midpoint circle algorithm. The bus
-// to my city gets a filled disc in the brand colour, other buses a grey ring.
-// Input: app, point list, bay x, whether it is my bus. Output: none.
-function drawBusMarker(app, points, x, mine) {
+// to my city gets a filled disc in the brand colour, other buses a ring in their own colour.
+// Input: app, point list, bay x, whether it is my bus, city number. Output: none.
+function drawBusMarker(app, points, x, mine, city) {
   const s = SETTINGS, m = toBoard(x, s.bayZ);
   if (mine) plotDisc(points, m[0], m[1], s.busMarkerRadius, app.brand);
-  else plotPixels(points, midpointCircle(m[0], m[1], s.busMarkerRadius), s.busRingColor);
+  else plotPixels(points, midpointCircle(m[0], m[1], s.busMarkerRadius), s.cityColors[city]);
 }
 
 // Draws the bays as rectangles numbered 1 to 6. An empty bay is pale, a bay with a bus
@@ -210,7 +210,7 @@ function drawBayMap(app, points) {
     plotPath(points, [a, [c[0], a[1]], c, [a[0], c[1]], a], edge);
     if (chosen) plotPath(points, [[a[0] - 1, a[1] - 1], [c[0] + 1, a[1] - 1], [c[0] + 1, c[1] + 1], [a[0] - 1, c[1] + 1], [a[0] - 1, a[1] - 1]], edge);
     plotDigit(points, b % 10, Math.round((a[0] + c[0]) / 2) - Math.floor((3 * size) / 2), c[1] + 4, size, s.boardLine);
-    if (bus) drawBusMarker(app, points, bayX(b), mine);
+    if (bus) drawBusMarker(app, points, bayX(b), mine, bus.city);
   }
 }
 
@@ -303,18 +303,20 @@ function drawLegend(app, points) {
 // entrance to the selected bay: a dark line underneath for contrast and an amber line on
 // top. Input: app, point list. Output: none.
 function drawRouteAndDots(app, points) {
-  const s = SETTINGS;
-  if (app.state.showRoute && app.state.selectedBay) {
-    const x = bayX(app.state.selectedBay);
-    const path = [toBoard(s.entranceX, s.entranceZ), toBoard(s.entranceX + 30, s.hallMaxZ - 15),
-      toBoard(x, s.hallMaxZ - 15), toBoard(x, s.bayZ)];
+  const s = SETTINGS, place = app.state.place, way = routeWaypoints(app);
+  if (place) {
+    const a = toBoard(place.x - place.w / 2, place.z - place.d / 2), b = toBoard(place.x + place.w / 2, place.z + place.d / 2);
+    plotPixels(points, scanlineFill([[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]), s.boardPlaceColor);
+  }
+  if (way) {
+    const path = way.map((p) => toBoard(p[0], p[1]));
     plotPath(points, path.map((p) => [p[0], p[1] + 1]), s.boardLine);
     plotPath(points, path.map((p) => [p[0] + 1, p[1]]), s.boardLine);
     plotPath(points, path, s.boardRouteColor);
   }
   for (const p of app.crowd.passengers) {
     const d = toBoard(p.x, p.z);
-    plotPixels(points, [d, [d[0] + 1, d[1]], [d[0], d[1] + 1], [d[0] + 1, d[1] + 1]], p.slow ? crowdPalette().slow : s.dotColor);
+    plotPixels(points, [d, [d[0] + 1, d[1]], [d[0], d[1] + 1], [d[0] + 1, d[1] + 1]], p.slow ? crowdPalette(app.state.heat).slow : s.dotColor);
   }
 }
 

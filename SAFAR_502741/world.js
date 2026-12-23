@@ -14,9 +14,9 @@ function skyColorAt(sky, y) {
 function drawStars(app, sky) {
   const s = SETTINGS, show = Math.max(0, (sky.dark - 0.4) / 0.6);
   if (show <= 0) return;
-  const random = makeRandom(s.starSeed), t = app.weather.t, clear = show * (1 - 0.9 * app.weather.cloud);
+  const random = makeRandom(s.starSeed), a = s.starArea, t = app.weather.t, clear = show * (1 - 0.9 * app.weather.cloud);
   for (let i = 0; i < s.starCount; i++) {
-    const x = -2000 + random() * 4800, y = 330 + random() * 650, size = 6 + random() * 9, phase = random() * 6.28;
+    const x = a[0] + random() * a[1], y = a[2] + random() * a[3], size = between(random, s.starSize), phase = random() * 6.28;
     const glint = clear * (0.65 + 0.35 * Math.sin(t * s.twinkleRate + phase));
     const m = mat4Chain(mat4Translate(x, y, s.skyWallZ + 20), mat4Scale(size, size, 1));
     drawPart(app, app.scene.cube, m, s.starColor.map((v) => v * glint), 0);
@@ -36,7 +36,7 @@ function drawShootingStar(app, clear) {
   for (let i = 0; i < 4; i++) {
     const back = i * 0.05, px = x0 - (u - back) * s.shootLength * 2.4, py = y0 - (u - back) * s.shootLength * 0.9;
     const glow = clear * (1 - u) * (1 - i * 0.22);
-    drawPart(app, app.scene.cube, mat4Chain(mat4Translate(px, py, s.skyWallZ + 24), mat4RotateZ(0.36), mat4Scale(110 - i * 22, 12 - i * 2, 1)), s.starColor.map((v) => v * glow), 0);
+    drawPart(app, app.scene.cube, mat4Chain(mat4Translate(px, py, s.skyWallZ + 24), mat4RotateZ(0.36), mat4Scale(70 - i * 14, 7 - i, 1)), s.starColor.map((v) => v * glow), 0);
   }
 }
 
@@ -65,7 +65,7 @@ function sunSkyPosition(elevation) {
 function drawSun(app, light) {
   if (!light.sunOn) return;
   const s = SETTINGS, flat = mat4RotateX(Math.PI / 2), p = sunSkyPosition(light.elevation);
-  const e = Math.min(light.elevation, 180 - light.elevation), low = Math.max(0, 1 - e / 40), hide = Math.max(0, (light.sunPower - 0.3) / 0.7);
+  const e = Math.min(light.elevation, 180 - light.elevation), low = Math.max(0, 1 - e / 40), hide = Math.max(0, (light.sunPower / s.sunPower - 0.3) / 0.7);
   const behind = skyColorAt(light.sky, p[1]), core = mixColor(s.sunColorHigh, s.sunColorLow, low);
   s.sunHaloSteps.forEach(([k, mix], i) => {
     const ring = mixColor(behind, core, mix * hide * (1 + low));
@@ -90,99 +90,58 @@ function drawSky(app, light) {
   drawSun(app, light);
 }
 
-const mountainCache = { list: null };
-
-// Makes the peaks of one mountain range from its seed, from left to right. Each peak
-// has its own height, left and right width and a slight lean of the top.
-// Input: range from SETTINGS.mountainRanges. Output: list of { x, w1, w2, h, lean }.
-function makePeaks(range) {
-  const s = SETTINGS, random = makeRandom(range.seed), peaks = [];
-  const step = (s.rangeRight - s.rangeLeft) / range.count;
-  for (let i = 0; i < range.count; i++) {
-    const w = range.minWidth + random() * (range.maxWidth - range.minWidth);
-    peaks.push({ x: s.rangeLeft + (i + 0.3 + random() * 0.4) * step, w1: w * (0.8 + random() * 0.4), w2: w * (0.8 + random() * 0.4),
-      h: range.minHeight + random() * (range.maxHeight - range.minHeight) });
+// Builds one range of hills as a single shape: a ridge line made of three waves and a little
+// seeded noise, joined to the ground below it. The normals follow the slope, so the sun lights one
+// side of every hill. Input: range from SETTINGS.hillRanges. Output: { positions, normals }.
+function buildHills(range) {
+  const s = SETTINGS, random = makeRandom(range.seed), n = range.steps, top = [], positions = [], normals = [];
+  const p1 = random() * 6, p2 = random() * 6, p3 = random() * 6;
+  for (let i = 0; i <= n; i++) {
+    const u = (i / n) * Math.PI * 2 * range.waves;
+    const h = 0.55 + 0.25 * Math.sin(u + p1) + 0.14 * Math.sin(u * 2.3 + p2) + 0.06 * Math.sin(u * 5.1 + p3) + (random() - 0.5) * range.rough;
+    top.push([s.rangeLeft + (i / n) * (s.rangeRight - s.rangeLeft), range.low + (range.high - range.low) * h]);
   }
-  return peaks;
+  const add = (x, y, slope) => { positions.push(x, y, 0); normals.push(...vec3Normalize([-slope * 1.6, 0.7, 0.7])); };
+  const slope = (i) => { const a = top[Math.max(0, i - 2)], b = top[Math.min(n, i + 2)]; return (b[1] - a[1]) / (b[0] - a[0]); };
+  for (let i = 0; i < n; i++) {
+    const a = top[i], b = top[i + 1], sa = slope(i), sb = slope(i + 1);
+    add(a[0], a[1], sa); add(b[0], b[1], sb); add(b[0], range.foot, 0);
+    add(a[0], a[1], sa); add(b[0], range.foot, 0); add(a[0], range.foot, 0);
+  }
+  return { positions, normals };
 }
 
-// Draws one half of a mountain: a triangle from the top down to the ground, facing
-// left (side -1) or right (side 1). A triangle at the top in another colour is the
-// snow. Input: app, peak, side, range, z. Output: none.
-function drawHalfPeak(app, peak, side, range, z) {
-  const half = app.scene.halfPeak, w = side < 0 ? peak.w1 : peak.w2;
-  const at = (k, dz) => mat4Chain(mat4Translate(peak.x, peak.h * (1 - k), z + dz), mat4Scale(side * w * k, peak.h * k, 1));
-  const rock = snowCoat(app, range.color, SETTINGS.snowPineShare);
-  drawPart(app, half, mat4Chain(mat4Translate(peak.x, 0, z), mat4Scale(side * w, peak.h, 1)), rock);
-  const rib = rock.map((v) => v * 0.8);
-  drawPart(app, half, mat4Chain(mat4Translate(peak.x - side * w * 0.12, 0, z + 8), mat4Scale(side * w * 0.55, peak.h * 0.82, 1)), rib);
-  const line = Math.max(range.snow, app.weather.cover * SETTINGS.snowLine);
-  if (line > 0) drawPart(app, half, at(line, 16), range.snow > 0 ? range.snowColor : SETTINGS.snowCoverColor);
-}
-
-// Draws the three mountain ranges behind the hall, far one first. Mountains get a
-// brighter ambient light than the hall (so they read by day) that follows the sky.
-// Input: app. Output: none.
-function drawMountains(app) {
+// Draws the ranges of hills behind the hall, far one first. Hills get a brighter ambient light
+// than the hall, so they stay pale and calm by day. Input: app. Output: none.
+function drawHills(app) {
   const s = SETTINGS, gl = app.gl, u = app.scene.uniforms;
-  if (!mountainCache.list) mountainCache.list = s.mountainRanges.map(makePeaks);
-  gl.uniform1f(u.uAmbient, 0.22 + 0.4 * (1 - app.light.base.dark) + app.ambientNow - s.ambient);
-  s.mountainRanges.forEach((range, r) => {
-    for (const peak of mountainCache.list[r]) {
-      drawHalfPeak(app, peak, -1, range, range.z);
-      drawHalfPeak(app, peak, 1, range, range.z);
-    }
+  gl.uniform1f(u.uAmbient, s.hillAmbientNight + (s.hillAmbientDay - s.hillAmbientNight) * (1 - app.light.base.dark) + app.light.flash * s.flashAmbient);
+  const low = app.light.sunOn * lowSun(app.light) * s.hillDuskShare;
+  s.hillRanges.forEach((range, i) => {
+    const mesh = keptMesh(app, "hills " + i, () => buildHills(range));
+    drawPart(app, mesh, mat4Translate(0, 0, range.z), snowCoat(app, mixColor(range.color, s.hillDuskColor, i < s.hillRanges.length - 1 ? low : low * 0.3), s.snowTreeShare));
   });
   gl.uniform1f(u.uAmbient, app.ambientNow);
 }
 
-// Draws the valley floor far below the terrace, a huge dark-green plane that fades
-// into the haze in the distance. Input: app. Output: none.
-function drawValley(app) {
-  const s = SETTINGS;
-  drawPart(app, app.scene.cube, mat4Chain(mat4Translate(400, s.valleyY - 0.5, -900), mat4Scale(9000, 1, 4400)), snowCoat(app, s.valleyColor, SETTINGS.snowGroundShare));
-}
-
-// Picks a whole number or a decimal between two limits. Input: random function,
-// [low, high]. Output: number.
+// Picks a decimal number between two limits. Input: random function, [low, high]. Output: number.
 function between(random, range) {
   return range[0] + random() * (range[1] - range[0]);
 }
 
-// Makes the list of pine trees from a fixed seed: trees standing on the slopes of the
-// nearest mountain range, and tall trees in the valley on both sides of the terrace.
-// Input: none. Output: list of { x, y, z, height, radius, color }.
-function makeForest() {
-  const s = SETTINGS, random = makeRandom(s.forestSeed), trees = [];
-  const color = () => s.pineColors[Math.floor(random() * s.pineColors.length)];
-  const ridge = s.mountainRanges.length - 1;
-  for (const peak of mountainCache.list[ridge]) {
-    for (const side of [-1, 1]) {
-      const w = side < 0 ? peak.w1 : peak.w2;
-      for (let i = 0; i < w * s.ridgePinesPerWidth; i++) {
-        const u = random() * 0.92;
-        trees.push({ x: peak.x + side * w * u, y: peak.h * (1 - u) - 6, z: s.mountainRanges[ridge].z + 4 + random() * 10,
-          height: between(random, s.ridgePineHeight), radius: between(random, s.ridgePineRadius), color: color() });
-      }
-    }
-  }
-  for (const flank of s.flankPines) {
-    for (let i = 0; i < flank.count; i++) {
-      trees.push({ x: flank.xMin + random() * (flank.xMax - flank.xMin), y: s.valleyY, z: between(random, s.flankZ),
-        height: between(random, s.flankPineHeight), radius: between(random, s.flankPineRadius), color: color() });
-    }
-  }
-  return trees.sort((a, b) => a.z - b.z);
-}
-
-const forestCache = { list: null };
-
-// Draws every pine tree, far ones first. Wind bends each tree at its foot. Input: app. Output: none.
-function drawForest(app) {
-  if (!forestCache.list) forestCache.list = makeForest();
-  for (const t of forestCache.list) {
-    if (!inView(app, t.x, t.y + t.height / 2, t.z, 0.25)) continue;
-    const bend = windBend(app, t.x * 0.013 + t.z * 0.007, SETTINGS.pineSway, SETTINGS.pineLean);
-    drawPart(app, app.scene.pine, mat4Chain(mat4Translate(t.x, t.y, t.z), mat4RotateZ(bend), mat4Scale(t.radius * 2, t.height, t.radius * 2)), snowCoat(app, t.color, SETTINGS.snowPineShare));
-  }
+// Draws the trees behind and beside the hall: a trunk and two or three round crowns in two greens.
+// Every tree has its own size and leans in the wind. Input: app. Output: none.
+function drawTrees(app) {
+  const s = SETTINGS, ball = app.scene.ball;
+  s.trees.forEach(([x, z, k], i) => {
+    if (!inView(app, x, 40 * k, z, 0.2)) return;
+    const base = mat4Chain(mat4Translate(x, 0, z), mat4RotateZ(windBend(app, x * 0.013, s.treeSway, s.treeLean)));
+    const crown = (dx, y, r, color) => drawPart(app, ball, mat4Chain(base, mat4Translate(dx * k, y * k, 0), mat4Scale(r * k, r * k * 0.9, r * k * 0.8)), snowCoat(app, color, s.snowTreeShare));
+    if (z > 0) drawShadow(app, x, z, 34 * k, 20 * k, 60 * k);
+    drawPart(app, app.scene.cylinder, mat4Chain(base, mat4Translate(0, 20 * k, 0), mat4Scale(3 * k, 40 * k, 3 * k)), s.trunkColor);
+    const green = s.treeColors[i % s.treeColors.length], pale = green.map((v) => v * 1.18);
+    crown(0, 54, 24, green);
+    crown(i % 2 ? 13 : -13, 46, 17, green);
+    crown(i % 2 ? -8 : 8, 66, 15, pale);
+  });
 }

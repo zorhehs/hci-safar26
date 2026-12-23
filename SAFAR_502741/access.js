@@ -1,24 +1,23 @@
 const ACCESS_KEY = "safar-access";
 
 const ACCESS_OPTIONS = [
-  { key: "effects", label: "Glow and soft focus", hint: "Picture effects. Turn off on a slow computer" },
+  { key: "effects", label: "Smooth picture", hint: "Softer edges and light. Turn off on a slow computer" },
   { key: "contrast", label: "High contrast", hint: "Darker text and stronger borders" },
   { key: "calm", label: "Calm motion", hint: "Slower weather and no lightning flashes" },
   { key: "colourSafe", label: "Colour-blind safe colours", hint: "Blue and yellow instead of green and orange" },
   { key: "bigPeople", label: "Larger people", hint: "Draws every person bigger" },
   { key: "easyRead", label: "Easy-read spacing", hint: "More space between letters, words and lines" },
-  { key: "speak", label: "Read answers aloud", hint: "Speaks every answer" },
-  { key: "keys", label: "Letter-key shortcuts", hint: "R, P, D, H, W and L. Turn off if they get in your way" }
+  { key: "speak", label: "Read answers aloud", hint: "Speaks every answer" }
 ];
 
 // Reads the saved accessibility choices. Calm motion starts on when the device asks for
 // reduced motion. Input: none. Output: object with one true or false per option.
 function loadAccess() {
-  const list = { effects: true, contrast: false, calm: false, colourSafe: false, bigPeople: false, easyRead: false, speak: false, keys: true };
+  const list = { effects: true, contrast: false, calm: false, colourSafe: false, bigPeople: false, easyRead: false, speak: false };
   if (typeof window !== "undefined" && window.matchMedia) list.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   try {
     if (typeof localStorage !== "undefined") Object.assign(list, JSON.parse(localStorage.getItem(ACCESS_KEY) || "{}"));
-  } catch (error) { /* a blocked or broken store just means the defaults stay */ }
+  } catch (error) { return list; }
   return list;
 }
 
@@ -26,7 +25,7 @@ const access = loadAccess();
 
 // Saves the accessibility choices, so they stay after a reload. Input: none. Output: none.
 function saveAccess() {
-  try { localStorage.setItem(ACCESS_KEY, JSON.stringify(access)); } catch (error) { /* ignore */ }
+  try { localStorage.setItem(ACCESS_KEY, JSON.stringify(access)); } catch (error) { return; }
 }
 
 // Shows the choices on the page: a class on the body for each one and the state of every
@@ -75,8 +74,7 @@ function buildTextSizes(app) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "size-btn";
-    button.textContent = "A";
-    button.style.fontSize = 0.9 + level * 0.28 + "em";
+    button.textContent = name;
     button.setAttribute("aria-label", name + " text");
     button.addEventListener("click", () => setTextSize(app, level));
     row.appendChild(button);
@@ -103,14 +101,11 @@ function buildSwitch(option) {
 // Fills the accessibility panel: the text size buttons and one switch for each option.
 // Input: app. Output: none.
 function buildAccess(app) {
-  const box = document.getElementById("access"), title = document.createElement("p");
+  const box = document.getElementById("access"), row = document.createElement("div"), title = document.createElement("h3");
+  row.className = "size-row";
   title.textContent = "Text size";
-  title.className = "sub";
-  box.append(title, buildTextSizes(app));
-  const more = document.createElement("p");
-  more.className = "sub";
-  more.textContent = "More options";
-  box.appendChild(more);
+  row.append(title, buildTextSizes(app));
+  box.appendChild(row);
   for (const option of ACCESS_OPTIONS) box.appendChild(buildSwitch(option));
   applyAccess();
 }

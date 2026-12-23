@@ -22,7 +22,7 @@ def test_rows():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if not cells[0].isdigit():
             continue
-        rows.append("%s & %s & %s & %s & & \\\\ \\hline" % tuple(esc(c) for c in cells[:4]))
+        rows.append("%s & %s & %s & %s & %s & %s \\\\ \\hline" % tuple(esc(c) for c in cells[:6]))
     return "\n".join(rows)
 
 
@@ -30,7 +30,7 @@ tpl = (here / "SAFAR_Submission.tpl.tex").read_text()
 (here / "SAFAR_Submission.tex").write_text(tpl.replace("%%TESTLOG%%", test_rows()))
 
 
-order = ["settings.js", "math.js", "scene.js", "props.js", "stalls.js", "world.js", "weather.js", "hall.js", "buses.js", "busmotion.js", "board.js", "crowd.js", "access.js", "panel.js", "post.js", "main.js", "index.html", "style.css"]
+order = ["settings.js", "math.js", "scene.js", "signs.js", "props.js", "stalls.js", "world.js", "weather.js", "hall.js", "buses.js", "busmotion.js", "board.js", "crowd.js", "access.js", "places.js", "intents.js", "panel.js", "post.js", "main.js", "index.html", "style.css"]
 code = [r"""\documentclass[a4paper,10pt]{article}
 \usepackage[margin=1.6cm,top=2.2cm]{geometry}
 \usepackage{fontspec}
