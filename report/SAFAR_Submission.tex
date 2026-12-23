@@ -1,0 +1,521 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=2cm,top=2.4cm,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\graphicspath{{img/}{../presentation/img/}}
+\definecolor{brand}{HTML}{247CA8}
+\definecolor{warn}{HTML}{B3261E}
+\definecolor{fill}{HTML}{8A5A00}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[C]{\small\textbf{Shehroz Riaz (CMS 502741) and Aliyan Zulfiqar (CMS 479753)}}
+\fancyfoot[C]{\small Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}\setlength{\tabcolsep}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% A sheet that tells the students to write something by hand and put their own page here.
+\newcommand{\handpage}[3]{%
+\clearpage
+\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\Large\bfseries\color{warn}
+STOP: YOU MUST WRITE THIS PAGE YOURSELF, BY HAND\\[2pt]\large #1: #2}}
+\vspace{6pt}
+
+\textbf{What the manual asks for:}
+#3
+
+\vspace{4pt}
+\noindent\fcolorbox{warn}{white}{\parbox[c][11.5cm][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\color{warn}\Large\bfseries
+Take this sheet out and put your handwritten page(s) here.\\[8pt]\normalsize\mdseries
+Blue or black pen, your own handwriting (diagrams may be in pencil).\\Use numbers from your own scene.\\Sign at the bottom of each handwritten page.\\Keep a photocopy or scan.}}
+}
+
+% A box that marks something that can only be filled from real work (tests, sketches).
+\newcommand{\fillbox}[2]{%
+\par\noindent\fcolorbox{fill}{fill!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{fill}FILL IN FROM YOUR REAL WORK: #1\\[2pt]\mdseries\color{black}#2}}\par}
+
+\begin{document}
+
+% ------------------------------------------------------------------ 1 TITLE PAGE
+\thispagestyle{fancy}
+\begin{center}
+{\large National University of Sciences and Technology (NUST)\\NUST Balochistan Campus (NBC), Quetta\\Department of Computer Sciences}\\[10pt]
+{\large HCI and Computer Graphics}\\
+{\large End Semester Project}\\[14pt]
+{\Huge\bfseries\color{brand} SAFAR-26}\\[4pt]
+{\Large The Bus Terminal Assistant}\\[8pt]
+{\small Appendix A: Title page}
+\end{center}
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.9}
+\par\noindent\begin{tabular}{|L{5.0cm}|L{11.0cm}|}
+\hline
+\textbf{Field} & \textbf{Entry}\\\hline
+Member 1: name and CMS ID & Shehroz Riaz, CMS 502741\\\hline
+Member 2: name and CMS ID & Aliyan Zulfiqar, CMS 479753\\\hline
+Persona, destination city, bay and brand hue & Elderly traveller, Lahore, Bay 4, hue 200 (HSL(200, 65\%, 40\%))\\\hline
+Program and section & \\\hline
+Submitted to & \\\hline
+Figma link (view access) & \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}\\\hline
+Code (same as the uploaded folder SAFAR\_502741) & \url{https://github.com/zorhehs/hci-safar26}\\\hline
+Date of submission & \\\hline
+Total pages & \\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\vspace{10pt}
+\textbf{Contents in the order the manual asks for}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Title page (Appendix A, this page)
+\item Declaration of originality and AI use (Appendix B)
+\item Part 1: problem, persona, tasks, requirements, H1, W1
+\item Part 2: paper sketches, Figma screenshots and link, Norman review, H2, W2
+\item Part 3: screenshots of each section, H3 to H6, W3
+\item Part 4: intent table, screenshots, W4
+\item Part 5: test cases, results, SUS scores, changes, W5
+\item Work log and test log
+\item Full source code with line numbers (printed separately and bound at the end)
+\end{enumerate}
+\vspace{6pt}
+\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{warn}Red sheets in this file are the pages you must write yourself by hand: H1 to H6 and W1 to W5. Brown boxes are for results that only real work can give (sketches, test people, SUS). Remove this note and the red sheets before printing the final copy.}}
+
+% ------------------------------------------------------------------ 2 DECLARATION
+\clearpage
+\section*{Appendix B: Declaration of originality and AI use}
+We, the undersigned, declare that:
+\begin{itemize}[nosep]
+\item The printed code is exactly the same as the uploaded folder SAFAR\_502741.
+\item Each of us can explain and change every part of the project in the viva.
+\end{itemize}
+\textbf{AI use} (write ``None'' if no AI tool was used):
+
+\renewcommand{\arraystretch}{1.5}
+\par\noindent\begin{tabular}{|L{2.6cm}|L{6.0cm}|L{7.0cm}|}
+\hline
+\textbf{Tool} & \textbf{What I asked (a general topic only)} & \textbf{How it helped me}\\\hline
+Claude (Anthropic) & Building the WebGL page and the assistant panel to the brief, the accessibility options, the Figma screens, the test kit, the notes for the hand tasks, this report and the slides & Wrote and revised code and text. We read, ran and checked it, and we can explain it\\\hline
+ & & \\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\vspace{4pt}
+The usability test sessions, the SUS scores, the paper sketches and the handwritten tasks (H1 to H6, W1 to W5) are our own work. \fillbox{check this sentence}{Keep this sentence only if it is true. If you used the notes in the project folder to help with a hand task, say so in the table above.}
+
+\vspace{2.5cm}
+Signatures and date: \rule{5.5cm}{0.4pt} \quad \rule{5.5cm}{0.4pt}
+
+% ------------------------------------------------------------------ PART 1
+\clearpage
+\section*{Part 1: The People of the Terminal}
+
+\subsection*{1.1 The four kinds of traveller}
+\begin{description}[leftmargin=0pt,style=nextline,nosep]
+\item[Family traveller.] Has several children and heavy bags, with one free hand, and worries about missing the bus. Hard: reading small text and tapping a small button while holding a child.
+\item[Elderly traveller.] Small text is hard to read and a smartphone may feel unfamiliar. Tires quickly. Hard: long walks, standing, and reading fast under pressure. This is our persona group.
+\item[Student or worker.] Knows phones and is in a hurry, so wants fast answers. Hard: slow screens and many steps, because every second counts.
+\item[Low-literacy traveller.] Knows numbers and symbols better than words and depends on icons and colours. Hard: written instructions and any answer that uses only text.
+\end{description}
+
+\subsection*{1.2 Problem statement}
+Elderly and first-time travellers in a loud, crowded terminal cannot easily find the bay of their bus, so they miss buses and add to the crowd in the narrow aisles. A simple assistant that also shows each answer on the big screen helps them check the answer with their eyes and not only their ears.
+
+\subsection*{1.3 Persona}
+\textbf{Haji Karim, 68, retired shopkeeper.} \fillbox{edit this persona}{This is a draft. Change the name, age and details to your own choice, so that it is your persona.}
+
+\textbf{Abilities.} Calm and patient. Reads Urdu and simple numbers in English. Knows the route to Lahore and has made the trip before, but not from this terminal.\\
+\textbf{Limitations.} Poor near sight, so small text is hard. Reads slowly. Little confidence with apps. Tires after standing for a long time.\\
+\textbf{Device.} An older Android phone with a cracked screen. He uses it for calls and WhatsApp voice notes.\\
+\textbf{Mood on arrival.} A little nervous. He arrives early, with one suitcase and a gift bag, travelling to a family wedding. The hall is loud, so he cannot hear the announcements.\\
+\textbf{What makes the trip a success.} He finds the Lahore bus and Bay 4 on his own in under two minutes, without asking a stranger, and sits down before departure.
+
+\subsection*{1.4 Three tasks of the persona}
+\renewcommand{\arraystretch}{1.25}
+\par\noindent\begin{tabular}{|L{0.6cm}|L{2.4cm}|L{2.4cm}|L{5.4cm}|L{4.4cm}|}
+\hline
+\textbf{No.} & \textbf{Goal} & \textbf{Starting state} & \textbf{Steps} & \textbf{Where a mistake is most likely}\\\hline
+1 & Find the bus to Lahore & Panel open, text normal & 1. Look at the buttons. 2. Tap ``Next bus to Lahore''. 3. Read the reply (bay and minutes). 4. Look at the big screen & Reading the minutes but not the bay, or tapping ``Which bay is my bus?'' by mistake\\\hline
+2 & Know which bay to walk to & Same & 1. Tap ``Which bay is my bus?''. 2. Read ``Bay 4''. 3. Follow the yellow line on the board to Bay 4 & Mixing up Bay 4 with a bay next to it\\\hline
+3 & Make the text bigger & Same & 1. Tap ``Accessibility''. 2. Tap the large text size. 3. Check the text is bigger & Not seeing ``Accessibility'' below the main buttons\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\subsection*{1.5 Six requirements}
+\begin{enumerate}[label=R\arabic*,nosep,leftmargin=*]
+\item A traveller can find the bay of their bus in at most two taps.
+\item Every answer is shown in the scene as well as in words.
+\item The text size can be raised to at least 22 px in at most two taps. \hfill(accessibility)
+\item Every answer except ``Start again'' can be undone with one tap.
+\item Colour is never the only signal: slow walkers are also counted in text and shown as bars. \hfill(accessibility)
+\item Every control can be reached and used with Tab and Enter and has a text label. \hfill(accessibility)
+\end{enumerate}
+
+\handpage{H1}{Task analysis (by hand)}{
+Draw a hierarchy diagram of Task 1 (finding the bus to Lahore): the goal at the top, subgoals below, and the actions at the bottom. Mark with a star each step where an error is likely, and write what error.}
+\handpage{W1}{Think and explain (written, by hand)}{
+\begin{itemize}[nosep]
+\item Your persona has one limitation that most designers forget. Name it and explain how your design will respect it.
+\item A noisy hall changes how people use an app. List three ways that noise, crowds or time pressure change what your users can do, and give one design response to each.
+\item Why is it risky to design only for yourself and your classmates?
+\end{itemize}}
+
+% ------------------------------------------------------------------ PART 2
+\clearpage
+\section*{Part 2: Design in Figma}
+
+\subsection*{2.1 Low fidelity: five paper sketches}
+\fillbox{attach your own pencil sketches}{The manual says the five paper sketches are graded and must be attached. Draw them yourselves with a pencil (see the sketch guide in the project folder) and put them on the next sheet: welcome, assistant menu, bus result for Lahore, an error or empty state, and an accessible version of the menu (larger text, higher contrast). A grey digital copy of the same five screens is on the Figma page ``Low fidelity''.}
+
+\clearpage
+\noindent\fcolorbox{fill}{fill!8}{\parbox[c][20cm][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\Large\bfseries\color{fill}Put your five paper sketches here\\[6pt]\normalsize\mdseries welcome | assistant menu | bus result | error or empty state | accessible menu}}
+
+\clearpage
+\subsection*{2.2 Medium fidelity: Figma frames}
+Figma link (view access): \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}. The flow ``Task 1: find the bus to Lahore'' starts at ``1 Welcome'' and can be clicked through from start to finish.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.185\textwidth]{figma-1.png}\hfill
+\includegraphics[width=0.185\textwidth]{figma-2.png}\hfill
+\includegraphics[width=0.185\textwidth]{figma-3.png}\hfill
+\includegraphics[width=0.185\textwidth]{figma-4.png}\hfill
+\includegraphics[width=0.185\textwidth]{figma-5.png}
+\caption{Figma frames: 1 Welcome, 2 Assistant menu, 3 Bus result, 4 No guide free (empty state), 5 Accessible menu.}
+\end{figure}
+
+\textbf{Brand colour and contrast.} Hue 200, so the brand colour is HSL(200, 65\%, 40\%) = rgb(36, 124, 168) = \#247CA8. White text on it has a contrast ratio of \textbf{4.64:1}, which is above the 4.5:1 limit, so no change was needed. The final colour is \#247CA8 with white text.
+
+\textbf{The design rules, checked in Figma.}
+\renewcommand{\arraystretch}{1.2}
+\par\noindent\begin{tabular}{|L{7.8cm}|L{8.2cm}|}
+\hline
+\textbf{Rule} & \textbf{How the screens follow it}\\\hline
+One brand hue for main buttons and headings & Main buttons and headings use \#247CA8\\\hline
+Every screen: clear title, one main action, way back or reset & Title at the top; one filled button; ``Back'' or ``Start again'' on every screen\\\hline
+Icons with words, never icons alone; never colour alone & Every button has an icon and a word. Bay 4 is filled and has a thick border, not only a colour\\\hline
+Text at least 16 px (normal) and 22 px (accessible) & Smallest text is 16 px on normal screens and 24 px on the accessible screen\\\hline
+Frames linked for the main task & Welcome to Menu to Bus result is clickable; ``Start again'' returns to Welcome\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\subsection*{2.3 Norman review}
+Our own score of the Figma screens from 1 to 5, with where each principle appears and where it is weak.
+
+\renewcommand{\arraystretch}{1.25}
+\par\noindent\begin{tabular}{|L{2.4cm}|L{1cm}|L{6.4cm}|L{5.9cm}|}
+\hline
+\textbf{Principle} & \textbf{Score} & \textbf{Where it appears} & \textbf{Where it is weak}\\\hline
+Visibility & 4 & One filled main button on every screen, and the live line ``Lahore bus to Bay 4 in 6 min'' on the menu & ``How crowded is it?'' has no result screen yet\\\hline
+Feedback & 4 & The result screen repeats the bay and the minutes in large text & The prototype shows no pressed state on buttons\\\hline
+Mapping & 4 & The row of bays 1 to 6 has the user's bay filled, like the bays in the hall & It is not tied to a real floor plan\\\hline
+Constraints & 4 & Only six buttons and one path to the result; no free typing & Nothing stops two quick taps\\\hline
+Consistency & 5 & Same buttons, colour, corners and place on every screen & The accessible menu uses shorter labels\\\hline
+Signifiers or affordance & 3 & Icons with words; a chevron on the main button & A card and a button can look alike to a first-time user\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\fillbox{scores are a draft}{Agree the scores as a group and change them if you disagree.}
+\fillbox{the principle you improved after the usability test (Part 5)}{Write which one principle you improved and what you changed. Fill this after the real test.}
+
+\handpage{H2}{Action cycle (by hand)}{
+Take Task 1 and map every step of it on Norman's seven stages of action: goal, plan, specify, perform, perceive, interpret, compare. For each step write what the user does and what your screen shows. Mark the biggest gulf of execution and the biggest gulf of evaluation.}
+\handpage{W2}{Think and explain (written, by hand)}{
+\begin{itemize}[nosep]
+\item Your text and brand colour passed or failed the contrast check. What was the ratio, and what did you change?
+\item Choose one screen and explain how it helps a user who has never seen the app before.
+\item Your elderly persona taps the wrong button. What does your design do, and why is that kinder than an error message in red text?
+\end{itemize}}
+
+% ------------------------------------------------------------------ PART 3
+\clearpage
+\section*{Part 3: The Terminal in WebGL}
+The page is plain WebGL 1 on one canvas of 800 by 500 pixels. It uses our own shaders and our own matrix and vector functions, no library, no canvas 2D drawing and no network call. Every number that may change (counts, speeds, weights, timings, colours, start hour) is in the \code{SETTINGS} object at the top of \code{settings.js}. The program has 242 functions, each with a comment above it and none longer than 40 lines (checked with a script).
+
+\subsection*{3.1 The control board (8 marks)}
+The 2D board is in the top-left corner of the canvas and is drawn one pixel at a time as \code{gl.POINTS}. It uses these own algorithms (in \code{board.js}):
+\begin{itemize}[nosep]
+\item \textbf{Bay map:} six rectangles from Bresenham lines, numbered 1 to 6 from left to right with a small own digit font.
+\item \textbf{Bus markers:} a circle from the midpoint circle algorithm at every bay that has a bus now. The marker of the Lahore bus is a filled disc in the brand colour.
+\item \textbf{Clock:} a circular dial from the midpoint circle algorithm, 12 tick marks and two hands from the line algorithm. It starts at 10:00 and runs one scene minute for each real second.
+\item \textbf{Filled area:} the waiting hall zone is filled with a scanline method.
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{board-card.jpg}
+\caption{The 2D control board: bay map, bus markers, clock and the filled hall zone.}
+\end{figure}
+
+\subsection*{3.2 Buses, stalls and signs (8 marks)}
+Meshes (cube, cylinder, sphere, prism, triangle, arrow) are placed with translation, scaling and rotation matrices in the vertex shader. No final coordinate is typed for a copy of an object.
+\begin{itemize}[nosep]
+\item \textbf{Buses:} six bays. A new bus arrives from the left every 8 seconds, drives to its bay, stays 24 seconds and leaves to the right. The Lahore bus always uses bay 4. A bus has a body, windows, wheels and a roof sign.
+\item \textbf{Stalls:} six stalls, each with a counter, a roof and a different sign.
+\item \textbf{Direction arrow:} at the hall entrance, rotates about its own centre to point at the bay of the selected bus.
+\item \textbf{Motion:} the wheels turn while a bus moves, and the selected bay pulses (grows and shrinks).
+\end{itemize}
+\textbf{One combined transformation where order matters.} A wheel is drawn with $M = M_{bus} \cdot T \cdot R_z \cdot R_x(90^\circ) \cdot S$. The matrix next to the point acts first. If $T$ and $R_z$ are swapped, the wheel spins around the origin of the bus and not around its own centre, so it orbits the bus. If $R_x$ and $S$ are swapped, the cylinder is stretched along the wrong axis and becomes a thin tall disc and not a wheel.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{run1-0-start.jpg}
+\caption{The scene at the start (10:00): buses at the bays, stalls, arrow and the control board.}
+\end{figure}
+
+\subsection*{3.3 The crowd (12 marks)}
+Thirty passengers are small triangles that point where they walk. In \code{crowd.js} each one follows three rules, with a maximum speed:
+\begin{itemize}[nosep]
+\item \textbf{Separation} (weight 900, radius 25): move away from close neighbours.
+\item \textbf{Alignment} (weight 1.2): match the heading of neighbours.
+\item \textbf{Cohesion} (weight 0.4): move toward the centre of neighbours.
+\item Maximum speed 48. Three guides are larger leaders; a passenger within 80 pixels of a guide gets a stronger pull to follow it.
+\item Passengers go around stalls and stay inside the hall. Slow passengers have a different colour, and the panel also shows the count of slow walkers (``Walking slowly N of 30'') so colour is not the only signal.
+\item Key \textbf{R} restarts the scene with exactly the same positions as the first start (fixed seed). Key \textbf{P} freezes the crowd and shows the positions of three passengers.
+\end{itemize}
+We chose a high separation weight so people do not touch in narrow aisles; alignment and cohesion are small so the group moves like a flock and does not collapse into one blob.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{run1-i5.jpg}
+\caption{The crowd coloured by speed, with the slow-walker count in the panel (intent 5).}
+\end{figure}
+
+\subsection*{3.4 Depth and light (10 marks)}
+\begin{itemize}[nosep]
+\item \textbf{Depth:} the floor, back wall, pillars, buses and stalls are drawn with the depth buffer on. A bus drives behind a pillar and in front of a stall. Key \textbf{D} turns the depth test off and on.
+\item \textbf{Gouraud shading:} light is worked out at each vertex from its normal and blended across the triangle. The pillars, water cooler, lamp post and wheels use smooth normals.
+\item \textbf{The sun:} for hour $H$ between 6 and 18 the elevation is $A = 15(H-6)$ degrees and the direction to the sun is $L = (\cos A, \sin A, 0)$. Light on a surface is $\max(0, n \cdot L)$ plus a small ambient amount. At 10:00, $A = 60^\circ$. Before 6 and after 18 the sun is off.
+\item \textbf{The lamp:} a point light over the stalls, on when the sun is off, with brightness falling with distance.
+\item \textbf{Time of day:} one variable (\code{app.minutes}) drives the board clock, the sun, the lamp and the sky colour, so they always agree.
+\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{run2-depthoff.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run2-evening.jpg}
+\caption{Left: depth test off (D); buses and stalls overlap in the wrong order. Right: evening scene at 19:06, lamp on and windows lit.}
+\end{figure}
+
+\handpage{H3}{Lines and circles (by hand)}{
+(a) Choose the centres of two bays on your own board and write their pixel coordinates. Use the integer line algorithm for the line between them and make a table of the first 12 pixels: step, error value, decision and pixel (x, y).\\
+(b) Use the midpoint circle algorithm for the radius of your own bus marker and list the pixels of the first octant.\\
+Check both against your program and attach the program's pixel list.}
+\handpage{H4}{Transformations (by hand)}{
+Take one vertex of your own bus and write its coordinates in the bus's own space. Scale it by 2, rotate it 90 degrees anticlockwise about the origin, then translate it by (40, 25). Write the point after each step. Then do the same three steps in the order translate, rotate, scale and compare the two answers. Check the first answer in your program.}
+\handpage{H5}{Separation by hand}{
+Freeze your crowd with the pause key and pick three passengers that are close to each other. Write their positions from the screen. For the middle one, add up (its position minus the neighbour's position) divided by the squared distance, once for each neighbour. Then multiply the result by your separation weight. Show every step. Check it against your program and attach the printed positions.}
+\handpage{H6}{Gouraud by hand}{
+Choose an hour between 7 and 17 and compute the sun elevation A. Two vertices of a wall have normals (0, 1) and (1, 0). Compute the light at each vertex with the rule above (leave out ambient), then the light at the middle of the edge between them by blending the two vertex values equally. Write why the middle value is not the light computed directly from the middle normal.}
+\handpage{W3}{Think and explain (written, by hand)}{
+\begin{itemize}[nosep]
+\item Your passengers are tired, so you increase separation and the crowd spreads out. Explain how this changes the behaviour and why the weight cannot be set to a huge value.
+\item Switch the depth test off. Describe what you see and why.
+\item Why does a pillar look flat with a single colour but round with Gouraud shading? Where does Gouraud shading look wrong?
+\item Your clock runs one scene minute for each real second. Explain how you keep the clock, the sun and the lamp in step.
+\end{itemize}}
+
+% ------------------------------------------------------------------ PART 4
+\clearpage
+\section*{Part 4: The Assistant Panel}
+The assistant is not a real chatbot and no AI or language model is connected. It is a panel of buttons beside the canvas. A tap shows the question and a reply in the answers box and changes the scene. Every button has a text label, the panel works with Tab and Enter, and each answer can be undone (Undo).
+
+\subsection*{4.1 The six intents}
+\renewcommand{\arraystretch}{1.25}
+\par\noindent\begin{tabular}{|L{0.9cm}|L{3.4cm}|L{8.0cm}|L{2.8cm}|}
+\hline
+\textbf{No.} & \textbf{Intent (button)} & \textbf{Change in the scene} & \textbf{Undo}\\\hline
+1 & When is the next bus to my city? (Next bus to Lahore) & The Lahore bus gets a marker, the arrow turns to bay 4, the reply gives the minutes until it arrives & Undo\\\hline
+2 & Which bay is my bus at? & Bay 4 pulses and a route to it is drawn on the board with the line algorithm & Undo\\\hline
+5 & How crowded is the hall? & Passengers are coloured by speed and the panel shows the slow-moving count & Undo\\\hline
+6 & Take me to my bay with a guide & A guide appears near the entrance and leads a group to bay 4 & Undo\\\hline
+11 & Make the text bigger (Accessibility) & Panel text grows to at least 22 px, and the board labels grow & Undo\\\hline
+12 & Reset (Start again) & The scene returns to its starting state & ---\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\textbf{Why these intents for our persona.} Intents 1, 2 and 12 are compulsory. We chose 5 and 6 as crowd intents because an elderly traveller is easily lost in a crowd and a guide leads the way. We chose 11 as the accessibility intent because he cannot read small text.
+
+\subsection*{4.2 Run 1: the scene at the start and one screenshot after each intent}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{run1-0-start.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run1-i1.jpg}\\[3pt]
+{\small Start of the scene \hspace{3.5cm} Intent 1: next bus to Lahore}\\[6pt]
+\includegraphics[width=0.48\textwidth]{run1-i2.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run1-i5.jpg}\\[3pt]
+{\small Intent 2: which bay is my bus \hspace{2.3cm} Intent 5: how crowded is the hall}\\[6pt]
+\includegraphics[width=0.48\textwidth]{run1-i6.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run2-largetext.jpg}\\[3pt]
+{\small Intent 6: take me with a guide \hspace{2.5cm} Intent 11: bigger text}
+\caption{Run 1, one screenshot after each intent.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{run1-i12.jpg}
+\caption{Intent 12: Reset (Start again). The answers box says ``Everything is back to the start.''}
+\end{figure}
+
+\subsection*{4.3 Run 2: depth off, evening, large text and the pause screen}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{run2-depthoff.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run2-evening.jpg}\\[3pt]
+\includegraphics[width=0.48\textwidth]{run2-largetext.jpg}\hfill
+\includegraphics[width=0.48\textwidth]{run2-pause.jpg}
+\caption{Run 2: depth test off, evening scene, large-text mode, and the pause screen with passenger positions.}
+\end{figure}
+
+\handpage{W4}{Think and explain (written, by hand)}{
+\begin{itemize}[nosep]
+\item Which two of your intents matter most to your persona, and why?
+\item Show one place where the panel and the scene could disagree (for example the reply says 5 minutes but the bus is already there). How does your code prevent it?
+\item Your persona taps Reset by mistake while following a route. What happens, and is that acceptable?
+\end{itemize}}
+
+% ------------------------------------------------------------------ PART 5
+\clearpage
+\section*{Part 5: Test with Real People}
+\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{warn}Do not invent anything in this part. The manual treats invented test data as copying. The test cases below were written before any test; everything else needs your real participants.}}
+
+\subsection*{5.1 Five test cases (written before testing)}
+\renewcommand{\arraystretch}{1.25}
+\par\noindent\begin{tabular}{|L{0.9cm}|L{3.3cm}|L{4.2cm}|L{3.3cm}|L{3.4cm}|}
+\hline
+\textbf{ID} & \textbf{Task read to the user} & \textbf{Steps} & \textbf{Expected result} & \textbf{Pass condition}\\\hline
+TC1 & ``You are going to Lahore. Find out when your bus comes.'' & Welcome, Start, Next bus to Lahore & Result says Bay 4 and the minutes & Under 60 s, at most 1 error\\\hline
+TC2 & ``Now tell me which bay to walk to.'' & Read the result, or Menu, Which bay is my bus? & User says Bay 4 & Correct bay, under 30 s, no help\\\hline
+TC3 & ``The writing is too small. Make it bigger, then go back to normal.'' & Accessibility, Large text, Undo & Big-text menu appears, then the normal menu & Under 45 s, at most 1 error\\\hline
+TC4 & ``You want a person to walk you to your bus.'' & Menu, Take me with a guide, read ``No guide is free'', Show me the way to Bay 4 & User understands and still finds Bay 4 & Ends on the result screen, at most 1 help request\\\hline
+TC5 & ``You pressed something by mistake. Go back to the very beginning.'' & Any screen, Start again & Welcome screen & Under 20 s, no error\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\subsection*{5.2 Participants and results (P1 to P5, no names)}
+Each participant was told they could stop at any time and that we test the design, not them.
+\fillbox{results per participant and test case}{For each of P1 to P5 and each of TC1 to TC5 write: time in seconds, number of errors, number of help requests, and one thing they said or did that surprised you. Use the sheets in the project folder.}
+\renewcommand{\arraystretch}{1.6}
+\par\noindent\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+ & \multicolumn{3}{c|}{TC1} & \multicolumn{3}{c|}{TC2} & \multicolumn{3}{c|}{TC3} & \multicolumn{3}{c|}{TC4} & \multicolumn{3}{c|}{TC5}\\\hline
+ & s & e & h & s & e & h & s & e & h & s & e & h & s & e & h\\\hline
+P1 & & & & & & & & & & & & & & & \\\hline
+P2 & & & & & & & & & & & & & & & \\\hline
+P3 & & & & & & & & & & & & & & & \\\hline
+P4 & & & & & & & & & & & & & & & \\\hline
+P5 & & & & & & & & & & & & & & & \\\hline
+\end{tabular}
+{\small s = seconds, e = errors, h = help requests.}
+\renewcommand{\arraystretch}{1}
+
+\subsection*{5.3 SUS scores}
+Odd items score the answer minus 1. Even items score 5 minus the answer. The sum of the ten scores is multiplied by 2.5.
+\renewcommand{\arraystretch}{1.6}
+\par\noindent\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+ & P1 & P2 & P3 & P4 & P5 & Average\\\hline
+SUS score (0--100) & & & & & & \\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+\fillbox{SUS scores}{Fill only from the forms your participants filled.}
+
+\subsection*{5.4 The three biggest problems, in order, with evidence}
+\fillbox{three problems}{1. \ldots\ \ 2. \ldots\ \ 3. \ldots\ \ Each with the evidence (times, errors, quotes).}
+
+\subsection*{5.5 Two changes made because of the test}
+\fillbox{two or more changes}{Show the before and after screenshot of each change. Then run Task 1 again with at least two of the same people and compare their times: P\_\_ before \_\_ s, after \_\_ s; P\_\_ before \_\_ s, after \_\_ s.}
+
+\handpage{W5}{Think and explain (written, by hand)}{
+\begin{itemize}[nosep]
+\item Which finding surprised you the most, and what does it say about designing for yourself?
+\item A participant gave a high SUS score but made many errors. How can that happen? Which measure would you trust more?
+\item Five participants find most major problems, but not all. Name one kind of user your five did not include and what you would do about it.
+\end{itemize}}
+
+% ------------------------------------------------------------------ PROCESS
+\clearpage
+\section*{Process: Checkpoints, Work Log and Test Log}
+
+\subsection*{Checkpoints}
+\renewcommand{\arraystretch}{1.25}
+\par\noindent\begin{tabular}{|c|L{3.2cm}|L{9.2cm}|L{2cm}|}
+\hline
+\textbf{No.} & \textbf{Date} & \textbf{What had to be shown} & \textbf{Shown}\\\hline
+1 & Friday, 27 November 2026 & Persona, destination, bay and brand hue registered; problem statement, three tasks, requirements, five paper sketches & \\\hline
+2 & Friday, 11 December 2026 & Figma screens finished and clickable; control board, buses and stalls working & \\\hline
+3 & Friday, 18 December 2026 & Crowd running, depth working, at least half of the intents wired & \\\hline
+Final & Last teaching week & Everything complete, usability test done, report printed & \\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+\fillbox{mark which checkpoints you really showed}{Fill the last column honestly.}
+
+\subsection*{Work log (one line for every working day)}
+\fillbox{work log}{Write one line for every day you worked: date, hours, who did what, what was finished, what is stuck. The two lines below are real; add the others yourselves.}
+\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{|L{1.9cm}|L{1.1cm}|L{2.8cm}|L{5.0cm}|L{2.6cm}|L{2.0cm}|}
+\hline
+\textbf{Date} & \textbf{Hours} & \textbf{Who} & \textbf{What was done} & \textbf{Finished} & \textbf{Stuck on}\\\hline
+2026-11-29 & & Shehroz, with Claude (AI) & Chose the registered items (elderly traveller, Lahore, Bay 4, hue 200). Claude wrote the first WebGL program and panel & WebGL page, panel & \\\hline
+2026-11-29 & & Shehroz, with Claude (AI) & Claude built the five Figma screens and linked them, and wrote the test kit and sketch guide & Figma screens & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+ & & & & & \\\hline
+\end{longtable}
+\renewcommand{\arraystretch}{1}
+
+\clearpage
+\subsection*{Test log}
+The expected result is worked out from the code before running. Run each test on a lab computer and fill \textbf{Actual result} and \textbf{Pass/Fail} from what you see (Run 3: attach screenshots that prove the tests).
+\fillbox{actual results}{The two last columns are empty on purpose. Only you can fill them after you run the tests.}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|L{0.7cm}|L{2.3cm}|L{3.9cm}|L{3.9cm}|L{3.0cm}|L{1.4cm}|}
+\hline
+\textbf{No.} & \textbf{Tested} & \textbf{Steps} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Pass/ Fail}\\\hline\endhead
+1 & Opening the page with no taps & Double-click index.html, wait 5 s & The title shows SAFAR, with a small grey line under it: SAFAR-26 by Shehroz Riaz and Aliyan Zulfiqar, CMS ID 502741 and 479753. Canvas shows the board (cut-corner panel, 6 numbered bays, clock at 10:00 and running, sun icon, digital time, legend, filled hall) and the 3D hill-station terminal (mountains, pines, timber hall with a clock in its gable). Buses arrive from the left. Title row shows the title and the clock (10:00). Chips show the route and bay, traveller, timetable and city count. The sidebar starts with the logo and "Travel helper" side by side, then lists 6 questions (the fifth is Accessibility). Six small round tool buttons (restart, pause, depth, next hour, weather, log) sit beside the clock and show a tooltip with the key on hover. Under the 3D view are four time pills (Day is dark) and six weather pills (Clear is dark). The right rail shows the live bus line, the slow-walker meter (30 bars), a departures list of four buses, and Answers with Undo. No errors in the console (F12). & & \\ \hline
+2 & Intent 1: next bus & Click "Next bus to Lahore" & Chat shows the question and a reply with the minutes. The minutes match the live bus line. A yellow marker floats over the Lahore bus, and the entrance arrow turns to Bay 4. & & \\ \hline
+3 & Intent 2: which bay & Click "Which bay is my bus?" & Reply says Bay 4. Bay 4 pulses in the scene and is yellow on the board. A yellow route is drawn on the board from the entrance to Bay 4. & & \\ \hline
+4 & Intent 5: crowded & Click "How crowded is it?" & Passengers turn strong red (slow) or green (fast) and get a little bigger. The reply gives a slow count that matches the "Walking slowly now" live line. & & \\ \hline
+5 & Intent 6: guide & Click "Take me with a guide", wait about 30 s & A large yellow guide appears at the entrance and walks to Bay 4. About 8 nearby passengers follow and then gather at Bay 4. & & \\ \hline
+6 & Intent 11: large text & Click "Accessibility", then the middle "A" & Panel text grows to 24 px. Board digits double in size. & & \\ \hline
+7 & Intent 12: reset & Use intents 1, 2 and 5, then click "Start again" & Everything returns to the start: clock back at 10:00, no highlight, normal colours, normal text, the same crowd as at page load. & & \\ \hline
+8 & Same intent five times quickly & Click "Which bay is my bus?" 5 times fast, then click Undo once & 5 question and reply pairs in the chat (the oldest ones roll off after 4). After one Undo, the route and pulse are gone, because only one history entry was saved. & & \\ \hline
+9 & Reset in the middle of a route & Click "Take me with a guide", wait 5 s, click "Start again" & The guide trip stops and the group is no longer pulled. The scene is back at the start. No error in the console. & & \\ \hline
+10 & Undo & Click "Accessibility", the middle "A", then Undo & Text returns to 18 px and board digits return to normal size. Chat says "Done. The last change is gone." & & \\ \hline
+11 & Depth test off & Wait until a bus is near a pillar, press D & A red "Depth test off" label appears in the bottom-left corner of the canvas. Buses draw in front of the pillars and stalls draw in front of the buses (draw order wins). Press D again and it is correct. & & \\ \hline
+12 & Clock 23 to 0 & Press H 13 times (clock about 23:00), wait until it passes midnight & Clock shows 23:59 then 00:00. The board hands, the clock pill in the title row and the night sky agree, and the lamp stays on. & & \\ \hline
+13 & Evening scene & Reload, press H 9 times (about 19:00) & Sun off, sky dark blue with stars and a moon, hall windows and lanterns glow, lamp over the stalls lights the scene, board clock at 7 o'clock, moon icon on the board. At 18:00 the sun is already off and the lamp on, while the sky still shows an orange sunset glow that fades by 19:00. & & \\ \hline
+14 & Restart gives the same crowd & Reload, press P at once and note P0's position. Press P, then R, then P at once again. & Same positions after R as at the first start (seeded generator crowdSeed 2026). & & \\ \hline
+15 & Pause screen & Press P & Crowd freezes. Three passengers turn white. The black box lists their positions and the separation force. The console prints them. & & \\ \hline
+16 & Keyboard only & Click the page background, press Tab until a panel button is outlined, press Enter & A yellow focus outline moves between the buttons. Enter runs the intent, the same as a click. & & \\ \hline
+17 & Very small window & Make the browser window about 500 px wide & Canvas shrinks and keeps its 8:5 shape. Panel moves below the canvas. Nothing overlaps. & & \\ \hline
+18 & Very large window & Maximise the window or press F11 & Canvas stays at most 800 px wide. Panel sits beside it. Text stays readable. & & \\ \hline
+19 & H3 pixel log & Press L, open the console & Tables for the line from bay 1 to bay 4 and the first octant of the marker circle. They match the hand working in H3. & & \\ \hline
+20 & Dawn and dusk & Click Dawn, then Dusk & Dawn: lavender sky with a pink horizon, a low sun on the right, light mist, warm low light. Dusk: deep blue sky over an orange horizon, warm light on the hall. The clock pill and the board clock show about 06:15 and 17:45, and the Dawn or Dusk pill is dark. & & \\ \hline
+21 & Weather & Press W three times, then R & Windy: pines lean and sway, guide flags flutter, smoke and clouds drift sideways. Rain: grey sky, streaks, splashes and puddles, wet darker floor. Storm: heavier rain, strong wind and a brief lightning flash every few seconds. R: weather back to clear, clock at 10:00, same crowd. & & \\ \hline
+22 & Weather does not change the crowd & Reload, press P at once and note P0. Reload, press W twice, press P at once and note P0 & Same P0 position in both runs, and the buses arrive at the same times. & & \\ \hline
+23 & Bus details & Watch a bus arrive at a bay, stand and leave & It nods when it stops, the door slides open, hazard lights blink, the dark head shapes in the windows thin out and return, and before it leaves exhaust puffs appear and the door closes. The bus rolls a little while it changes lane. & & \\ \hline
+24 & Walker details & Press P and look closely at the crowd & Arms and legs are mid-step, some people carry a bag or a suitcase, slow walkers hold a cane, and every person still has a triangle pointing where they walk. & & \\ \hline
+25 & Fog and snow & Click Fog, then Snow & Fog: the far hills and the hall fade into thick haze. Snow: flakes fall and sway; after about 20 s the ground, the hall roof, the pines and the mountains turn white. Click Clear: the white melts slowly. & & \\ \hline
+26 & Rainbow and lightning & Click Rain for 15 s, then Clear. Click Storm & After the rain, a rainbow fades in while the ground is wet and fades out as it dries. Storm: a zigzag bolt and a flash every few seconds, never more than three pulses a second. & & \\ \hline
+27 & Tool button tooltips & Hover each round button beside the clock, then Tab to each & Each shows a tooltip such as "Pause crowd (P)", on hover and on keyboard focus. The pause button looks pressed while the crowd is paused. The keys R, P, D, H, W and L still work. & & \\ \hline
+28 & Accessibility options & Click "Accessibility", switch on High contrast, Colour-blind safe colours and Larger people, then Calm motion in Storm & Text and borders get stronger, the people turn blue and yellow and bigger, and Storm has no lightning flashes and slower weather. Each change is written in the answers box. Reload: the choices stay. Start again: the choices stay. & & \\ \hline
+29 & Picture effects & Look at the 3D view by day and at night; then Accessibility $\rightarrow$ switch off "Glow and soft focus" & Edges are smooth, lit windows and lamps glow at night, the picture sways very slowly. With the switch off the scene is sharper, has no glow and still runs. The 2D board looks the same both ways. & & \\ \hline
+30 & Smooth numbers & Watch the right rail for 30 s & The slow-walker count changes at most about once a second and moves toward the new value in small steps (no big jumps); numbers and the clock change quietly without a fade, and only a new sentence (for example "At the bay") fades in softly; the bars move smoothly and do not flicker; a departure time never flips back and forth between two minutes (for example 11:10 and 11:11); when a bus leaves, the rows below slide up and a new row fades in. & & \\ \hline
+31 & Smooth bus and people motion & Watch a bus arrive and leave; watch the crowd & The bus tips forward as it brakes and settles back, tips back as it pulls out, and sways slightly while cruising. People change colour gradually when they speed up or slow down. & & \\ \hline
+\end{longtable}
+\normalsize
+\renewcommand{\arraystretch}{1}
+
+\end{document}
