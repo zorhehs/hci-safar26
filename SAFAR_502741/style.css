@@ -159,13 +159,11 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
 .mine .bay-tag { border-radius: 2px; background: var(--brand); }
 .mine .dep-status { font-weight: 700; }
 
-.hint { margin-top: 8px; color: var(--muted); font-size: 0.89em; line-height: 1.4; }
 .seg { display: flex; flex-wrap: wrap; margin: 6px -10px 0; }
 .chip { position: relative; min-width: 48px; min-height: 44px; padding: 4px 11px; border: 0; background: none; }
 .chip:hover { text-decoration: underline; text-underline-offset: 5px; }
 .chip.on { font-weight: 700; }
 .chip.on::after { content: ""; position: absolute; inset: 4px 0 3px 1px; border: 3px solid var(--pen); border-radius: 46% 54% 58% 42% / 62% 44% 56% 38%; transform: rotate(-2.5deg); pointer-events: none; }
-.foot { margin-top: 24px; padding: 10px 0 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.89em; }
 
 @media (prefers-reduced-motion: no-preference) {
   .dep-list li { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -191,7 +189,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
   body:not(.big-text) .ask { align-self: stretch; }
   body:not(.big-text) .timetable { grid-area: 2 / 2; }
   body:not(.big-text) .controls { grid-column: 1 / 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 40px; padding-top: 12px; border-top: 1px solid var(--line); }
-  body:not(.big-text) .controls .seg, body:not(.big-text) .controls .hint { margin: 0; }
+  body:not(.big-text) .controls .seg { margin: 0; }
 }
 @media (min-width: 941px) and (max-height: 700px) {
   :root { --big: 48px; }

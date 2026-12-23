@@ -132,9 +132,7 @@ function buildPanel(app) {
   document.getElementById("ask-bay").textContent = SETTINGS.myBay;
   document.getElementById("undo").addEventListener("click", () => undoLast(app));
   buildTrip();
-  buildFacts();
   buildSceneChips(app);
-  buildKeyHint();
   buildIconTools(app);
   buildAccess(app);
   document.querySelector(".access-button").prepend(iconElement("person"));
@@ -257,24 +255,12 @@ function buildIconTools(app) {
   }
 }
 
-// Writes the list of keys under the scene choices. Input: none. Output: none.
-function buildKeyHint() {
-  document.getElementById("key-hint").textContent = "Keys: " + TOOLS.map((tool) => tool.key.toUpperCase() + " " + tool.label.toLowerCase()).join(", ") + ".";
-}
-
 // Marks the tools that are on (crowd paused, depth test on). Input: app. Output: none.
 function markTools(app) {
   document.querySelectorAll(".icon-tool[aria-pressed]").forEach((button) => {
     const on = String(TOOLS.find((t) => t.key === button.dataset.key).pressed(app));
     if (button.getAttribute("aria-pressed") !== on) button.setAttribute("aria-pressed", on);
   });
-}
-
-// Writes the registered choices from SETTINGS as one line at the bottom of the page.
-// Input: none. Output: none.
-function buildFacts() {
-  const s = SETTINGS;
-  document.getElementById("facts").textContent = "Printed for an " + s.persona.toLowerCase() + " going to " + s.myCity + " from Bay " + s.myBay + ". " + s.cities.length + " cities, a bus every " + s.busInterval + " min.";
 }
 
 // Adds one choice button to a group. Input: group element, label, click function. Output: none.

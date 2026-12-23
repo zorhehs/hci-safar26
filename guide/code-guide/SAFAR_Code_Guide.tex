@@ -82,7 +82,7 @@ Change the sun or the sky by hour & \cd{scene.js}: \cd{lightingForHour}\\
 Add a weather mode & \cd{settings.js}: \cd{weatherModes}\\
 Change the persona, city or bay & \cd{settings.js}: \cd{persona}, \cd{myCity}, \cd{myBay}\\
 Add a new question button & \cd{intents.js} (the function) and \cd{panel.js} (the INTENTS list)\\
-Add an accessibility switch & \cd{access.js}: \cd{ACCESS\_OPTIONS}\\
+Add an accessibility switch & \cd{access.js}: \cd{ACCESS_OPTIONS}\\
 Add a key & \cd{main.js}: \cd{runKey}\\
 Change panel colours or sizes & \cd{style.css}\\
 \bottomrule
@@ -177,7 +177,7 @@ Change panel colours or sizes & \cd{style.css}\\
 \end{itemize}
 \begin{findbox}\textbf{Tip.} The station name is a made-up name. You can change it in settings.js.\end{findbox}
 \clearpage
-{\Large\bfseries index.html}\hfill {\small file 7 of 22 in the Explorer, 129 lines}\par
+{\Large\bfseries index.html}\hfill {\small file 7 of 22 in the Explorer, 127 lines}\par
 \begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/06-index.jpg}}\end{center}
 \textbf{What it does.} The page itself. It holds the canvas (800 by 500), the panel and the list of script files. The order of the script lines is the order the files load.
 \begin{findbox}\textbf{Tip.} Open this file first. It shows every other file in load order.\end{findbox}
@@ -225,20 +225,21 @@ Change panel colours or sizes & \cd{style.css}\\
 \end{itemize}
 \begin{findbox}\textbf{Tip.} The order of mat4Multiply matters. This is the file to explain for the transformation question.\end{findbox}
 \clearpage
-{\Large\bfseries panel.js}\hfill {\small file 11 of 22 in the Explorer, 524 lines}\par
+{\Large\bfseries panel.js}\hfill {\small file 11 of 22 in the Explorer, 510 lines}\par
 \begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/10-panel.jpg}}\end{center}
 \textbf{What it does.} The helper panel with the buttons. It holds the list of 12 questions, the replies, Undo, the answer slip and the timetable.
 \textbf{Key functions} (the number is the line to go to):
 \begin{itemize}
 \item \cd{INTENTS}, line 20
-\item \cd{askIntent}, line 316
-\item \cd{undoLast}, line 335
+\item \cd{askIntent}, line 302
+\item \cd{undoLast}, line 321
 \item \cd{intentNextBus}, line 58
 \item \cd{intentWhichBay}, line 74
 \item \cd{intentCrowded}, line 83
 \item \cd{intentGuide}, line 98
 \item \cd{buildPanel}, line 126
-\item \cd{updatePanel}, line 495
+\item \cd{buildIconTools}, line 240
+\item \cd{updatePanel}, line 481
 \end{itemize}
 \begin{findbox}\textbf{Tip.} The text of every reply is in this file. Search for the button name.\end{findbox}
 \clearpage
@@ -334,7 +335,7 @@ Change panel colours or sizes & \cd{style.css}\\
 \end{itemize}
 \begin{findbox}\textbf{Tip.} The stall names are set in settings.js.\end{findbox}
 \clearpage
-{\Large\bfseries style.css}\hfill {\small file 20 of 22 in the Explorer, 303 lines}\par
+{\Large\bfseries style.css}\hfill {\small file 20 of 22 in the Explorer, 301 lines}\par
 \begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/19-style.jpg}}\end{center}
 \textbf{What it does.} How the panel looks. It holds the sizes, colours and the layout for laptop, big screen and phone.
 \begin{findbox}\textbf{Tip.} Text is never under 16 px and every button is at least 44 px high.\end{findbox}

@@ -45,7 +45,7 @@ FILES = [
      ["mat4Multiply", "mat4Translate", "mat4RotateZ", "mat4Perspective", "mat4LookAt", "makeRandom"],
      "The order of mat4Multiply matters. This is the file to explain for the transformation question."),
     ("panel.js", "10-panel", "The helper panel with the buttons. It holds the list of 12 questions, the replies, Undo, the answer slip and the timetable.",
-     ["INTENTS", "askIntent", "undoLast", "intentNextBus", "intentWhichBay", "intentCrowded", "intentGuide", "buildPanel", "updatePanel"],
+     ["INTENTS", "askIntent", "undoLast", "intentNextBus", "intentWhichBay", "intentCrowded", "intentGuide", "buildPanel", "buildIconTools", "updatePanel"],
      "The text of every reply is in this file. Search for the button name."),
     ("places.js", "11-places", "The helper code for questions that point at a place: find the nearest stall, draw the yellow pointer and pad, and set the route.",
      ["nearestStall", "stallRoute", "markPlace", "clearPlace", "quietestSpot", "drawPlaceMarker", "drawPlacePointer"],
