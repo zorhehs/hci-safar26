@@ -113,14 +113,14 @@ Signatures and date: \rule{5.5cm}{0.4pt} \quad \rule{5.5cm}{0.4pt}
 
 \subsection*{1.1 The four kinds of traveller}
 \begin{description}[leftmargin=0pt,style=nextline,nosep]
-\item[Family traveller.] Has several children and heavy bags, with one free hand, and worries about missing the bus. Hard: reading small text and tapping a small button while holding a child.
-\item[Elderly traveller.] Small text is hard to read and a smartphone may feel unfamiliar. Tires quickly. Hard: long walks, standing, and reading fast under pressure. This is our persona group.
-\item[Student or worker.] Knows phones and is in a hurry, so wants fast answers. Hard: slow screens and many steps, because every second counts.
-\item[Low-literacy traveller.] Knows numbers and symbols better than words and depends on icons and colours. Hard: written instructions and any answer that uses only text.
+\item[Family traveller.] Children and heavy bags, one free hand. Hard: small text and small buttons.
+\item[Elderly traveller.] Small text is hard; a smartphone may feel strange; tires quickly. Hard: long walks and reading fast under pressure. This is our persona group.
+\item[Student or worker.] Knows phones, wants a fast answer. Hard: slow screens and many steps.
+\item[Low-literacy traveller.] Knows numbers and symbols better than words. Hard: text-only answers.
 \end{description}
 
 \subsection*{1.2 Problem statement}
-Elderly and first-time travellers in a loud, crowded terminal cannot easily find the bay of their bus, so they miss buses and add to the crowd in the narrow aisles. A simple assistant that also shows each answer on the big screen helps them check the answer with their eyes and not only their ears.
+Elderly and first-time travellers in a loud, crowded terminal cannot easily find the bay of their bus, so they miss buses and block the aisles. An assistant that also shows each answer on the big screen lets them check it with their eyes, not only their ears.
 
 \subsection*{1.3 Persona}
 \textbf{Ali Ahmed, 68, retired shopkeeper.}
@@ -146,7 +146,7 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \begin{enumerate}[label=R\arabic*,nosep,leftmargin=*]
 \item A traveller can find the bay of their bus in at most two taps.
 \item Every answer is shown in the scene as well as in words.
-\item The text size can be raised to at least 22 px in at most two taps. \hfill(accessibility)
+\item The text size can be raised to at least 24 px in at most two taps. \hfill(accessibility)
 \item Every answer except ``Start again'' can be undone with one tap.
 \item Colour is never the only signal: slow walkers are also counted in text and shown as bars. \hfill(accessibility)
 \item Every control can be reached and used with Tab and Enter and has a text label. \hfill(accessibility)
@@ -160,7 +160,7 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \section*{Part 2: Design in Figma}
 
 \subsection*{2.1 Low fidelity: five paper sketches}
-The five screens were first drawn on paper with a pencil: welcome, assistant menu, bus result for Lahore, an error or empty state, and an accessible version of the menu (larger text, higher contrast). The sketches are on the next page. A digital copy of the same five screens is on the Figma page ``Low fidelity.
+The five screens were first drawn on paper: welcome, assistant menu, bus result for Lahore, an empty state, and an accessible menu. The sketches are plain boxes, lines and the real words. A digital copy is on the Figma page ``Low fidelity''.
 
 \input{hand/S.tex}
 
@@ -175,7 +175,7 @@ Figma link: \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}. The flow 
 \includegraphics[width=0.185\textwidth]{figma-3.png}\hfill
 \includegraphics[width=0.185\textwidth]{figma-4.png}\hfill
 \includegraphics[width=0.185\textwidth]{figma-5.png}
-\caption{Figma frames: 1 Welcome, 2 Assistant menu, 3 Bus result, 4 No guide free (empty state), 5 Accessible menu.}
+\caption{Figma frames: 1 Welcome, 2 Assistant menu, 3 Bus result, 4 No guide free (empty state), 5 Accessible menu. The grey box stands for the 3D picture of the terminal.}
 \end{figure}
 
 \textbf{Brand colour and contrast.} Hue 200, so the brand colour is HSL(200, 65\%, 40\%) = rgb(36, 124, 168) = \#247CA8. White text on it has a contrast ratio of \textbf{4.64:1}, which is above the 4.5:1 limit, so no change was needed. The final colour is \#247CA8 with white text.
@@ -187,8 +187,8 @@ Figma link: \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}. The flow 
 \textbf{Rule} & \textbf{How the screens follow it}\\\hline
 One brand hue for main buttons and headings & Main buttons and headings use \#247CA8\\\hline
 Every screen: clear title, one main action, way back or reset & Title at the top; one filled button; ``Back'' or ``Start again'' on every screen\\\hline
-Icons with words, never icons alone; never colour alone & Every button has an icon and a word. Bay 4 is filled and has a thick border, not only a colour\\\hline
-Text at least 16 px (normal) and 22 px (accessible) & Smallest text is 16 px on normal screens and 24 px on the accessible screen\\\hline
+Icons with words, never icons alone; never colour alone & No icons. Every button has words. The Bay 4 marker has a thick border and the label ``Bay 4'', not only a colour\\\hline
+Text at least 16 px (normal) and larger on request & Buttons use 18 px and answers 20 px or more. Only the credit line is 14 px. The app offers 18, 24 and 29 px\\\hline
 Frames linked for the main task & Welcome to Menu to Bus result is clickable; ``Start again'' returns to Welcome\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
@@ -200,12 +200,12 @@ Our own score of the Figma screens from 1 to 5, with where each principle appear
 \par\noindent\begin{tabular}{|L{2.4cm}|L{1cm}|L{6.4cm}|L{5.9cm}|}
 \hline
 \textbf{Principle} & \textbf{Score} & \textbf{Where it appears} & \textbf{Where it is weak}\\\hline
-Visibility & 4 & One filled main button on every screen, and the live line ``Lahore bus to Bay 4 in 6 min'' on the menu & ``How crowded is it?'' has no result screen yet\\\hline
-Feedback & 4 & The result screen repeats the bay and the minutes in large text & The prototype shows no pressed state on buttons\\\hline
-Mapping & 4 & The row of bays 1 to 6 has the user's bay filled, like the bays in the hall & It is not tied to a real floor plan\\\hline
-Constraints & 4 & Only six buttons and one path to the result; no free typing & Nothing stops two quick taps\\\hline
-Consistency & 5 & Same buttons, colour, corners and place on every screen & The accessible menu uses shorter labels\\\hline
-Signifiers or affordance & 3 & Icons with words; a chevron on the main button & A card and a button can look alike to a first-time user\\\hline
+Visibility & 4 & One filled blue main button on every screen, and the answer box at the top & ``How crowded is it?'' has no result screen yet\\\hline
+Feedback & 4 & The answer box gives the bay and the minutes in words, and the picture marks Bay 4 & The prototype shows no pressed state on buttons\\\hline
+Mapping & 4 & The Bay 4 marker sits in the picture where the bay is & The grey picture is a stand-in, not a real floor plan\\\hline
+Constraints & 4 & One list of eleven buttons and one path to the result; no free typing & Nothing stops two quick taps\\\hline
+Consistency & 5 & Same buttons, colour, corners and place on every screen & The accessible menu uses On and Off boxes instead of buttons\\\hline
+Signifiers or affordance & 3 & Every button has words, a border and the same height; the main one is filled & The grey answer box and the white buttons are both boxes, so a first-time user may press the box\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
@@ -216,15 +216,15 @@ Signifiers or affordance & 3 & Icons with words; a chevron on the main button & 
 % ------------------------------------------------------------------ PART 3
 \clearpage
 \section*{Part 3: The Terminal in WebGL}
-The page is plain WebGL 1 on one canvas of 800 by 500 pixels. It uses our own shaders and our own matrix and vector functions, no library, no canvas 2D drawing and no network call. Every number that may change (counts, speeds, weights, timings, colours, start hour) is in the \code{SETTINGS} object at the top of \code{settings.js}. The program has 286 functions, each with a comment above it and none longer than 40 lines (checked with a script).
+The page is plain WebGL 1 on one 800 by 500 canvas, with our own shaders and matrix functions. There is no library, no canvas 2D and no network call. Every number that may change is in \code{SETTINGS} (\code{settings.js}). There are 286 functions, each with a comment, none over 40 lines (checked by a script).
 
 \subsection*{3.1 The control board (8 marks)}
-The 2D board is in the top-left corner of the canvas and is drawn one pixel at a time as \code{gl.POINTS}. It uses these own algorithms (in \code{board.js}):
+The 2D board is in the top-left corner and is drawn one pixel at a time with \code{gl.POINTS} (\code{board.js}).
 \begin{itemize}[nosep]
-\item \textbf{Bay map:} six rectangles from Bresenham lines, numbered 1 to 6 from left to right with a small own digit font.
-\item \textbf{Bus markers:} a circle from the midpoint circle algorithm at every bay that has a bus now. The marker of the Lahore bus is a filled disc in the brand colour.
-\item \textbf{Clock:} a circular dial from the midpoint circle algorithm, 12 tick marks and two hands from the line algorithm. It starts at 10:00 and runs one scene minute for each real second.
-\item \textbf{Filled area:} the waiting hall zone is filled with a scanline method. When a question points at a place (intents 3, 4, 7, 9 and 10) the board also fills that place and draws the route from the door with the line algorithm.
+\item \textbf{Bay map:} six rectangles from Bresenham lines, numbered with our own digit font.
+\item \textbf{Bus markers:} a midpoint circle at each bay with a bus; the Lahore bus is a filled disc.
+\item \textbf{Clock:} a midpoint circle, 12 ticks and two hands from the line algorithm. It starts at 10:00 and runs one scene minute per real second.
+\item \textbf{Fill:} the hall zone is filled by scanline. A question that points at a place also fills it and draws the route from the door.
 \end{itemize}
 \begin{figure}[H]
 \centering
@@ -233,14 +233,13 @@ The 2D board is in the top-left corner of the canvas and is drawn one pixel at a
 \end{figure}
 
 \subsection*{3.2 Buses, stalls and signs (8 marks)}
-Meshes (cube, cylinder, sphere, prism, triangle, arrow) are placed with translation, scaling and rotation matrices in the vertex shader. No final coordinate is typed for a copy of an object.
+Meshes (cube, cylinder, sphere, arrow) are placed with translate, scale and rotate matrices in the vertex shader.
 \begin{itemize}[nosep]
-\item \textbf{Buses:} six bays. A new bus arrives from the left every 8 seconds, drives to its bay, stays 24 seconds and leaves to the right. The Lahore bus always uses bay 4. Each bus has a body, two rows of windows, wheels, a city name board, a fleet number and its own livery colours. The Sukkur bus is a double-decker.
-\item \textbf{Stalls:} six stalls (TEA, FOOD, WATER, TICKETS, BOOKS, FRUIT), each with its own sign, roof, goods and seller.
-\item \textbf{Direction arrow:} at the hall entrance, rotates about its own centre to point at the bay of the selected bus.
-\item \textbf{Motion:} the wheels turn while a bus moves, and the selected bay pulses (grows and shrinks).
+\item \textbf{Buses:} a new bus arrives every 8 seconds, stays 24 seconds and leaves. The Lahore bus always uses bay 4. Each has a body, window rows, wheels, a name board and its own colours.
+\item \textbf{Stalls:} six (TEA, FOOD, WATER, TICKETS, BOOKS, FRUIT), each with its own sign, goods and seller.
+\item \textbf{Arrow and pulse:} the entrance arrow turns to the selected bay, and that bay pulses.
 \end{itemize}
-\textbf{One combined transformation where order matters.} A wheel is drawn with $M = M_{bus} \cdot T \cdot R_x(90^\circ) \cdot S$. The matrix next to the point acts first: the cylinder is scaled, turned to lie on its side, and then moved to the wheel position on the bus. If $T$ and $R_x$ are swapped, the move is turned as well, so the wheel ends up in the wrong place. If $R_x$ and $S$ are swapped, the cylinder is stretched along the wrong axis and does not look like a wheel.
+\textbf{Combined transformation.} A wheel is $M = M_{bus} \cdot T \cdot R_x(90^\circ) \cdot S$. The matrix nearest the point acts first: scale, lay the cylinder on its side, move it to the wheel place. Swap $T$ and $R_x$ and the move is turned too, so the wheel lands in the wrong place. Swap $R_x$ and $S$ and the cylinder is stretched along the wrong axis.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{run1-0-start.jpg}
@@ -248,16 +247,13 @@ Meshes (cube, cylinder, sphere, prism, triangle, arrow) are placed with translat
 \end{figure}
 
 \subsection*{3.3 The crowd (12 marks)}
-Thirty passengers are small triangles that point where they walk. In \code{crowd.js} each one follows three rules, with a maximum speed:
+Thirty passengers walk as a flock, each with a triangle that points where they walk (\code{crowd.js}). Three rules drive them:
 \begin{itemize}[nosep]
 \item \textbf{Separation} (weight 900, radius 25): move away from close neighbours.
 \item \textbf{Alignment} (weight 1.2): match the heading of neighbours.
 \item \textbf{Cohesion} (weight 0.4): move toward the centre of neighbours.
-\item Maximum speed 48. Three guides are larger leaders; a passenger within 80 pixels of a guide gets a stronger pull to follow it.
-\item Passengers go around stalls and stay inside the hall. Slow passengers have a different colour, and the panel also shows the count of slow walkers (``N of 30 are slow'') so colour is not the only signal.
-\item Key \textbf{R} restarts the scene with exactly the same positions as the first start (fixed seed). Key \textbf{P} freezes the crowd and shows the positions of three passengers.
 \end{itemize}
-We chose a high separation weight so people do not touch in narrow aisles; alignment and cohesion are small so the group moves like a flock and does not collapse into one blob.
+Maximum speed is 48. Three guides lead: a passenger within 80 pixels follows one. Slow walkers have another colour and are also counted in text (``N of 30 are slow''). Key \textbf{R} restarts with the same positions (fixed seed); key \textbf{P} freezes the crowd. Separation is large so people do not touch; the others are small so the group does not collapse into one blob.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{run1-i5.jpg}
@@ -266,11 +262,11 @@ We chose a high separation weight so people do not touch in narrow aisles; align
 
 \subsection*{3.4 Depth and light (10 marks)}
 \begin{itemize}[nosep]
-\item \textbf{Depth:} the floor, back wall, bollards, buses and stalls are drawn with the depth buffer on. A bus drives behind a bollard and in front of a stall. Key \textbf{D} turns the depth test off and on.
-\item \textbf{Gouraud shading:} light is worked out at each vertex from its normal and blended across the triangle. The bollards, water cooler, lamp post and wheels use smooth normals.
-\item \textbf{The sun:} for hour $H$ between 6 and 18 the elevation is $A = 15(H-6)$ degrees and the direction to the sun is $L = (\cos A, \sin A, 0)$. Light on a surface is $\max(0, n \cdot L)$ plus a small ambient amount. At 10:00, $A = 60^\circ$. Before 6 and after 18 the sun is off.
-\item \textbf{The lamp:} a point light over the stalls, on when the sun is off, with brightness falling with distance.
-\item \textbf{Time of day:} one variable (\code{app.minutes}) drives the board clock, the sun, the lamp and the sky colour, so they always agree.
+\item \textbf{Depth:} everything is drawn with the depth buffer on, so a bus passes behind a bollard and in front of a stall. Key \textbf{D} turns it off.
+\item \textbf{Gouraud shading:} light is worked out at each vertex from its normal and blended across the triangle.
+\item \textbf{Sun:} for hour $H$ from 6 to 18, elevation $A = 15(H-6)$ degrees (60$^\circ$ at 10:00) and $L = (\cos A, \sin A, 0)$. Light is $\max(0, n \cdot L)$ plus a little ambient. Outside those hours the sun is off.
+\item \textbf{Lamp:} a point light over the stalls, on when the sun is off, fading with distance.
+\item \textbf{One clock:} \code{app.minutes} drives the board clock, sun, lamp and sky, so they always agree.
 \end{itemize}
 \begin{figure}[H]
 \centering
@@ -291,7 +287,7 @@ We chose a high separation weight so people do not touch in narrow aisles; align
 The assistant is not a real chatbot and no AI or language model is connected. It is a panel of buttons beside the canvas. A tap shows the question and a reply in the answers box and changes the scene. Every button has a text label, the panel works with Tab and Enter, and each answer can be undone (Undo).
 
 \subsection*{4.1 The twelve intents}
-The brief asks for six intents. We built all twelve of the list, so the traveller can also ask for the ticket counter, food and water, a quiet seat, the lost luggage desk and a route without steps.
+The brief asks for six intents. We built twelve, so the traveller can also ask for the ticket counter, food and water, a quiet seat, lost luggage and a step-free route.
 \renewcommand{\arraystretch}{1.25}
 \par\noindent\begin{tabular}{|L{0.9cm}|L{3.4cm}|L{8.0cm}|L{2.8cm}|}
 \hline
@@ -306,12 +302,12 @@ The brief asks for six intents. We built all twelve of the list, so the travelle
 8 & Move to evening (Evening view) & The hour jumps to 18:00; the sky, sun, lamp and board clock all follow & Undo (back to the saved hour)\\\hline
 9 & Where do I report lost luggage? (Lost luggage desk) & The LOST desk by the left wall gets a yellow sign and pointer, the arrow turns to it and a route is drawn & Undo\\\hline
 10 & Show me a step-free route (Step-free route) & A pad marked RAMP pulses by the left wall, bay 4 pulses and a route without steps is drawn and described & Undo\\\hline
-11 & Make the text bigger (Accessibility) & Opens the Accessibility panel: three text sizes (18, 24 and 30 px) and seven switches such as high contrast, calm motion and colour-blind safe colours & Undo (text size)\\\hline
+11 & Make the text bigger (Accessibility) & Opens the Accessibility panel: three text sizes (18, 24 and 29 px) and seven switches such as high contrast, calm motion and colour-blind safe colours & Undo (text size)\\\hline
 12 & Reset (Start again) & The scene returns to its starting state & ---\\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
-\textbf{Why these intents for our persona.} Intents 1, 2 and 12 are compulsory. We chose 5 and 6 as crowd intents because an elderly traveller is easily lost in a crowd and a guide leads the way. We chose 11 as the accessibility intent because he cannot read small text. Intents 3, 4, 7, 9 and 10 are the other things a tired, older traveller asks at a terminal: where to buy a ticket, where to find water, where to sit quietly, where to report a lost bag, and how to avoid steps. Intent 8 lets a tester see the evening scene without waiting.
+\textbf{Why these intents.} 1, 2 and 12 are compulsory. 5 and 6 help an elderly traveller in a crowd. 11 helps him read. 3, 4, 7, 9 and 10 are what a tired older traveller asks next: a ticket, water, a seat, a lost bag, a way without steps. 8 shows the evening scene without waiting.
 
 \subsection*{4.2 Run 1: the scene at the start and one screenshot after each intent}
 \begin{figure}[H]
@@ -378,7 +374,7 @@ The five tasks are the ones a user would do with the finished page. The page has
 \textbf{ID} & \textbf{Task read to the user} & \textbf{Steps} & \textbf{Expected result} & \textbf{Pass condition}\\\hline
 TC1 & ``You are going to Lahore. Find out when your bus comes.'' & Next bus to Lahore & Reply says Bay 4 and the minutes & One tap, correct minutes\\\hline
 TC2 & ``Now tell me which bay to walk to.'' & Which bay is my bus? & Reply says Bay 4 and the sign turns yellow & One tap, correct bay\\\hline
-TC3 & ``The writing is too small. Make it bigger, then go back to normal.'' & Accessibility, Large text, Undo & Text grows to at least 22 px, then returns to normal & Three taps, no wrong button\\\hline
+TC3 & ``The writing is too small. Make it bigger, then go back to normal.'' & Accessibility, Large text, Undo & Text grows to 24 px, then returns to normal & Three taps, no wrong button\\\hline
 TC4 & ``You want a person to walk you to your bus.'' & Walk me there with a guide & A guide walks to Bay 4 and people follow & One tap, reply names the guide and Bay 4\\\hline
 TC5 & ``You pressed something by mistake. Go back to the very beginning.'' & Start again & Everything is back to how it was at 10:00 & One tap, no error\\\hline
 \end{tabular}

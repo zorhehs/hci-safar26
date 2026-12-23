@@ -7,8 +7,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from lxml import etree
 from PIL import Image
 
-NOTES_FROM = sys.argv[1]
-OUT = sys.argv[2]
+OUT = sys.argv[1]
 IMG = "presentation/img/"
 
 W, H = 20.0, 11.25
@@ -22,11 +21,10 @@ HEAD = "Arial"
 BODY = "Arial"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
-old = Presentation(NOTES_FROM)
-NOTES = [s.notes_slide.notes_text_frame.text for s in old.slides]
-NOTES[15] = NOTES[15].replace(
-    "The slide template is free from SlidesCarnival, and the screenshots are from our own program.",
-    "All pictures are screenshots of our own program.")
+sys.path.insert(0, "presentation")
+from script import SPEAK
+
+NOTES = [who + ". " + words for who, words in SPEAK]
 
 prs = Presentation()
 prs.slide_width = Inches(W)
@@ -184,7 +182,7 @@ caption_row(s, [("scene-day.jpg", "Day", "Sun at 60 degrees at 10:00."), ("scene
 s = new(7)
 title(s, "The 2D board")
 pic_fit(s, "board-card.jpg", 0.8, 2.4, 11.2, 7.4)
-text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points.", 26, DARK, False, HEAD, 22),
+text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points. It also draws the route to a place.", 26, DARK, False, HEAD, 22),
                               ("Bresenham line", 24, BRAND, True, BODY, 2), ("Integer steps only.", 20, INK, False, BODY, 16),
                               ("Midpoint circle", 24, BRAND, True, BODY, 2), ("One eighth, mirrored.", 20, INK, False, BODY, 16),
                               ("Scanline fill", 24, BRAND, True, BODY, 2), ("One row at a time.", 20, INK, False, BODY, 16),
@@ -212,23 +210,23 @@ for i, (n, a, b) in enumerate([("900", "Separation", "Move away from close neigh
     text(s, 4.2, y, 4.9, 1.85, [(a, 28, DARK, True, BODY, 2), (b, 22, MUTED)], anchor="middle")
 
 s = new(10)
-pic(s, "intent-bay.jpg", 9.2, 2.2, 10.4, 6.5, frame=True)
-text(s, 9.2, 8.95, 10.4, 0.8, [("Intent 2: Bay 4 pulses and a route is drawn on the board.", 22, BRAND, True, HEAD)])
+pic_fit(s, "page-1366.jpg", 8.6, 2.2, 11.0, 6.9)
+text(s, 8.6, 9.3, 11.0, 0.8, [("The whole page on a laptop screen: 1366 by 768.", 22, BRAND, True, HEAD)])
 title(s, "The helper panel", w=7.8)
-text(s, 0.8, 1.9, 7.6, 1.8, [("Not a chatbot. Each button changes the scene. Every answer has an Undo.", 22, MUTED)])
-for i, (n, a, b) in enumerate([("1", "Next bus to Lahore", "Marks the bus and says the minutes."), ("2", "Which bay is my bus?", "Bay 4 pulses. A route is drawn."),
-                               ("5", "How crowded is it?", "People change colour by speed."), ("6", "Take me with a guide", "A guide leads a group to Bay 4.")]):
-    y = 3.8 + i * 1.7
-    rect(s, 0.8, y + 0.1, 1.1, 1.1, BRAND, shape=MSO_SHAPE.OVAL)
-    text(s, 0.8, y + 0.1, 1.1, 1.1, [(n, 32, WHITE, False, HEAD)], anchor="middle", align="center")
-    text(s, 2.2, y, 6.2, 1.4, [(a, 28, DARK, True, BODY, 2), (b, 21, MUTED)], anchor="middle")
-text(s, 0.8, 10.6, 7.6, 0.4, [("Also: Accessibility and Start again.", 16, MUTED)])
+text(s, 0.8, 1.9, 7.4, 1.4, [("Not a chatbot. Twelve buttons. Each one changes the picture and has an Undo.", 22, MUTED)])
+for i, (a, b) in enumerate([("Four main questions", "Next bus, which bay, how crowded, walk with a guide."),
+                            ("Six places to show", "Ticket counter, water or food, step-free route, quiet area, lost luggage, evening view."),
+                            ("Two more", "Accessibility and Start again.")]):
+    y = 3.6 + i * 2.2
+    rect(s, 0.8, y, 0.12, 1.9, BRAND)
+    text(s, 1.2, y, 6.9, 1.9, [(a, 28, DARK, True, BODY, 4), (b, 21, MUTED)], anchor="middle")
+text(s, 0.8, 10.4, 7.6, 0.5, [("Each place gets a yellow pointer, and a route on the 2D board.", 16, MUTED)])
 
 s = new(11)
 title(s, "Accessibility")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Our persona is elderly, so accessibility is a full panel, not a single button. Choices are saved in the browser.", 22, MUTED)])
 for i, (img, a, b) in enumerate([("crop-access.jpg", "Seven switches", "Contrast, calm motion, colour-blind safe, larger people, read aloud."),
-                                 ("crop-huge.jpg", "Three text sizes", "18, 24 and 30 px. Undo takes a size back."),
+                                 ("crop-huge.jpg", "Three text sizes", "18, 24 and 29 px. Undo takes a size back."),
                                  ("crop-phone.jpg", "Phone layout", "One column on a small screen.")]):
     x = 0.8 + i * 6.3
     pic_fit(s, img, x, 3.0, 6.0, 5.2)

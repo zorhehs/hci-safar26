@@ -1,16 +1,9 @@
-import re
 import sys
-from pptx import Presentation
 
-DECK = sys.argv[1]
-OUT = sys.argv[2]
+sys.path.insert(0, "presentation")
+from script import SPEAK
 
-prs = Presentation(DECK)
-notes = []
-for s in prs.slides:
-    t = s.notes_slide.notes_text_frame.text
-    who, rest = t.split(". ", 1)
-    notes.append((who.strip(), rest.strip()))
+OUT = sys.argv[1]
 
 
 def esc(t):
@@ -21,77 +14,103 @@ def esc(t):
     return t
 
 
-SLIDES = [
-    ("Title", "S", "The name SAFAR-26, the subtitle, both names with CMS IDs, and a screenshot of the terminal.",
-     [("WebGL", "The browser's way to draw 3D pictures with the graphics card. We use it directly, with no library.")],
-     []),
-    ("Contents", "S", "Five numbered items: the problem, our traveller, the terminal we built, the helper and accessibility, testing.",
-     [], []),
-    ("The problem", "S", "Three short questions with answers: who has the problem, what goes wrong, what we build.",
-     [("First-timer", "A traveller who has never used this terminal and does not know where the bays are.")],
-     [("Is this a real terminal?", "No. The brief says all names and numbers are made up, but the problems are real.")]),
-    ("Four travellers", "S", "Family, elderly (our persona), student or worker, low literacy, each with one line.",
-     [("Persona", "A made-up person that stands for a group of users. Ours is an elderly traveller going to Lahore."),
-      ("Low literacy", "A person who recognises numbers and symbols better than words.")],
-     [("Why the elderly traveller?", "Their limits push the design hardest: small text is hard, they tire quickly, and they may not trust a smartphone. If the design works for them it also helps the others.")]),
-    ("Our traveller", "S", "The persona sentence, what helps, the brand colour and its contrast ratio, and the phone screenshot.",
-     [("Contrast ratio", "How different two colours are. The rule asks for at least 4.5 to 1 for normal text. White on our blue is 4.64 to 1."),
-      ("Brand colour HSL(200, 65%, 40%)", "A blue. Hue 200 degrees, saturation 65 percent, lightness 40 percent.")],
-     [("What was the contrast ratio and did you change anything?", "It is 4.64 to 1. HSL(200, 65%, 40%) is rgb(36, 124, 168). It passed, so we did not change the lightness. Check it again on a contrast checker before you say it.")]),
-    ("One scene, all day", "S", "Three screenshots (day, dusk, night) with one line under each, and the sun formula.",
-     [("Sun elevation", "How high the sun is above the horizon. The formula is A = 15 x (H - 6) degrees, for H between 6 and 18."),
-      ("Lamp", "A point light over the stalls. It is on when the sun is off, and it gets weaker with distance.")],
-     [("How do the sun, lamp, sky and clock stay in step?", "They all read the same two values, app.minutes and app.hour. Nothing keeps its own copy of the time, so they cannot drift apart."),
-      ("What is the sun elevation at 10:00?", "15 x (10 - 6) = 60 degrees.")]),
-    ("The 2D board", "S", "A crop of the board with the bay map, bus markers, clock and legend, and the algorithms named on the right.",
-     [("Bresenham line", "A way to draw a line using only whole numbers. At each step an error value decides whether the next pixel goes straight or diagonal."),
-      ("Midpoint circle", "A way to draw a circle by walking one eighth of it and mirroring the pixels to the other seven eighths."),
-      ("Scanline fill", "Fill a shape one horizontal row at a time, between the left edge and the right edge.")],
-     [("Are you using canvas 2D or gl.LINES?", "No. The board is gl.POINTS only, one point per pixel. A script checks the code for banned calls and finds none."),
-      ("Why is the board pixelated?", "On purpose. Every pixel is a point we plot ourselves, as the brief asks.")]),
-    ("The 3D scene", "A", "Two large screenshots side by side: depth test on and depth test off (key D), the plain-WebGL title, and one line on shapes, transformations and Gouraud shading.",
-     [("Shader", "A small program that runs on the graphics card. The vertex shader places points, the fragment shader colours them."),
-      ("Depth buffer", "Memory that stores how far each pixel is, so near things hide far things."),
-      ("Gouraud shading", "Work out the light at each corner (vertex) and blend it across the face."),
-      ("Vertex normal", "An arrow that points away from the surface at a vertex. The light uses it.")],
-     [("What goes wrong if two transformation steps are swapped?", "The wheel is bus, translate, spin, rotate, scale. Swap translate and spin and the wheel spins around the bus origin, so it orbits the bus. Swap rotate and scale and the cylinder is stretched along the wrong axis."),
-      ("What do you see with depth off, and why?", "Buses appear in front of pillars and stalls in front of buses, because whichever object is drawn last wins."),
-      ("Why does a pillar look round with Gouraud but flat with one colour?", "Gouraud blends different light values across the face. One colour gives every pixel the same value. Gouraud looks wrong on low-poly shapes and cannot show a small bright spot in the middle of a big face.")]),
-    ("The crowd", "A", "Three numbers (900, 1.2, 0.4) for the three rules, and a line about 30 passengers and 3 guides.",
-     [("Boids / flocking", "A way to make a crowd move by giving each member three simple rules."),
-      ("Separation, alignment, cohesion", "Move away from close neighbours, match their heading, move toward their centre.")],
-     [("Why is separation 900 and cohesion only 0.4?", "The separation sum is about 1 divided by the distance, so a big weight is needed to push at about 90 units per second squared at 10 pixels. Cohesion is kept small so the crowd does not collapse into one clump."),
-      ("Why can the separation weight not be huge?", "People would fly apart and jitter, and the maximum speed (48) would cap them anyway."),
-      ("How does R give the same positions?", "The start positions come from a seeded random generator with the fixed seed crowdSeed = 2026."),
-      ("How do you avoid using colour alone?", "The panel also shows the slow count as text and as bars. A walker is slow below 22 units per second.")]),
-    ("The helper panel", "A", "Four of the intents as numbered items with one line each; Accessibility and Start again named on the left.",
-     [("Intent", "One thing the traveller can ask. Each intent has a reply, a change in the scene and an Undo.")],
-     [("Why these intents?", "1 and 2 answer the first two questions of an elderly traveller. 5 and 6 are the crowd intents and 6 brings a person to lead. 11 is for the persona's main limit. 12 resets."),
-      ("How can the panel and the scene never disagree?", "Both read the same functions that move the buses: nextBusToMyCity and busTimes."),
-      ("What does Undo do?", "The state is saved as a snapshot before each answer. Undo restores the last snapshot, so the scene and the panel return exactly.")]),
-    ("Accessibility", "A", "Three screenshots with labels: seven switches, three text sizes, phone layout.",
-     [("Calm motion", "Slower weather and no lightning flashes. It starts on when the device asks for reduced motion."),
-      ("Colour-blind safe", "Blue and yellow are used instead of green and orange.")],
-     [("What are the three text sizes?", "18, 24 and 30 pixels. The brief asks for at least 22 px in large-text mode."),
-      ("Does it work with the keyboard?", "Yes. Every control is a native button with a text label, so Tab and Enter work.")]),
-    ("Weather and sky", "A", "Rain, fog and snow screenshots with one line under each.",
-     [("Picture effects", "A last pass that smooths edges and adds glow. It can be turned off on a slow computer.")],
-     [("Is the post-processing allowed?", "Yes. It is our own shaders on plain WebGL, with no library. The 2D board is drawn after it, so it stays pixel-exact."),
-      ("Does weather change the crowd or the timetable?", "No. It only changes how the scene looks.")]),
-    ("How we test", "A", "Three numbers: 5 test cases, 5 people, 10 SUS questions. No results are on the slide.",
-     [("SUS", "System Usability Scale, ten questions. Odd items score the answer minus 1, even items score 5 minus the answer, the sum is multiplied by 2.5."),
-      ("Think aloud", "The person says what they are thinking while they use the page.")],
-     [("What did your tests show?", "Say only your real results: the number of people, the average SUS score, the three biggest problems and the two changes. Never say numbers you did not measure."),
-      ("Why five people?", "Five people find most of the major problems but not all of them. We did not include a blind user, and that is a limit.")]),
-    ("The one idea", "S", "One sentence: every answer is also a change in the picture.",
-     [], []),
-    ("Thank you", "S", "Both names and CMS IDs, the course, the GitHub link and ``Questions are welcome''.",
-     [], [("Where is the code?", "github.com/zorhehs/hci-safar26. It is public. The submission folder is SAFAR_502741.")]),
-    ("Credits", "S", "Three cards: our own screenshots, the AI-help declaration, and the code link.",
-     [], [("Did you use AI?", "Yes. It is declared in Appendix B of the report. Both of us must be able to explain and change every part of the code, so read the code guide and the README before the viva.")]),
+GLOSSARY = [
+    ("Accessibility", "Making the page usable for more people: big text, strong contrast, calm motion, spoken answers.", "We built a full accessibility panel, because our traveller is elderly."),
+    ("Alignment", "A crowd rule: a person turns to face the same way as the people close by.", "Alignment copies the direction of neighbours. Its weight is 1.2."),
+    ("Bresenham line", "A way to draw a straight line on a pixel grid using only whole numbers.", "At each step a small error value decides: go straight or go diagonal."),
+    ("Cohesion", "A crowd rule: a person moves toward the middle of the people close by.", "Cohesion keeps the group together. Its weight is small (0.4), so the crowd does not become one clump."),
+    ("Contrast ratio", "How different two colours are. A high ratio means the text is easy to read.", "White on our blue is 4.64 to 1. The rule asks for 4.5 to 1 or more."),
+    ("Depth test", "The graphics card keeps the distance of every pixel. A near pixel hides a far pixel.", "Key D turns it off. Then buses and stalls overlap in the wrong order."),
+    ("Flocking", "A way to move a crowd: each person follows a few simple rules about the people near them.", "Our 30 passengers flock with three rules."),
+    ("HSL", "A way to write a colour as hue, saturation and lightness.", "Our blue is hue 200, saturation 65 percent, lightness 40 percent."),
+    ("Smooth picture", "A last step that softens jagged edges and adds a glow at night. It can be switched off.", "It is our own shader. No library."),
+    ("Gouraud shading", "Work out the light at each corner of a face, then blend it across the face.", "It makes round things like bollards look smooth."),
+    ("Intent", "One thing the traveller can ask. Each one has a reply, a change in the scene and an Undo.", "We have twelve intents. The brief needs six."),
+    ("Matrix", "A small table of numbers that moves, turns or scales a shape.", "We wrote our own matrix functions in math.js. We use no library."),
+    ("Midpoint circle", "A way to draw a circle by drawing one eighth and copying it to the other seven.", "We use it for the bus markers and the clock on the 2D board."),
+    ("Persona", "A made-up person that stands for a group of users.", "Ours is an elderly traveller going to Lahore, Bay 4."),
+    ("Pixel", "One small dot of the screen.", "The 2D board is drawn one pixel at a time, as points."),
+    ("Scanline fill", "Fill a shape one row at a time, from the left edge to the right edge.", "We use it for the hall area on the 2D board."),
+    ("Seed", "A starting number for a random generator. The same seed gives the same random numbers.", "A fixed seed means key R puts the people in the same places."),
+    ("Separation", "A crowd rule: a person moves away from people who are too close.", "It has the biggest weight (900), so people do not touch."),
+    ("Shader", "A small program that runs on the graphics card. One places the points, one colours the pixels.", "We wrote our own shaders."),
+    ("SUS", "System Usability Scale: ten questions that give a score from 0 to 100.", "Each tester fills it in after the test. 68 is about average."),
+    ("Think aloud", "The tester says what they think while they use the page.", "We write down what they say, and where they get stuck."),
+    ("Transformation", "Move (translate), turn (rotate) or resize (scale) a shape.", "The order matters. Swap two steps and the shape ends up somewhere else."),
+    ("Vertex", "A corner of a triangle in a 3D shape.", "Light is worked out at each vertex."),
+    ("Vertex normal", "A small arrow at a vertex that points away from the surface.", "The light uses it to know how bright the surface is."),
+    ("WebGL", "The browser's way to draw 3D pictures with the graphics card.", "We use plain WebGL 1, with no library."),
 ]
 
-header = r"""\documentclass[11pt,a4paper]{article}
+SLIDES = [
+    ("Title", "A screenshot of the terminal, the name SAFAR-26 and both names with CMS IDs.", [],
+     []),
+    ("Contents", "Five items: the problem, our traveller, the terminal, the helper, the tests.", [],
+     []),
+    ("The problem", "Three short answers: who has the problem, what goes wrong, what we build.", [],
+     [("Is this a real terminal?", "No. The brief says all names and numbers are made up. The problems are real.")]),
+    ("Four travellers", "Family, elderly, student or worker, low literacy.", ["Persona"],
+     [("Why the elderly traveller?", "Their limits are the hardest. Small text is hard and they get tired. If it works for them, it helps the others.")]),
+    ("Our traveller", "The persona, the contrast number and the phone screenshot.", ["Persona", "Contrast ratio", "HSL"],
+     [("What is the contrast ratio?", "4.64 to 1 for white on our blue. The rule is 4.5 to 1. Check it again on a contrast checker before you say it."),
+      ("What is the blue?", "HSL(200, 65%, 40%). Hue 200 degrees, saturation 65 percent, lightness 40 percent.")]),
+    ("One scene, all day", "Day, dusk and night pictures and the sun formula.", [],
+     [("How do the sun, lamp, sky and clock stay in step?", "They all read the same hour. Nothing keeps its own copy of the time, so they cannot drift apart."),
+      ("What is the sun height at 10:00?", "15 times (10 minus 6) is 60 degrees.")]),
+    ("The 2D board", "A crop of the board and the four methods named on the right.", ["Bresenham line", "Midpoint circle", "Scanline fill", "Pixel"],
+     [("Do you use canvas 2D or gl.LINES?", "No. The board uses gl.POINTS only. A script checks the code for banned calls and finds none."),
+      ("Why does the board look blocky?", "On purpose. Every pixel is a point that we plot ourselves, as the brief asks.")]),
+    ("The 3D scene", "Two big pictures: depth test on and depth test off.", ["WebGL", "Shader", "Matrix", "Transformation", "Depth test", "Gouraud shading"],
+     [("What happens if two steps are swapped?", "The wheel goes around the middle of the bus instead of spinning in place. If scale and rotate are swapped, the cylinder is stretched the wrong way."),
+      ("What do you see with depth off, and why?", "Buses show in front of pillars and stalls in front of buses. Whatever is drawn last wins."),
+      ("Why does a bollard look round?", "Gouraud blends different light values across the face. With one colour every pixel would be the same.")]),
+    ("The crowd", "Three numbers (900, 1.2, 0.4) for the three rules, and the picture of people.", ["Flocking", "Separation", "Alignment", "Cohesion", "Seed"],
+     [("Why is separation 900 and cohesion only 0.4?", "Separation gets weaker with distance, so it needs a big weight to push at close range. Cohesion is small so the crowd does not become one clump."),
+      ("How does R give the same positions?", "The start positions come from a random generator with a fixed seed, 2026."),
+      ("How do you avoid colour alone?", "The panel also shows the slow count as text and bars. A walker is slow below 22 units per second.")]),
+    ("The helper panel", "The whole page on a laptop screen and the three groups of buttons.", ["Intent"],
+     [("Why these intents?", "1 and 2 are the first questions of a traveller. 5 and 6 help in a crowd. 3, 4, 7, 9 and 10 are what a tired older person needs next: tickets, water, a seat, a lost bag, a way without steps. 11 is for accessibility. 12 starts again."),
+      ("How can the panel and the scene never disagree?", "Both read the same functions that move the buses."),
+      ("What does Undo do?", "The state is saved before each answer. Undo puts the last saved state back.")]),
+    ("Accessibility", "Three pictures: the seven switches, the three text sizes, the phone layout.", ["Accessibility", "Contrast ratio"],
+     [("What are the three text sizes?", "18, 24 and 29 pixels. The brief asks for at least 22 in large mode."),
+      ("Does it work with the keyboard?", "Yes. Every control is a real button with a word on it, so Tab and Enter work.")]),
+    ("Weather and sky", "Rain, fog and snow pictures.", ["Smooth picture"],
+     [("Is the smooth picture option allowed?", "Yes. It is our own shaders on plain WebGL. The 2D board is drawn after it, so the board stays sharp."),
+      ("Does weather change the crowd or the bus times?", "No. It only changes the look.")]),
+    ("How we test", "Three numbers: 5 test cases, 5 people, 10 SUS questions.", ["SUS", "Think aloud"],
+     [("What did your tests show?", "Say only your real results: the number of people, the average SUS score, the three biggest problems and the two changes. Never say a number you did not measure."),
+      ("Why five people?", "Five people find most big problems but not all. We did not include a blind user. That is a limit.")]),
+    ("The one idea", "One line: every answer is also a change in the picture.", [],
+     []),
+    ("Thank you", "Both names and CMS IDs, the course and the GitHub link.", [],
+     [("Where is the code?", "github.com/zorhehs/hci-safar26. The submission folder is SAFAR_502741.")]),
+    ("Credits", "Our own screenshots, the AI-help line and the code link.", [],
+     [("Did you use AI?", "Yes. It is declared in Appendix B of the report. Each of you must be able to explain and change every part of the code, so read the code guide before the viva.")]),
+]
+
+CONCEPT = [
+    "Say who you are, what the project is, and who talks about what.",
+    "Tell the listener the plan, so they know what is coming.",
+    "Explain the real-life problem. Keep it short and human.",
+    "Show that different travellers need different things. We chose the hardest one.",
+    "Our design starts from one person. Every choice later comes back to this person.",
+    "One hour drives everything in the scene, so sky, sun, lamp and clock always agree.",
+    "A computer screen is made of pixels. We draw our board by switching on single pixels with our own methods.",
+    "A 3D picture is shapes plus maths. We move shapes with matrices and the graphics card works out the light.",
+    "A crowd looks real when each person follows a few simple rules and not a script.",
+    "The helper is only buttons. Each button gives a short answer and a change you can see.",
+    "Accessibility means more people can use it. We gave real choices, not one button.",
+    "Weather is an extra. It changes the look and never the data.",
+    "We test with real people. Their results matter more than our opinion.",
+    "One sentence the listener should remember.",
+    "Close politely and offer the demo.",
+    "Be honest about pictures and AI help.",
+]
+
+TERMS = dict((a, (b, c)) for a, b, c in GLOSSARY)
+
+header = r"""\documentclass[12pt,a4paper]{article}
 \usepackage[a4paper,margin=1.9cm]{geometry}
 \usepackage{fontspec}
 \setmainfont{Helvetica Neue}[BoldFont={* Bold},ItalicFont={* Italic},BoldItalicFont={* Bold Italic}]
@@ -100,13 +119,15 @@ header = r"""\documentclass[11pt,a4paper]{article}
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,urlcolor=blue!50!black,linkcolor=black}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=3pt,topsep=3pt,leftmargin=1.3em}
 \pagestyle{plain}
+\renewcommand{\arraystretch}{1.25}
 \definecolor{shz}{HTML}{B3261E}
 \definecolor{aly}{HTML}{1B5E8A}
 \newcommand{\cd}[1]{\texttt{\detokenize{#1}}}
@@ -116,140 +137,138 @@ header = r"""\documentclass[11pt,a4paper]{article}
   \begin{tcolorbox}[colback=black!5,colframe=black!5,arc=2pt,boxrule=0pt,left=6pt,right=6pt,top=5pt,bottom=5pt]
   {\Large\bfseries Slide #1\ \ #2}\hfill \who{#3}
   \end{tcolorbox}}
-\newtcolorbox{onslide}{breakable,colback=white,colframe=black!25,arc=2pt,boxrule=0.6pt,title={On the slide},fonttitle=\bfseries\small,coltitle=black,colbacktitle=black!8,left=6pt,right=6pt,top=3pt,bottom=3pt}
-\newtcolorbox{saybox}{breakable,colback=yellow!10,colframe=orange!75!black,arc=2pt,boxrule=0.8pt,title={What to say},fonttitle=\bfseries\small,left=6pt,right=6pt,top=3pt,bottom=3pt}
-\newtcolorbox{termbox}{breakable,colback=blue!4,colframe=blue!55!black,arc=2pt,boxrule=0.8pt,title={Words on this slide, in plain language},fonttitle=\bfseries\small,left=6pt,right=6pt,top=3pt,bottom=3pt}
-\newtcolorbox{askbox}{breakable,colback=green!5,colframe=green!45!black,arc=2pt,boxrule=0.8pt,title={If someone asks},fonttitle=\bfseries\small,left=6pt,right=6pt,top=3pt,bottom=3pt}
-\newcommand{\term}[2]{\textbf{#1.} #2\par}
-\newcommand{\q}[2]{\textbf{Q: #1}\\ #2\par}
+\newtcolorbox{saybox}{breakable,colback=yellow!10,colframe=orange!75!black,arc=2pt,boxrule=0.8pt,title={Say this},fonttitle=\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newtcolorbox{termbox}{breakable,colback=blue!4,colframe=blue!55!black,arc=2pt,boxrule=0.8pt,title={Key words (see Words to know)},fonttitle=\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newtcolorbox{askbox}{breakable,colback=green!5,colframe=green!45!black,arc=2pt,boxrule=0.8pt,title={If someone asks},fonttitle=\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newcommand{\q}[2]{\textbf{#1}\\ #2\par}
 \begin{document}
 
 {\Huge\bfseries SAFAR-26}\\[2pt]
-{\LARGE Presentation guide, from A to Z}\\[6pt]
-{\large For Shehroz Riaz (502741) and Aliyan Zulfiqar (479753) \quad|\quad HCI and Computer Graphics, NUST Balochistan Campus}
+{\LARGE Presentation guide}\\[6pt]
+{\large Shehroz Riaz (502741) and Aliyan Zulfiqar (479753) \quad|\quad HCI and Computer Graphics}
 
-\vspace{4pt}
-This guide follows the 16 slides in order. For every slide it shows the slide, says who speaks, what to say in simple words, which words to explain, and what to answer if someone asks. The ``What to say'' text is the same as the speaker notes inside the slide file. Total talking time is about 10 minutes, then a live demo of about 4 minutes.
+\vspace{6pt}
+\textbf{How to use this guide.}
+\begin{itemize}
+\item Read the page ``Words to know'' first. It explains the hard words in simple language.
+\item Then read the slides one by one. Each slide has the exact words to say.
+\item The ``Say this'' text is the same as the speaker notes inside the slide file.
+\item The talk takes about 10 minutes. The live demo takes about 4 minutes.
+\end{itemize}
 
-\section*{1. Who does what}
-\begin{tabular}{@{}p{3.2cm}p{5.2cm}p{7.6cm}@{}}
+\section*{1. Who speaks}
+\begin{tabular}{@{}p{3.0cm}p{6.2cm}p{6.6cm}@{}}
 \toprule
- & \who{S} & \who{A}\\
+ & \who{A} & \who{S}\\
 \midrule
-Slides & 1 to 7 and 14 to 16 (about 5 min): the problem, the four travellers, our persona, one scene all day, the 2D board, the closing idea & 8 to 13 (about 5 min): the 3D scene, the crowd, the helper panel, accessibility, weather, testing\\[4pt]
-Demo: talks & Part 1: open the page, intents 1 and 2, intent 6, accessibility & Part 2: keys P, D, R, H and W, the crowd colours, the weather and the settings change\\[4pt]
-Demo: uses the laptop & During part 2 & During part 1\\[4pt]
-Questions first go to & Persona, requirements, design and Norman, the 2D board, accessibility, testing and SUS & 3D scene, transformations, light and depth, the crowd, the code and the quick changes\\
+Slides & 1 to 7 (about 5 min): the problem, the travellers, our persona, the scene all day, the 2D board & 8 to 16 (about 5 min): the 3D scene, the crowd, the helper, accessibility, weather, tests, the closing idea\\[4pt]
+Live demo & Opens the page, asks the first questions and shows the 2D board. & Shows the crowd, the keys P, D, H, W and R, accessibility, and changes a setting.\\[4pt]
+Questions & Persona, design, the scene by hour, the 2D board & 3D scene, depth, crowd, helper, accessibility, tests, code and quick changes\\
 \bottomrule
 \end{tabular}
 
-This split is a suggestion. Swap parts if one of you knows a topic better. In the viva each of you is marked alone and must be able to explain and change every part, so both of you read all the pages.
+In the viva each of you is marked alone. Both of you must be able to explain every part. So both read everything.
 
-\section*{2. The whole project in five sentences}
+\section*{2. The project in five sentences}
+\begin{enumerate}
+\item A bus terminal is loud, and many travellers are old, tired or new.
+\item SAFAR-26 is a panel of plain buttons next to a live 3D picture of the terminal.
+\item Each button gives a short answer and changes the picture to match.
+\item The picture is plain WebGL. We wrote the shaders and the maths. The 2D board is drawn pixel by pixel.
+\item We designed for an elderly traveller going to Lahore, Bay 4. So there are three text sizes and seven accessibility switches.
+\end{enumerate}
+
+\section*{3. Words to know}
+Read these before the slides. Each word has a short meaning and a sentence you can say.
+
+\begin{longtable}{@{}p{3.0cm}p{6.3cm}p{6.5cm}@{}}
+\toprule
+\textbf{Word} & \textbf{What it means} & \textbf{Say it like this}\\
+\midrule
+\endhead
+"""
+
+glossary_rows = "\\\\[3pt]\n".join(f"\\textbf{{{esc(a)}}} & {esc(b)} & {esc(c)}" for a, b, c in GLOSSARY) + "\\\\\n"
+
+before = r"""\bottomrule
+\end{longtable}
+
+\section*{4. Before you start}
 \begin{itemize}
-\item Bus terminals are loud and many travellers are tired, old or first-timers.
-\item SAFAR-26 is a panel of plain buttons next to a live 3D view of the terminal.
-\item Each button gives a short answer and changes the scene to match, so the answer can be checked with the eyes.
-\item The scene is plain WebGL with our own shaders and maths, and the 2D board is drawn pixel by pixel.
-\item We designed for an elderly traveller going to Lahore, bay 4, so there are three text sizes and seven accessibility switches.
+\item \textbf{Slides.} Open \cd{SAFAR_Presentation.pptx} in PowerPoint. If the fonts look wrong, use \cd{SAFAR_Presentation.pdf}. Read the notes of every slide.
+\item \textbf{Slide 13.} The notes have a bracket. Say your real test results there: how many people, the average SUS score, the three biggest problems, the two changes. Never say a number you did not measure.
+\item \textbf{The program.} Double-click \cd{index.html} in the folder \cd{SAFAR_502741}. Use Chrome. You should see Lahore, Bay 4, the clock at 10:00 and the line with both names.
+\item \textbf{Speed.} If the picture is slow, open Accessibility and turn off ``Smooth picture''.
+\item \textbf{Sound.} Turn on ``Read answers aloud'' only if the room is quiet.
+\item \textbf{Code.} Open \cd{settings.js} in VS Code, ready for a live change.
 \end{itemize}
 
-\section*{3. Before you start}
-\begin{itemize}
-\item \textbf{Open the slides.} Use \cd{SAFAR_Presentation.pptx} in PowerPoint. If the fonts look wrong, use \cd{SAFAR_Presentation.pdf}. Read the speaker notes of every slide.
-\item \textbf{Fill in slide 13.} The notes of slide 13 have a bracket: say your real test results there (people, average SUS, three problems, two changes). Never say a number you did not measure.
-\item \textbf{Open the program.} Double-click \cd{index.html} in the submission folder \cd{SAFAR_502741}. It should show ``SAFAR'' and the grey line with both names and CMS IDs. Use Chrome. Check that Lahore $\cdot$ Bay 4 and the clock at 10:00 show.
-\item \textbf{Check the picture.} The scene should run smoothly. If it is slow, open Accessibility and turn off ``Glow and soft focus''.
-\item \textbf{Open the Figma link} once, so it loads fast: \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}.
-\item \textbf{Sound.} Turn ``Read answers aloud'' on only if the room is quiet.
-\item \textbf{Know the settings file.} Open \cd{settings.js} in an editor, ready for the live change in the viva.
-\end{itemize}
-
-\section*{4. Live demo, step by step (about 4 minutes)}
-\begin{tabular}{@{}p{0.9cm}p{5.6cm}p{9.4cm}@{}}
+\section*{5. Live demo, step by step}
+\begin{tabular}{@{}p{0.8cm}p{6.0cm}p{9.0cm}@{}}
 \toprule
  & Do & Say\\
 \midrule
-1 & Double-click \cd{index.html}. & ``It opens from the folder, with no server and no install.''\\
-2 & Click \emph{Next bus to Lahore}. & ``The reply gives the minutes. A yellow sign floats over the Lahore bus and the arrow turns to bay 4.''\\
-3 & Click \emph{Which bay is my bus?} & ``Bay 4 pulses and a route is drawn on the 2D board with our line algorithm.''\\
-4 & Click \emph{How crowded is it?} & ``People are coloured by speed, and the slow count is also written as text, so colour is not the only signal.''\\
-5 & Click \emph{Take me with a guide}. & ``A guide in yellow leads eight people to bay 4.''\\
-6 & Press \emph{Undo}, then \emph{Start again}. & ``Every answer can be undone.''\\
-7 & Press \textbf{P}. & ``The crowd stops and three close passengers are shown with the separation sum, for H5.''\\
-8 & Press \textbf{D} twice. & ``With depth off the buses jump in front of the pillars. On again, it is correct.''\\
-9 & Press \textbf{H} until night. & ``The sun turns off and the lamp turns on. The sky, the clock and the windows agree.''\\
-10 & Press \textbf{W} to rain, then fog, then snow. Press \textbf{R}. & ``Weather only changes the look. R restarts with the same crowd.''\\
-11 & Open \emph{Accessibility}, choose the biggest text, press Undo. & ``Three sizes and seven switches. The text size can be undone.''\\
+1 & Double-click \cd{index.html}. & ``It opens from the folder. No server, no install.''\\
+2 & Click the big blue button, \emph{Next bus to Lahore}. & ``The answer gives the minutes. A yellow pointer shows the bus and the arrow turns to Bay 4.''\\
+3 & Click \emph{Which bay is my bus?} & ``Bay 4 pulses. The 2D board draws the route with our line method.''\\
+4 & Click \emph{How crowded is it?} & ``People are coloured by speed. The slow count is also written, so colour is not the only signal.''\\
+5 & Click \emph{Walk me there with a guide}. & ``A guide leads a group to Bay 4.''\\
+6 & Under \emph{Show me}, click \emph{Ticket counter}, then \emph{Quiet waiting area}. & ``Each place gets a yellow pointer and a route on the board.''\\
+7 & Click \emph{Undo}, then \emph{Start again}. & ``Every answer can be undone.''\\
+8 & Press \textbf{P}. & ``The crowd stops. Three close people are shown with the separation sum.''\\
+9 & Press \textbf{D} twice. & ``With depth off the order is wrong. Depth on is correct.''\\
+10 & Press \textbf{H} until night. & ``The sun goes off and the lamp comes on. Sky, clock and windows agree.''\\
+11 & Press \textbf{W} for rain, fog, snow. Press \textbf{R}. & ``Weather only changes the look. R restarts with the same people.''\\
+12 & Click \emph{Accessibility}, choose the biggest text, press Undo. & ``Three sizes and seven switches. The text size can be undone.''\\
 \bottomrule
 \end{tabular}
 
-\section*{5. If something goes wrong}
+\section*{6. If something goes wrong}
 \begin{itemize}
-\item \textbf{The page says ``This page needs WebGL''.} Open it in Chrome, or turn on hardware acceleration in the browser settings. Use the screenshots in the slides as a backup.
-\item \textbf{The scene is slow.} Turn off ``Glow and soft focus'' in Accessibility. It is saved in the browser.
-\item \textbf{The slide fonts look strange.} Present from the PDF.
-\item \textbf{A key does nothing.} Click on the page first so that it has focus.
-\item \textbf{Everything looks wrong after many clicks.} Press \emph{Start again}, or reload the page.
+\item \textbf{The page says ``This page needs WebGL''.} Open it in Chrome. Use the pictures in the slides as a backup.
+\item \textbf{The picture is slow.} Turn off ``Smooth picture'' in Accessibility.
+\item \textbf{The slide fonts look strange.} Show the PDF.
+\item \textbf{A key does nothing.} Click on the page first.
+\item \textbf{The page looks wrong.} Click \emph{Start again}, or reload.
 \end{itemize}
+
+\section*{7. Slide by slide}
 """
 
 quick = r"""
 \clearpage
-\section*{7. Quick changes the examiner may ask for (10 minutes)}
-\begin{tabular}{@{}p{5.2cm}p{10.8cm}@{}}
-\toprule
-Change & What to edit\\
-\midrule
-8 bays instead of 6 & \cd{bayCount: 8}, \cd{baySpacing: 95}, \cd{bayFirstX: 70}, \cd{bayPadWidth: 88}, \cd{busLength: 80} in \cd{settings.js}\\
-Different bus timing & \cd{busInterval}, \cd{busStay}, \cd{busSpeed} (braking: \cd{busBrakeDistance})\\
-Different sun formula & \cd{lightingForHour} in \cd{scene.js}\\
-Another weather mode & Add a line to \cd{weatherModes} in \cd{settings.js}\\
-A crowd rule & \cd{flockForce} or \cd{leaderForce} in \cd{crowd.js}; weights in \cd{settings.js}\\
-A new intent & Add a row to \cd{INTENTS} and an \cd{intentX(app)} function in \cd{panel.js}\\
-Other persona or city & \cd{persona}, \cd{myCity}, \cd{myBay} in \cd{settings.js}\\
-\bottomrule
-\end{tabular}
-
-\section*{8. Questions that can come in any slide}
-\q{How many functions are there, and how long can one be?}{243 functions. None is longer than 40 lines, and each has a comment above it with what it does, its inputs and its outputs. A script checks this.}
-\q{Where are the numbers you may want to change?}{In one object, \cd{SETTINGS}, in \cd{settings.js}.}
-\q{Is any library used?}{No. Plain WebGL 1, our own shaders and our own matrix functions in \cd{math.js}. There is no network call.}
-\q{Did you change the timetable or the crowd when you made the picture better?}{No. A script prints the line and circle tables, the first crowd positions after restart and the bus times. The output is identical before and after.}
+\section*{8. Questions that can come at any time}
+\q{How many functions are there? How long can one be?}{286 functions. None is longer than 40 lines. Each has a comment above it. A script checks this.}
+\q{Where are the numbers you may change?}{In one object, \cd{SETTINGS}, in \cd{settings.js}.}
+\q{Do you use a library?}{No. Plain WebGL 1, our own shaders, our own matrix functions in \cd{math.js}. There is no network call.}
 \q{What is the clock speed?}{One scene minute for each real second. It starts at 10:00.}
-\q{Did you use AI?}{Yes, and we declared it in Appendix B of the report. We must each be able to explain and change every part in the viva.}
-\q{What is still missing?}{The handwritten tasks H1 to H6 and W1 to W5, the paper sketches, the real usability tests with SUS scores, the work log hours and the printed code. These are ours to do.}
+\q{What are the quick changes in the viva?}{Open the Code Guide. It shows every file in VS Code and says where each change is.}
+\q{Did you use AI?}{Yes. We say so in Appendix B of the report. We must each explain and change every part.}
 
-\section*{9. Before the presentation}
-\subsection*{The day before}
+\section*{9. Before the day}
 \begin{itemize}
-\item Run the whole demo once from the submission folder, on the lab computer if you can.
-\item Fill in the test results on slide 13 and in the report (table of participants, SUS average, three problems, two changes).
-\item Retake any old screenshots so that they show the grey line with both names and no station sign.
-\item Print the report, the work log and the test log, and bring the printed code with line numbers. The printed code must be exactly the same as the uploaded folder.
-\end{itemize}
-\subsection*{20 minutes before}
-\begin{itemize}
-\item Open the slides, the program and the Figma link in separate tabs or windows.
-\item Check that the projector shows the scene with its colours, and that the text is readable from the back.
-\item Close all other programs and tabs. Plug in the laptop.
+\item Run the demo once from the submission folder, on the lab computer if you can.
+\item Fill in the test results on slide 13 and in the report.
+\item Bring the printed report, the work log, the test log and the printed code. The printed code must match the folder.
+\item 20 minutes before: open the slides, the page and the Figma link. Check the projector and the text size. Close other programs.
 \end{itemize}
 
 \end{document}
 """
 
 body = []
-for i, ((title, who, onslide, terms, asks), (_, say)) in enumerate(zip(SLIDES, notes), start=1):
-    part = [f"\\slidehead{{{i}}}{{{esc(title)}}}{{{who}}}", "",
-            f"\\begin{{center}}\\fbox{{\\includegraphics[width=0.62\\textwidth]{{slides/s{i:02d}.png}}}}\\end{{center}}", "",
-            f"\\begin{{onslide}}{esc(onslide)}\\end{{onslide}}", "",
+for i, ((title, onslide, keys, asks), (who, say)) in enumerate(zip(SLIDES, SPEAK), start=1):
+    w = "S" if who == "SHEHROZ" else "A"
+    part = [f"\\slidehead{{{i}}}{{{esc(title)}}}{{{w}}}", "",
+            f"\\begin{{center}}\\fbox{{\\includegraphics[width=0.66\\textwidth]{{slides/s{i:02d}.png}}}}\\end{{center}}", "",
+            f"\\textit{{On the slide: {esc(onslide)}}}", "",
+            f"\\textbf{{The idea in one line.}} {esc(CONCEPT[i - 1])}", "",
             f"\\begin{{saybox}}{esc(say)}\\end{{saybox}}"]
-    if terms:
-        part += ["", "\\begin{termbox}"] + [f"\\term{{{esc(a)}}}{{{esc(b)}}}" for a, b in terms] + ["\\end{termbox}"]
+    if keys:
+        part += ["", "\\begin{termbox}"] + [f"\\textbf{{{esc(k)}.}} {esc(TERMS[k][0])}\\par" for k in keys] + ["\\end{termbox}"]
     if asks:
         part += ["", "\\begin{askbox}"] + [f"\\q{{{esc(a)}}}{{{esc(b)}}}" for a, b in asks] + ["\\end{askbox}"]
     body.append("\n".join(part))
 
-mid = "\n\\section*{6. Slide by slide}\n"
-open(OUT, "w").write(header + mid + "\n\n".join(body) + "\n" + quick)
+open(OUT, "w").write(header + glossary_rows + before + "\n\n".join(body) + "\n" + quick)
 print("written", OUT)

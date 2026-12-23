@@ -1,0 +1,369 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Helvetica Neue}[BoldFont={* Bold},ItalicFont={* Italic},BoldItalicFont={* Bold Italic}]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=2pt,leftmargin=1.3em}
+\pagestyle{plain}
+\renewcommand{\arraystretch}{1.3}
+\newcommand{\cd}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{findbox}{colback=blue!4,colframe=blue!55!black,arc=2pt,boxrule=0.8pt,left=7pt,right=7pt,top=3pt,bottom=3pt}
+\begin{document}
+
+{\Huge\bfseries SAFAR-26}\\[2pt]
+{\LARGE Code guide}\\[6pt]
+{\large Where every file is, what it does, and what to open for a quick change}
+
+\vspace{4pt}
+Every page after this one shows a real screenshot of VS Code. The \textbf{Explorer} on the left lists the files. The file you are reading is highlighted. So you can see exactly where it sits.
+
+\section*{1. Open the project}
+\begin{enumerate}
+\item Open VS Code.
+\item Choose \textbf{File, Open Folder}. Pick the folder \cd{SAFAR_502741}.
+\item The Explorer shows the 22 files. They are in A to Z order.
+\item To run the program, double-click \cd{index.html} in Finder. Use Chrome.
+\end{enumerate}
+
+\section*{2. All the files in one table}
+\begin{tabular}{@{}r p{3.0cm} p{11.4cm}@{}}
+\toprule
+ & \textbf{File} & \textbf{What it is for}\\
+\midrule
+1 & \cd{access.js} & Accessibility panel: text sizes and switches\\
+2 & \cd{board.js} & 2D control board drawn pixel by pixel\\
+3 & \cd{buses.js} & The shape and colours of a bus\\
+4 & \cd{busmotion.js} & Doors, signals, wheels, riders, exhaust\\
+5 & \cd{crowd.js} & 30 passengers and 3 guides\\
+6 & \cd{hall.js} & The terminal building and tower clock\\
+7 & \cd{index.html} & The page: canvas, panel, list of scripts\\
+8 & \cd{intents.js} & Six extra questions\\
+9 & \cd{main.js} & Start, frame loop, keys\\
+10 & \cd{math.js} & Our own matrix and vector maths\\
+11 & \cd{panel.js} & The 12 questions, replies, Undo\\
+12 & \cd{places.js} & Pointer, pad and route for a place\\
+13 & \cd{post.js} & Smooth picture and night glow\\
+14 & \cd{props.js} & Tiles, road marks, benches, lamps\\
+15 & \cd{README.md} & The guide to the folder\\
+16 & \cd{scene.js} & 3D core: shaders, sky by hour, bus times\\
+17 & \cd{settings.js} & Every number you can change\\
+18 & \cd{signs.js} & Letters for 3D signs\\
+19 & \cd{stalls.js} & The six stalls\\
+20 & \cd{style.css} & Panel look and layout\\
+21 & \cd{weather.js} & Rain, snow, fog, clouds, lightning\\
+22 & \cd{world.js} & Sky, sun, moon, hills, trees\\
+\bottomrule
+\end{tabular}
+
+\section*{3. The order the files load}
+The browser reads \cd{index.html} and loads these scripts from the top down. A file can only use things from the files above it.
+
+\begin{center}\small
+\cd{settings} $\rightarrow$ \cd{math} $\rightarrow$ \cd{scene} $\rightarrow$ \cd{signs} $\rightarrow$ \cd{props} $\rightarrow$ \cd{stalls} $\rightarrow$ \cd{world} $\rightarrow$ \cd{weather} $\rightarrow$ \cd{hall} $\rightarrow$ \cd{buses} $\rightarrow$ \cd{busmotion} $\rightarrow$ \cd{board} $\rightarrow$ \cd{crowd} $\rightarrow$ \cd{access} $\rightarrow$ \cd{places} $\rightarrow$ \cd{intents} $\rightarrow$ \cd{panel} $\rightarrow$ \cd{post} $\rightarrow$ \cd{main}
+\end{center}
+
+\section*{4. Quick changes: which file to open}
+\begin{tabular}{@{}p{5.4cm}p{10.9cm}@{}}
+\toprule
+\textbf{If they ask you to} & \textbf{Open this and change this}\\
+\midrule
+Use 8 bays instead of 6 & \cd{settings.js}: \cd{bayCount}, \cd{baySpacing}, \cd{bayFirstX}\\
+Change how often a bus comes & \cd{settings.js}: \cd{busInterval}, \cd{busStay}, \cd{busSpeed}\\
+Change the number of people & \cd{settings.js}: \cd{passengerCount}, \cd{guideCount}\\
+Make people push apart more or less & \cd{settings.js}: \cd{separationWeight}, \cd{cohesionWeight}\\
+Change the sun or the sky by hour & \cd{scene.js}: \cd{lightingForHour}\\
+Add a weather mode & \cd{settings.js}: \cd{weatherModes}\\
+Change the persona, city or bay & \cd{settings.js}: \cd{persona}, \cd{myCity}, \cd{myBay}\\
+Add a new question button & \cd{intents.js} (the function) and \cd{panel.js} (the INTENTS list)\\
+Add an accessibility switch & \cd{access.js}: \cd{ACCESS\_OPTIONS}\\
+Add a key & \cd{main.js}: \cd{runKey}\\
+Change panel colours or sizes & \cd{style.css}\\
+\bottomrule
+\end{tabular}
+
+\subsection*{Rules to remember}
+\begin{itemize}
+\item Every number lives in \cd{settings.js}.
+\item Every function has a comment above it and is at most 40 lines.
+\item Do not change \cd{bresenhamLine}, \cd{midpointCircle}, the crowd separation maths or \cd{busTimes}.
+\end{itemize}
+\clearpage
+{\Large\bfseries access.js}\hfill {\small file 1 of 22 in the Explorer, 111 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/00-access.jpg}}\end{center}
+\textbf{What it does.} The accessibility panel. It keeps the three text sizes and the seven switches, saves them in the browser and applies them to the page.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{loadAccess}, line 15
+\item \cd{saveAccess}, line 27
+\item \cd{applyAccess}, line 33
+\item \cd{setTextSize}, line 58
+\item \cd{buildAccess}, line 103
+\item \cd{speakText}, line 41
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To add one more switch, add one line to ACCESS\_OPTIONS at the top of the file.\end{findbox}
+\clearpage
+{\Large\bfseries board.js}\hfill {\small file 2 of 22 in the Explorer, 360 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/01-board.jpg}}\end{center}
+\textbf{What it does.} The 2D control board in the corner of the picture. Everything is drawn one pixel at a time: lines, circles, fills, digits and the clock.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{bresenhamLine}, line 49
+\item \cd{midpointCircle}, line 69
+\item \cd{scanlineFill}, line 86
+\item \cd{plotPixels}, line 42
+\item \cd{drawClock}, line 266
+\item \cd{drawBoard}, line 325
+\end{itemize}
+\begin{findbox}\textbf{Tip.} bresenhamLine and midpointCircle are the marked H3 helpers. Do not change them. Ask the teacher first.\end{findbox}
+\clearpage
+{\Large\bfseries buses.js}\hfill {\small file 3 of 22 in the Explorer, 130 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/02-buses.jpg}}\end{center}
+\textbf{What it does.} The look of one bus: the lower body, the window rows, the name board and the roof. Each city has its own colours.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{busLook}, line 13
+\item \cd{drawBusLower}, line 28
+\item \cd{drawBusFlank}, line 60
+\item \cd{drawNameBoard}, line 70
+\item \cd{drawBusTop}, line 79
+\item \cd{drawBusBody}, line 119
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To change a bus colour, look in busLook. The city colours come from SETTINGS.\end{findbox}
+\clearpage
+{\Large\bfseries busmotion.js}\hfill {\small file 4 of 22 in the Explorer, 136 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/03-busmotion.jpg}}\end{center}
+\textbf{What it does.} How a bus moves: doors, signals, wheel spin, the people who get on, and the exhaust. It does not change the bus times.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{busMotion}, line 26
+\item \cd{drawBusDoors}, line 59
+\item \cd{drawBusSignals}, line 69
+\item \cd{drawBusWheels}, line 106
+\item \cd{drawExhaust}, line 123
+\end{itemize}
+\begin{findbox}\textbf{Tip.} Do not change busTimes. It lives in scene.js and is a protected function.\end{findbox}
+\clearpage
+{\Large\bfseries crowd.js}\hfill {\small file 5 of 22 in the Explorer, 354 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/04-crowd.jpg}}\end{center}
+\textbf{What it does.} The 30 passengers and 3 guides. Three rules move them: separation, alignment and cohesion. It also draws them, with a coloured triangle on the shoulders that points where they walk.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{createCrowd}, line 48
+\item \cd{flockForce}, line 72
+\item \cd{leaderForce}, line 125
+\item \cd{updateCrowd}, line 186
+\item \cd{separationCheck}, line 223
+\item \cd{drawCrowd}, line 343
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To change how the crowd behaves, change the weights in settings.js. Do not change the separation maths.\end{findbox}
+\clearpage
+{\Large\bfseries hall.js}\hfill {\small file 6 of 22 in the Explorer, 93 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/05-hall.jpg}}\end{center}
+\textbf{What it does.} The terminal building: the arcade with arches, the brick wall, the station name and the tower clock.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{drawHall}, line 89
+\item \cd{drawArcade}, line 38
+\item \cd{drawHallName}, line 55
+\item \cd{drawTowerClock}, line 63
+\item \cd{drawTower}, line 76
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The station name is a made-up name. You can change it in settings.js.\end{findbox}
+\clearpage
+{\Large\bfseries index.html}\hfill {\small file 7 of 22 in the Explorer, 129 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/06-index.jpg}}\end{center}
+\textbf{What it does.} The page itself. It holds the canvas (800 by 500), the panel and the list of script files. The order of the script lines is the order the files load.
+\begin{findbox}\textbf{Tip.} Open this file first. It shows every other file in load order.\end{findbox}
+\clearpage
+{\Large\bfseries intents.js}\hfill {\small file 8 of 22 in the Explorer, 60 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/07-intents.jpg}}\end{center}
+\textbf{What it does.} The six extra questions: ticket counter, water or food, quiet area, evening view, lost luggage and step-free route.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{intentTickets}, line 2
+\item \cd{intentFoodWater}, line 9
+\item \cd{intentQuiet}, line 18
+\item \cd{intentEvening}, line 30
+\item \cd{intentLost}, line 38
+\item \cd{intentStepFree}, line 51
+\end{itemize}
+\begin{findbox}\textbf{Tip.} A new question is one new function here plus one new line in the INTENTS list in panel.js.\end{findbox}
+\clearpage
+{\Large\bfseries main.js}\hfill {\small file 9 of 22 in the Explorer, 106 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/08-main.jpg}}\end{center}
+\textbf{What it does.} The start of the program. It makes the app, runs the loop for every frame, and reads the keys R, P, D, H, W and L.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{createApp}, line 3
+\item \cd{resetApp}, line 22
+\item \cd{setHour}, line 49
+\item \cd{runKey}, line 57
+\item \cd{handleKey}, line 72
+\item \cd{frame}, line 81
+\item \cd{start}, line 97
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To add a new key, add a case in runKey.\end{findbox}
+\clearpage
+{\Large\bfseries math.js}\hfill {\small file 10 of 22 in the Explorer, 141 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/09-math.jpg}}\end{center}
+\textbf{What it does.} Our own matrix and vector maths. There is no library. Move, turn, scale, look-at and perspective all live here.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{mat4Multiply}, line 8
+\item \cd{mat4Translate}, line 29
+\item \cd{mat4RotateZ}, line 52
+\item \cd{mat4Perspective}, line 59
+\item \cd{mat4LookAt}, line 83
+\item \cd{makeRandom}, line 116
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The order of mat4Multiply matters. This is the file to explain for the transformation question.\end{findbox}
+\clearpage
+{\Large\bfseries panel.js}\hfill {\small file 11 of 22 in the Explorer, 524 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/10-panel.jpg}}\end{center}
+\textbf{What it does.} The helper panel with the buttons. It holds the list of 12 questions, the replies, Undo, the answer slip and the timetable.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{INTENTS}, line 20
+\item \cd{askIntent}, line 316
+\item \cd{undoLast}, line 335
+\item \cd{intentNextBus}, line 58
+\item \cd{intentWhichBay}, line 74
+\item \cd{intentCrowded}, line 83
+\item \cd{intentGuide}, line 98
+\item \cd{buildPanel}, line 126
+\item \cd{updatePanel}, line 495
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The text of every reply is in this file. Search for the button name.\end{findbox}
+\clearpage
+{\Large\bfseries places.js}\hfill {\small file 12 of 22 in the Explorer, 120 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/11-places.jpg}}\end{center}
+\textbf{What it does.} The helper code for questions that point at a place: find the nearest stall, draw the yellow pointer and pad, and set the route.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{nearestStall}, line 3
+\item \cd{stallRoute}, line 21
+\item \cd{markPlace}, line 41
+\item \cd{clearPlace}, line 30
+\item \cd{quietestSpot}, line 59
+\item \cd{drawPlaceMarker}, line 90
+\item \cd{drawPlacePointer}, line 102
+\end{itemize}
+\begin{findbox}\textbf{Tip.} If a yellow pointer is in the wrong spot, look at markPlace and drawPlacePointer.\end{findbox}
+\clearpage
+{\Large\bfseries post.js}\hfill {\small file 13 of 22 in the Explorer, 179 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/12-post.jpg}}\end{center}
+\textbf{What it does.} The smooth picture option. It draws the scene into a texture first, then softens the edges and adds a glow at night.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{initPost}, line 110
+\item \cd{beginPost}, line 134
+\item \cd{postPass}, line 143
+\item \cd{endPost}, line 161
+\item \cd{postOn}, line 128
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The 2D board is drawn after this step so it stays sharp.\end{findbox}
+\clearpage
+{\Large\bfseries props.js}\hfill {\small file 14 of 22 in the Explorer, 110 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/13-props.jpg}}\end{center}
+\textbf{What it does.} Small things in the hall: floor tiles, road marks, bay signs, benches, street lights, shadows.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{drawTiles}, line 49
+\item \cd{drawRoadMarks}, line 58
+\item \cd{drawBaySigns}, line 74
+\item \cd{drawBenches}, line 88
+\item \cd{drawStreetLights}, line 101
+\item \cd{drawShadow}, line 4
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To move a bench or lamp, change its place in settings.js.\end{findbox}
+\clearpage
+{\Large\bfseries README.md}\hfill {\small file 15 of 22 in the Explorer, 142 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/14-readme.jpg}}\end{center}
+\textbf{What it does.} The guide for anyone who opens the folder. It lists every file, every key, every intent and the answers to the questions in the brief.
+\begin{findbox}\textbf{Tip.} Read the table of files near the top. It matches this guide.\end{findbox}
+\clearpage
+{\Large\bfseries scene.js}\hfill {\small file 16 of 22 in the Explorer, 636 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/15-scene.jpg}}\end{center}
+\textbf{What it does.} The core of the 3D scene: shaders, shapes, the sun and sky colours by hour, the bus timetable, and the main draw function.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{initScene}, line 191
+\item \cd{lightingForHour}, line 262
+\item \cd{busTimes}, line 395
+\item \cd{nextBusToMyCity}, line 487
+\item \cd{drawBus}, line 564
+\item \cd{drawScene}, line 603
+\end{itemize}
+\begin{findbox}\textbf{Tip.} busTimes is protected. lightingForHour is where the sun angle is worked out.\end{findbox}
+\clearpage
+{\Large\bfseries settings.js}\hfill {\small file 17 of 22 in the Explorer, 664 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/16-settings.jpg}}\end{center}
+\textbf{What it does.} Every number you can change is here, in one object called SETTINGS. This is the file to open for any quick change.
+\begin{findbox}\textbf{Tip.} Search for the word, for example bayCount, busInterval, crowdSeed or eveningHour.\end{findbox}
+\clearpage
+{\Large\bfseries signs.js}\hfill {\small file 18 of 22 in the Explorer, 93 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/17-signs.jpg}}\end{center}
+\textbf{What it does.} Text drawn in 3D. It builds each letter from strokes so signs, bay numbers and bus names need no image.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{addStroke}, line 43
+\item \cd{buildText}, line 58
+\item \cd{keptMesh}, line 77
+\item \cd{drawText}, line 90
+\end{itemize}
+\begin{findbox}\textbf{Tip.} A new sign word only needs a call to drawText.\end{findbox}
+\clearpage
+{\Large\bfseries stalls.js}\hfill {\small file 19 of 22 in the Explorer, 99 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/18-stalls.jpg}}\end{center}
+\textbf{What it does.} The six stalls. Each has its own sign, its own goods, a seller and a cover.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{drawStall}, line 83
+\item \cd{drawStallSign}, line 38
+\item \cd{drawSymbol}, line 3
+\item \cd{drawGoods}, line 16
+\item \cd{drawSeller}, line 28
+\item \cd{drawStallCover}, line 64
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The stall names are set in settings.js.\end{findbox}
+\clearpage
+{\Large\bfseries style.css}\hfill {\small file 20 of 22 in the Explorer, 303 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/19-style.jpg}}\end{center}
+\textbf{What it does.} How the panel looks. It holds the sizes, colours and the layout for laptop, big screen and phone.
+\begin{findbox}\textbf{Tip.} Text is never under 16 px and every button is at least 44 px high.\end{findbox}
+\clearpage
+{\Large\bfseries weather.js}\hfill {\small file 21 of 22 in the Explorer, 351 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/20-weather.jpg}}\end{center}
+\textbf{What it does.} Weather: clouds, birds, rain, snow, fog, lightning, puddles and the rainbow. It only changes the look.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{createWeather}, line 9
+\item \cd{updateWeather}, line 29
+\item \cd{setWeather}, line 48
+\item \cd{drawRain}, line 240
+\item \cd{drawSnow}, line 268
+\item \cd{drawRainbow}, line 338
+\end{itemize}
+\begin{findbox}\textbf{Tip.} To add a weather mode, add a line to weatherModes in settings.js.\end{findbox}
+\clearpage
+{\Large\bfseries world.js}\hfill {\small file 22 of 22 in the Explorer, 147 lines}\par
+\begin{center}\fbox{\includegraphics[width=0.97\textwidth]{shots/21-world.jpg}}\end{center}
+\textbf{What it does.} The world outside the hall: the sky, sun, moon, stars, hills and trees.
+\textbf{Key functions} (the number is the line to go to):
+\begin{itemize}
+\item \cd{drawSky}, line 80
+\item \cd{drawSun}, line 65
+\item \cd{drawMoon}, line 45
+\item \cd{drawStars}, line 14
+\item \cd{drawHills}, line 116
+\item \cd{drawTrees}, line 134
+\end{itemize}
+\begin{findbox}\textbf{Tip.} The sky colour by hour starts in skyColorAt.\end{findbox}
+\end{document}
