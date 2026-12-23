@@ -158,10 +158,10 @@ function markTools(app) {
 // Input: none. Output: none.
 function buildFacts() {
   const s = SETTINGS, facts = document.getElementById("facts");
-  const rows = [s.stationName.charAt(0) + s.stationName.slice(1).toLowerCase() + " station", s.myCity + " \u00b7 Bay " + s.myBay, s.persona, "A bus every " + s.busInterval + " min", s.cities.length + " cities"];
+  const rows = [s.myCity + " \u00b7 Bay " + s.myBay, s.persona, "A bus every " + s.busInterval + " min", s.cities.length + " cities"];
   rows.forEach((text, i) => {
     const chip = document.createElement("span");
-    chip.className = i === 1 ? "chip on" : "chip";
+    chip.className = i === 0 ? "chip on" : "chip";
     chip.textContent = text;
     facts.appendChild(chip);
   });

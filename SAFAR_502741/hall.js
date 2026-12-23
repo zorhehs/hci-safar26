@@ -98,29 +98,9 @@ function drawChimney(app, x, y, z) {
   hallBox(app, x, y + h + 2, z, w + 4, 4, w + 4, s.hallStoneColor.map((v) => v * 0.7));
 }
 
-// Draws the station name board on the roof ridge: a dark board on two posts with the name in
-// cube letters (the board's 3x5 font). At night the letters light up. Input: app. Output: none.
-function drawStationSign(app) {
-  const s = SETTINGS, g = s.stationSign, name = s.stationName, night = app.light.lampOn > 0.5;
-  const top = g.y + g.height / 2, left = g.x - (name.length * 4 - 1) * g.letter / 2;
-  for (const side of [-1, 1]) hallBox(app, g.x + side * g.width * 0.38, (g.y - g.height / 2 + 100) / 2, g.z - 1, 4, g.y - g.height / 2 - 100, 3, s.hallTimberColor);
-  hallBox(app, g.x, g.y, g.z, g.width, g.height, 3, s.stationSignColor, 0);
-  hallBox(app, g.x, top + 1.5, g.z, g.width + 6, 3, 4, s.hallTimberColor);
-  const ink = night ? s.hallLightColor.map((v) => v * 1.2) : s.stationLetterColor;
-  for (let i = 0; i < name.length; i++) {
-    const bits = LETTER_FONT[name[i]];
-    for (let k = 0; k < 15; k++) {
-      if (bits[k] !== "1") continue;
-      const x = left + (i * 4 + (k % 3) + 0.5) * g.letter, y = g.y + 2.5 * g.letter - (Math.floor(k / 3) + 0.5) * g.letter;
-      hallBox(app, x, y, g.z + 2, g.letter, g.letter, 1.2, ink, 0);
-    }
-  }
-}
-
 // Draws the whole hall on the back edge of the terrace. Input: app. Output: none.
 function drawHall(app) {
   drawHallWall(app);
   drawHallRoof(app);
   drawGable(app);
-  drawStationSign(app);
 }

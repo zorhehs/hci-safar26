@@ -179,7 +179,7 @@ s = new(6)
 title(s, "One scene, all day")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Sun, sky, lamp and board clock follow one hour.  Sun on from 6:00 to 18:00 at angle A = 15 x (H - 6).", 22, MUTED)])
 caption_row(s, [("scene-day.jpg", "Day", "Sun at 60 degrees at 10:00."), ("scene-dusk.jpg", "Dusk", "The sky fades. Sun and lamp switch at 18:00."),
-                ("scene-night.jpg", "Night", "The lamp is on. Windows and the sign glow.")], 3.3)
+                ("scene-night.jpg", "Night", "The lamp is on. The windows glow.")], 3.3)
 
 s = new(7)
 title(s, "The 2D board")

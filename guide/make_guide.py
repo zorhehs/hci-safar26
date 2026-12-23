@@ -24,7 +24,7 @@ def esc(t):
 SLIDES = [
     ("Title", "S", "The name SAFAR-26, the subtitle, both names with CMS IDs, and a screenshot of the terminal.",
      [("WebGL", "The browser's way to draw 3D pictures with the graphics card. We use it directly, with no library.")],
-     [("Why is the station called Islamabad?", "It is a fictional station. The hills in the picture look like Islamabad, so we chose that name. It is one setting, stationName, and the timetable still has an Islamabad route because the brief fixes six cities.")]),
+     []),
     ("Contents", "S", "Five numbered items: the problem, our traveller, the terminal we built, the helper and accessibility, testing.",
      [], []),
     ("The problem", "S", "Three short questions with answers: who has the problem, what goes wrong, what we build.",
@@ -178,7 +178,7 @@ This split is a suggestion. Swap parts if one of you knows a topic better. In th
 6 & Press \emph{Undo}, then \emph{Start again}. & ``Every answer can be undone.''\\
 7 & Press \textbf{P}. & ``The crowd stops and three close passengers are shown with the separation sum, for H5.''\\
 8 & Press \textbf{D} twice. & ``With depth off the buses jump in front of the pillars. On again, it is correct.''\\
-9 & Press \textbf{H} until night. & ``The sun turns off and the lamp turns on. The sky, the clock and the station sign agree.''\\
+9 & Press \textbf{H} until night. & ``The sun turns off and the lamp turns on. The sky, the clock and the windows agree.''\\
 10 & Press \textbf{W} to rain, then fog, then snow. Press \textbf{R}. & ``Weather only changes the look. R restarts with the same crowd.''\\
 11 & Open \emph{Accessibility}, choose the biggest text, press Undo. & ``Three sizes and seven switches. The text size can be undone.''\\
 \bottomrule
@@ -206,7 +206,6 @@ Different bus timing & \cd{busInterval}, \cd{busStay}, \cd{busSpeed} (braking: \
 Different sun formula & \cd{lightingForHour} in \cd{scene.js}\\
 Another weather mode & Add a line to \cd{weatherModes} in \cd{settings.js}\\
 A crowd rule & \cd{flockForce} or \cd{leaderForce} in \cd{crowd.js}; weights in \cd{settings.js}\\
-Different station name & \cd{stationName} in \cd{settings.js}\\
 A new intent & Add a row to \cd{INTENTS} and an \cd{intentX(app)} function in \cd{panel.js}\\
 Other persona or city & \cd{persona}, \cd{myCity}, \cd{myBay} in \cd{settings.js}\\
 \bottomrule
@@ -226,7 +225,7 @@ Other persona or city & \cd{persona}, \cd{myCity}, \cd{myBay} in \cd{settings.js
 \begin{itemize}
 \item Run the whole demo once from the submission folder, on the lab computer if you can.
 \item Fill in the test results on slide 13 and in the report (table of participants, SUS average, three problems, two changes).
-\item Retake any old screenshots so that they show the grey line with both names and the ISLAMABAD sign.
+\item Retake any old screenshots so that they show the grey line with both names and no station sign.
 \item Print the report, the work log and the test log, and bring the printed code with line numbers. The printed code must be exactly the same as the uploaded folder.
 \end{itemize}
 \subsection*{20 minutes before}
