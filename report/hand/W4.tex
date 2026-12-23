@@ -1,7 +1,7 @@
 \handhead{W4}{Think and explain (written, by hand)}{Which two of your intents matter most to your persona, and why? Show one place where the panel and the scene could disagree (for example the reply says 5 minutes but the bus is already there). How does your code prevent it? Your persona taps Reset by mistake while following a route. What happens, and is that acceptable?}
 \textbf{Write this in your own handwriting.}
 
-\textbf{1. The two most important intents.} Intent 2, ``Which bay is my bus?'', because Haji Karim's main worry is the right bay, and it draws the route and makes the bay pulse. Intent 11, the accessibility intent, because without text he can read, no other button helps him.
+\textbf{1. The two most important intents.} Intent 2, ``Which bay is my bus?'', because Naveed Ahmed's main worry is the right bay, and it draws the route and makes the bay pulse. Intent 11, the accessibility intent, because without text he can read, no other button helps him.
 
 \textbf{2. Panel and scene could disagree.} The reply could say ``comes in 6 min'' while the bus is already at the bay. My code prevents this because the reply and the ``Right now'' line both come from the same function, \code{busSentence}, which reads the same clock and the same bus timetable as the scene. If the bus is parked at the bay, it says ``is at Bay 4 now. It leaves in N min'' and not a wait time. The ``Right now'' line is refreshed in every frame.
 
