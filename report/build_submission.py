@@ -37,7 +37,6 @@ code = [r"""\documentclass[a4paper,10pt]{article}
 \usepackage{listings}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[C]{\small Shehroz Riaz (502741) and Aliyan Zulfiqar (479753)}
 \fancyfoot[C]{\small Source code, page \thepage}
 \setlength{\headheight}{14pt}
 \lstset{basicstyle=\ttfamily\fontsize{8}{9.4}\selectfont,numbers=left,numberstyle=\ttfamily\fontsize{7}{8}\selectfont,numbersep=6pt,breaklines=true,breakatwhitespace=false,columns=fixed,keepspaces=true,showstringspaces=false,tabsize=2}
