@@ -97,16 +97,36 @@ function drawRiders(app, bus, top, night) {
 }
 
 // Draws the four wheels. Every wheel spins with the distance driven; the front wheels also
-// turn with the steering. Input: app, bus, function that draws in the bus frame. Output: none.
+// turn with the steering. The camera side of each wheel has a pale hub with a dark cross and a
+// coloured cap, so the spin can be seen. Input: app, bus, function that draws in the bus frame.
+// Output: none.
 function drawBusWheels(app, bus, part) {
-  const s = SETTINGS, spin = -bus.distance / s.wheelRadius, R = s.wheelRadius;
+  const s = SETTINGS, spin = -bus.distance / s.wheelRadius, R = s.wheelRadius, cap = s.busCapColors[bus.k % s.busCapColors.length];
   for (const wx of [-32, 32]) {
-    const steer = wx > 0 ? bus.motion.steer : 0;
+    const steer = wx > 0 ? bus.motion.steer : 0, face = mat4RotateX(Math.PI / 2);
     for (const wz of [-s.busWidth / 2, s.busWidth / 2]) {
-      const wheel = mat4Chain(mat4Translate(wx, R, wz), mat4RotateY(steer), mat4RotateZ(spin), mat4RotateX(Math.PI / 2), mat4Scale(R, 4, R));
-      part(app.scene.cylinder, wheel, s.wheelColor);
+      part(app.scene.cylinder, mat4Chain(mat4Translate(wx, R, wz), mat4RotateY(steer), mat4RotateZ(spin), face, mat4Scale(R, 4, R)), s.wheelColor);
     }
-    part(app.scene.cube, mat4Chain(mat4Translate(wx, R, s.busWidth / 2 + 2.2), mat4RotateY(steer), mat4RotateZ(spin), mat4Scale(15, 3, 1)), s.spokeColor);
+    const hub = mat4Chain(mat4Translate(wx, R, s.busWidth / 2 + 2.2), mat4RotateY(steer), mat4RotateZ(spin));
+    part(app.scene.cylinder, mat4Chain(hub, face, mat4Scale(R * 0.64, 0.8, R * 0.64)), s.busHubColor);
+    part(app.scene.cube, mat4Chain(hub, mat4Translate(0, 0, 0.5), mat4Scale(R * 1.1, 1.6, 0.6)), s.busSkirtColor);
+    part(app.scene.cube, mat4Chain(hub, mat4Translate(0, 0, 0.5), mat4Scale(1.6, R * 1.1, 0.6)), s.busSkirtColor);
+    part(app.scene.cylinder, mat4Chain(hub, mat4Translate(0, 0, 0.9), face, mat4Scale(R * 0.24, 0.8, R * 0.24)), cap);
+  }
+}
+
+// Draws the row of tassels that hang from the roof edge over the camera-side windows. Braking
+// throws them forward and speeding up throws them back, and while the bus drives every tassel
+// ripples a little after the one in front of it, so the fringe waves along the bus.
+// Input: app, bus (with .motion), pens. Output: none.
+function drawBusTassels(app, bus, pen) {
+  const s = SETTINGS, [red, cream, yellow] = busPaints(app), y = s.busSillY + s.busUpperHeight - 2, len = s.busTasselLength;
+  for (let i = 0; i < s.busTasselCount; i++) {
+    const wave = s.busTasselWave * bus.speed * Math.sin(bus.distance * 0.22 - i * 0.7);
+    const angle = -bus.motion.pitch * s.busTasselSwing + wave + 0.05 * Math.sin(app.clockTime * 2 + i);
+    const at = mat4Chain(mat4Translate(s.busTasselStart + i * s.busTasselStep, y, s.busWidth / 2 - 1), mat4RotateZ(angle), mat4Translate(0, -len / 2, 0));
+    pen.top(app.scene.cube, mat4Chain(at, mat4Scale(2.2, len, 0.9)), i % 2 ? cream : yellow, 0);
+    pen.top(app.scene.sphere, mat4Chain(at, mat4Translate(0, -len / 2, 0), mat4Scale(1.3, 1.3, 1.3)), red, 0);
   }
 }
 

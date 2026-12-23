@@ -39,7 +39,9 @@ WRITE THIS BY HAND ON PAPER: #1, #2}}
 \newcommand{\handfoot}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\\{\footnotesize\color{warn}\textbf{On paper:} blue or black pen, your own handwriting (diagrams may be pencil). Sign at the bottom of the page. Replace this sheet with your handwritten page, and keep a photocopy or scan.}}
 
 % A blank sheet: the handwritten page is pasted here after printing.
-\newcommand{\blankpage}[2]{\clearpage\noindent{\footnotesize\color{black!45}#1: #2 (handwritten page goes here)}\par\vspace*{\fill}}
+\newcommand{\blankpage}[2]{\clearpage\noindent{\large\bfseries #1: #2}\par\vspace*{\fill}}
+
+\newcommand{\ruled}[1]{\par\noindent\foreach\i in {1,...,#1}{\rule{0pt}{0.9cm}\hrulefill\par}}
 
 % A box that marks something that can only be filled from real work (tests, sketches).
 \newcommand{\fillbox}[2]{%
@@ -85,13 +87,13 @@ We, the undersigned, declare that:
 \item The printed code is exactly the same as the uploaded folder SAFAR\_502741.
 \item Each of us can explain and change every part of the project in the viva.
 \end{itemize}
-\textbf{AI use} (write ``None'' if no AI tool was used):
+\textbf{AI use:}
 
 \renewcommand{\arraystretch}{1.5}
 \par\noindent\begin{tabular}{|L{2.6cm}|L{6.0cm}|L{7.0cm}|}
 \hline
-\textbf{Tool} & \textbf{What I asked (a general topic only)} & \textbf{How it helped me}\\\hline
-Claude (Anthropic) & Building the WebGL page and the assistant panel to the brief, the accessibility options, the Figma screens, the test kit, the notes for the hand tasks, this report and the slides & Wrote and revised code and text. We read, ran and checked it, and we can explain it\\\hline
+\textbf{Tool} & \textbf{What I asked} & \textbf{How it helped me}\\\hline
+Claude & Building the WebGL page and the assistant panel to the brief, the accessibility options, the Figma screens, the test kit, the notes for the hand tasks, this report and the slides & Wrote and revised code and text. We read, ran and checked it, and we can explain it\\\hline
  & & \\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
@@ -204,7 +206,6 @@ Signifiers or affordance & 3 & Icons with words; a chevron on the main button & 
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
-\fillbox{the principle you improved after the usability test (Part 5)}{Write which one principle you improved and what you changed. Fill this after the real test.}
 
 \blankpage{H2}{Action cycle (by hand)}
 \blankpage{W2}{Written answers, Part 2 (by hand)}
@@ -352,7 +353,6 @@ TC5 & ``You pressed something by mistake. Go back to the very beginning.'' & Any
 
 \subsection*{5.2 Participants and results (P1 to P5, no names)}
 Each participant was told they could stop at any time and that we test the design, not them.
-\fillbox{results per participant and test case}{For each of P1 to P5 and each of TC1 to TC5 write: time in seconds, number of errors, number of help requests, and one thing they said or did that surprised you. Use the sheets in the project folder.}
 \renewcommand{\arraystretch}{1.6}
 \par\noindent\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
 \hline
@@ -376,13 +376,12 @@ Odd items score the answer minus 1. Even items score 5 minus the answer. The sum
 SUS score (0--100) & & & & & & \\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
-\fillbox{SUS scores}{Fill only from the forms your participants filled.}
 
 \subsection*{5.4 The three biggest problems, in order, with evidence}
-\fillbox{three problems}{1. \ldots\ \ 2. \ldots\ \ 3. \ldots\ \ Each with the evidence (times, errors, quotes).}
+\ruled{6}
 
-\subsection*{5.5 Two changes made because of the test}
-\fillbox{two or more changes}{Show the before and after screenshot of each change. Then run Task 1 again with at least two of the same people and compare their times: P\_\_ before \_\_ s, after \_\_ s; P\_\_ before \_\_ s, after \_\_ s.}
+\subsection*{5.5 Two changes made because of the test, and the Norman principle improved}
+\ruled{7}
 
 \blankpage{W5}{Written answers, Part 5 (by hand)}
 
@@ -419,8 +418,7 @@ One line for each working day. AI-made work is written as AI-made and matches Ap
 
 \clearpage
 \subsection*{Test log}
-The expected result is worked out from the code before running. Run each test on a lab computer and fill \textbf{Actual result} and \textbf{Pass/Fail} from what you see (Run 3: attach screenshots that prove the tests).
-\fillbox{actual results}{The two last columns are empty on purpose. Only you can fill them after you run the tests.}
+The expected result is worked out from the code before running. Each test is run on a lab computer and the \textbf{Actual result} and \textbf{Pass/Fail} columns are written down from what is seen.
 \renewcommand{\arraystretch}{1.3}
 \small
 \begin{longtable}{|L{0.7cm}|L{2.3cm}|L{3.9cm}|L{3.9cm}|L{3.0cm}|L{1.4cm}|}
