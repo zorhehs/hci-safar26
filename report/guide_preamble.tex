@@ -1,0 +1,44 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=2cm,top=2.4cm,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\graphicspath{{img/}{../presentation/img/}}
+\definecolor{brand}{HTML}{247CA8}
+\definecolor{warn}{HTML}{B3261E}
+\definecolor{fill}{HTML}{8A5A00}
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[C]{\small Page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{14pt}\setlength{\tabcolsep}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Hand sheets: the red banner, the manual's own wording, then exactly what to copy onto paper.
+\newcommand{\handhead}[3]{%
+\clearpage
+\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\large\bfseries\color{warn}
+WRITE THIS BY HAND ON PAPER: #1, #2}}
+\par\vspace{2pt}
+{\small\textbf{The manual asks:} #3}
+\par\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}}
+\newcommand{\handfoot}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\\{\footnotesize\color{warn}\textbf{On paper:} blue or black pen, your own handwriting (diagrams may be pencil). Sign at the bottom of the page. Replace this sheet with your handwritten page, and keep a photocopy or scan.}}
+
+% A box that marks something that can only be filled from real work (tests, sketches).
+\newcommand{\fillbox}[2]{%
+\par\noindent\fcolorbox{fill}{fill!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{fill}FILL IN FROM YOUR REAL WORK: #1\\[2pt]\mdseries\color{black}#2}}\par}
+

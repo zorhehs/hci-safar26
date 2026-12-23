@@ -29,6 +29,12 @@ def test_rows():
 tpl = (here / "SAFAR_Submission.tpl.tex").read_text()
 (here / "SAFAR_Submission.tex").write_text(tpl.replace("%%TESTLOG%%", test_rows()))
 
+
+guide_pre = (here / "guide_preamble.tex").read_text()
+sheets = ["H1", "H2", "H3", "H4", "H5", "H6", "W1", "W2", "W3", "W4", "W5"]
+body = "\\begin{document}\n\\section*{Handwriting guide: what to write and draw}\n\\textbf{This is not part of the report.} Read each sheet, then copy it onto paper by hand. The report has a blank page where each handwritten page goes.\n" + "\n".join("\\input{hand/%s.tex}" % x for x in sheets) + "\n\\end{document}\n"
+(here / "SAFAR_Handwriting_Guide.tex").write_text(guide_pre + body)
+
 order = ["settings.js", "math.js", "scene.js", "props.js", "world.js", "weather.js", "hall.js", "buses.js", "busmotion.js", "board.js", "crowd.js", "access.js", "panel.js", "post.js", "main.js", "index.html", "style.css"]
 code = [r"""\documentclass[a4paper,10pt]{article}
 \usepackage[margin=1.6cm,top=2.2cm]{geometry}

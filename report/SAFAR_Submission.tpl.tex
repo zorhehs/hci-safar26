@@ -38,6 +38,9 @@ WRITE THIS BY HAND ON PAPER: #1, #2}}
 \noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}}
 \newcommand{\handfoot}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\\{\footnotesize\color{warn}\textbf{On paper:} blue or black pen, your own handwriting (diagrams may be pencil). Sign at the bottom of the page. Replace this sheet with your handwritten page, and keep a photocopy or scan.}}
 
+% A blank sheet: the handwritten page is pasted here after printing.
+\newcommand{\blankpage}[2]{\clearpage\noindent{\footnotesize\color{black!45}#1: #2 (handwritten page goes here)}\par\vspace*{\fill}}
+
 % A box that marks something that can only be filled from real work (tests, sketches).
 \newcommand{\fillbox}[2]{%
 \par\noindent\fcolorbox{fill}{fill!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{fill}FILL IN FROM YOUR REAL WORK: #1\\[2pt]\mdseries\color{black}#2}}\par}
@@ -144,8 +147,8 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \item Every control can be reached and used with Tab and Enter and has a text label. \hfill(accessibility)
 \end{enumerate}
 
-\input{hand/H1.tex}
-\input{hand/W1.tex}
+\blankpage{H1}{Task analysis (by hand)}
+\blankpage{W1}{Written answers, Part 1 (by hand)}
 
 % ------------------------------------------------------------------ PART 2
 \clearpage
@@ -154,8 +157,7 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \subsection*{2.1 Low fidelity: five paper sketches}
 \fillbox{attach your own pencil sketches}{The manual says the five paper sketches are graded and must be attached. Draw them yourselves with a pencil (see the sketch guide in the project folder) and put them on the next sheet: welcome, assistant menu, bus result for Lahore, an error or empty state, and an accessible version of the menu (larger text, higher contrast). A grey digital copy of the same five screens is on the Figma page ``Low fidelity''.}
 
-\clearpage
-\noindent\fcolorbox{fill}{fill!8}{\parbox[c][20cm][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\Large\bfseries\color{fill}Put your five paper sketches here\\[6pt]\normalsize\mdseries welcome | assistant menu | bus result | error or empty state | accessible menu}}
+\blankpage{Part 2}{five paper sketches}
 
 \clearpage
 \subsection*{2.2 Medium fidelity: Figma frames}
@@ -205,8 +207,8 @@ Signifiers or affordance & 3 & Icons with words; a chevron on the main button & 
 \fillbox{scores are a draft}{Agree the scores as a group and change them if you disagree.}
 \fillbox{the principle you improved after the usability test (Part 5)}{Write which one principle you improved and what you changed. Fill this after the real test.}
 
-\input{hand/H2.tex}
-\input{hand/W2.tex}
+\blankpage{H2}{Action cycle (by hand)}
+\blankpage{W2}{Written answers, Part 2 (by hand)}
 
 % ------------------------------------------------------------------ PART 3
 \clearpage
@@ -274,11 +276,11 @@ We chose a high separation weight so people do not touch in narrow aisles; align
 \caption{Left: depth test off (D); buses and stalls overlap in the wrong order. Right: evening scene at 19:06, lamp on and windows lit.}
 \end{figure}
 
-\input{hand/H3.tex}
-\input{hand/H4.tex}
-\input{hand/H5.tex}
-\input{hand/H6.tex}
-\input{hand/W3.tex}
+\blankpage{H3}{Lines and circles (by hand)}
+\blankpage{H4}{Transformations (by hand)}
+\blankpage{H5}{Separation by hand}
+\blankpage{H6}{Gouraud by hand}
+\blankpage{W3}{Written answers, Part 3 (by hand)}
 
 % ------------------------------------------------------------------ PART 4
 \clearpage
@@ -331,7 +333,7 @@ The assistant is not a real chatbot and no AI or language model is connected. It
 \caption{Run 2: depth test off, evening scene, large-text mode, and the pause screen with passenger positions.}
 \end{figure}
 
-\input{hand/W4.tex}
+\blankpage{W4}{Written answers, Part 4 (by hand)}
 
 % ------------------------------------------------------------------ PART 5
 \clearpage
@@ -385,7 +387,7 @@ SUS score (0--100) & & & & & & \\\hline
 \subsection*{5.5 Two changes made because of the test}
 \fillbox{two or more changes}{Show the before and after screenshot of each change. Then run Task 1 again with at least two of the same people and compare their times: P\_\_ before \_\_ s, after \_\_ s; P\_\_ before \_\_ s, after \_\_ s.}
 
-\input{hand/W5.tex}
+\blankpage{W5}{Written answers, Part 5 (by hand)}
 
 % ------------------------------------------------------------------ PROCESS
 \clearpage
