@@ -12,6 +12,9 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
 \usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\small Shehroz Riaz (502741) and Aliyan Zulfiqar (479753)}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}}
+\pagestyle{plain}
 \graphicspath{{../presentation/img/}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -31,6 +34,7 @@ Code: \url{https://github.com/zorhehs/hci-safar26}\\
 Figma: \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}}}
 
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 A bus terminal hall is loud and crowded, and many of its travellers are tired, old or first-time visitors who cannot read small text. SAFAR-26 is a traveller assistant for such a hall. It has two parts that share one state: a live 3D view of the terminal for the control-room screen, and a panel of plain buttons for the traveller. Each button gives a short written answer and changes the scene to match it, so a traveller can check the answer with their eyes. The 3D view is written in plain WebGL~1 with our own shaders and matrix functions and no library. A 2D control board in one corner is drawn pixel by pixel with Bresenham lines, the midpoint circle and a scanline fill. About thirty passengers move as a flock, buses arrive on a fixed timetable, and the sun, the sky, a lamp and the board clock all follow one scene hour. We designed for an elderly traveller going to Lahore, bay 4. Because of that persona the panel has three text sizes and seven accessibility switches. The program has 243 functions, none longer than 40 lines, and holds every tunable number in one settings object. This paper describes the design, the algorithms and the checks we ran. It also describes the usability study we use to evaluate the design; its results are filled in from the real sessions.
@@ -97,6 +101,22 @@ The six requirements are written so that each can be tested.
 \item[R6] Every control can be reached and used with Tab and Enter and has a text label.
 \end{enumerate}
 R3, R5 and R6 are the accessibility requirements.
+
+\subsection{Three tasks}
+Table~\ref{tab:tasks} gives the three tasks of the persona. Task 1 is the one tested most.
+\begin{table}[t]
+\caption{Tasks of the persona}\label{tab:tasks}
+\centering\small
+\begin{tabular}{@{}cL{1.4cm}L{1.5cm}L{1.6cm}L{1.6cm}@{}}
+\toprule
+ & Goal & Start & Steps & Likely mistake\\
+\midrule
+1 & Find the bus to Lahore & Panel open, text normal & 1 Tap ``Next bus to Lahore''. 2 Read the minutes & Reading the reply but not looking at the scene\\
+2 & Know which bay to walk to & Same & 1 Tap ``Which bay is my bus?'' 2 Follow the route to bay 4 & Mixing up bay 4 with another bay on the board\\
+3 & Make the text bigger & Same & 1 Open Accessibility. 2 Tap the large size & Not finding Accessibility under the main buttons\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{The Terminal Scene}\label{sec:scene}
 \subsection{Structure}
@@ -201,7 +221,7 @@ b/.style={draw=brand,rounded corners=2pt,fill=white,minimum height=0.55cm,minimu
 
 \section{The Assistant Panel}\label{sec:panel}
 \subsection{Intents}
-The assistant is not a chatbot. It is a column of buttons. A tap adds the question and a written reply to the answers box, and changes the scene (Table~\ref{tab:intents}). The panel picked six intents: the compulsory 1, 2 and 12, a crowd intent (5 and 6), and an accessibility intent (11). We chose them for the persona. Intents 1 and 2 answer the two questions an elderly traveller has first: when does my bus come, and where do I walk. Intent 6 brings a person to lead the way. Intent 11 is for the main limit of the persona. The reply and the scene read the same functions that move the buses (\code{nextBusToMyCity}, \code{busTimes}), so they cannot disagree. The state is saved before every answer, so Undo returns the exact previous state.
+The assistant is not a chatbot. It is a column of buttons. A tap adds the question and a written reply to the answers box, and changes the scene (Table~\ref{tab:intents}). The panel picked six intents: the compulsory 1, 2 and 12, a crowd intent (5 and 6), and an accessibility intent (11). We chose them for the persona. Intents 1 and 2 answer the two questions an elderly traveller has first: when does my bus come, and where do I walk. Intent 6 brings a person to lead the way. Intent 11 is for the main limit of the persona. The reply and the scene read the same functions that move the buses (\code{nextBusToMyCity}, \code{busTimes}), so they cannot disagree. The state is saved before every answer, so Undo returns the exact previous state. A place where the panel and the scene could disagree is the reply ``5 minutes while the bus is already at the bay. This cannot happen here, because the reply and the bus movement both call the same function of time.
 
 \begin{table}[t]
 \caption{The six intents}\label{tab:intents}
@@ -337,19 +357,47 @@ The crowd is simple: passengers do not queue, sit or board. The picture effects 
 SAFAR-26 joins an assistant for travellers to a live terminal scene so that each answer is also a change in the picture. The design follows from one persona, an elderly traveller, and shows in the large text sizes, the plain words, the Undo on every answer and the switches for contrast and motion. The scene uses only plain WebGL and our own algorithms, and keeps every tunable number in one place. The next steps are to finish the usability study, to change the design where it fails, and to test with a screen reader.
 
 \appendices
-\section{Declaration of AI use}
-We declare that an AI tool was used in this project, as the brief asks us to state.
+\section{Title page}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}L{2.6cm}L{4.7cm}@{}}
+\toprule
+Field & Entry\\
+\midrule
+Project & SAFAR-26, The Bus Terminal Assistant\\
+Member 1 & Shehroz Riaz, CMS 502741\\
+Member 2 & Aliyan Zulfiqar, CMS 479753\\
+Persona, city, bay, brand hue & Elderly traveller, Lahore, bay 4, hue 200\\
+Program and section & \\
+Submitted to & \\
+Figma link & \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}\\
+Date of submission & \\
+Total pages & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Declaration of originality and AI use}
+We, the undersigned, declare that:
+\begin{itemize}
+\item the printed code is exactly the same as the uploaded folder SAFAR\_502741;
+\item each of us can explain and change every part of the project in the viva.
+\end{itemize}
+AI use:
 \begin{table}[h]
 \centering\small
 \begin{tabular}{@{}L{1.6cm}L{2.7cm}L{3.0cm}@{}}
 \toprule
-Tool & What we asked (topic only) & How it helped\\
+Tool & What I asked (general topic) & How it helped me\\
 \midrule
-Claude (Anthropic) & Building the WebGL page to the brief, the panel and the accessibility options, the smoothing rules, the test kit, this report and the slides & Wrote and revised code and text, which we read, ran, and checked\\
+Claude (Anthropic) & Building the WebGL page to the brief, the panel and the accessibility options, the smoothing rules, the test kit, this report and the slides & Wrote and revised code and text, which we read, ran and checked\\
 \bottomrule
 \end{tabular}
 \end{table}
 The usability test sessions, the SUS scores, the handwritten tasks and the sketches are our own work and are not produced by an AI tool.
+
+\vspace{1.2em}
+Signatures and date: \rule{3cm}{0.4pt} \quad \rule{3cm}{0.4pt}
 
 \begin{thebibliography}{9}
 \bibitem{norman} D. A. Norman, \emph{The Design of Everyday Things}, revised ed. New York: Basic Books, 2013.

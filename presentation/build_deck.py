@@ -110,11 +110,12 @@ def new(n, bg=WHITE):
     sl.background.fill.solid()
     sl.background.fill.fore_color.rgb = rgb(bg)
     sl.notes_slide.notes_text_frame.text = NOTES[n - 1]
+    text(sl, 0.8, 0.3, 12, 0.35, [("SAFAR-26  |  Shehroz Riaz (502741) and Aliyan Zulfiqar (479753)", 13, MUTED)])
+    text(sl, 17.2, 10.6, 2.0, 0.4, [(f"{n} / 16", 14, MUTED)], align="right")
     return sl
 
 
 def foot(sl, n, color=MUTED):
-    text(sl, 0.8, 10.6, 8, 0.4, [("SAFAR-26  |  HCI and Computer Graphics", 14, color)])
     text(sl, 17.2, 10.6, 2.0, 0.4, [(f"{n} / 16", 14, color)], align="right")
 
 
@@ -164,7 +165,6 @@ for i, (a, b, hi) in enumerate([("Family", "Children, heavy bags, one free hand.
     rect(s, x, 2.6, 4.35, 6.8, TINT, line=BRAND if hi else "E1E8ED")
     text(s, x + 0.45, 3.0, 3.5, 1.6, [(str(i + 1), 80, BRAND, True, HEAD)])
     text(s, x + 0.45, 5.2, 3.5, 4.0, [(a, 32, DARK, True, HEAD, 14), (b, 24, MUTED)])
-foot(s, 4)
 
 s = new(5)
 title(s, "Our traveller")
@@ -174,14 +174,12 @@ rect(s, 0.8, 6.5, 2.6, 2.6, BRAND)
 text(s, 3.8, 6.5, 8, 2.6, [("4.64 : 1", 72, BRAND, False, HEAD, 4), ("White on our blue. The rule asks for 4.5 : 1 or more.", 22, MUTED, False, BODY, 4),
                           ("Brand colour HSL(200, 65%, 40%)", 18, MUTED)], anchor="middle")
 pic_fit(s, "phone.jpg", 12.9, 0.7, 6.4, 9.9, frame=False)
-foot(s, 5)
 
 s = new(6)
 title(s, "One scene, all day")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Sun, sky, lamp and board clock follow one hour.  Sun on from 6:00 to 18:00 at angle A = 15 x (H - 6).", 22, MUTED)])
 caption_row(s, [("scene-day.jpg", "Day", "Sun at 60 degrees at 10:00."), ("scene-dusk.jpg", "Dusk", "The sky fades. Sun and lamp switch at 18:00."),
                 ("scene-night.jpg", "Night", "The lamp is on. Windows and the sign glow.")], 3.3)
-foot(s, 6)
 
 s = new(7)
 title(s, "The 2D board")
@@ -191,7 +189,6 @@ text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points.", 26, DARK, Fal
                               ("Midpoint circle", 24, BRAND, True, BODY, 2), ("One eighth, mirrored.", 20, INK, False, BODY, 16),
                               ("Scanline fill", 24, BRAND, True, BODY, 2), ("One row at a time.", 20, INK, False, BODY, 16),
                               ("Clock", 24, BRAND, True, BODY, 2), ("12 ticks, 2 hands, 1 scene minute per second.", 20, INK)])
-foot(s, 7)
 
 s = new(8)
 title(s, "Plain WebGL. Our own shaders. Our own matrix maths.", DARK, size=40)
@@ -242,7 +239,6 @@ title(s, "Weather and sky")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Six weather modes and four times of day. Weather changes only how it looks, never the crowd or the bus timetable.", 22, MUTED)])
 caption_row(s, [("scene-rain.jpg", "Rain", "Wet ground, thicker haze, a rainbow after."), ("scene-fog.jpg", "Fog", "The far distance fades into the sky."),
                 ("scene-snow.jpg", "Snow", "Flakes settle on the roof, pines and hills.")], 3.3)
-foot(s, 12)
 
 s = new(13)
 title(s, "How we test")
