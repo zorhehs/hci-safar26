@@ -16,9 +16,9 @@ BRAND = "247CA8"
 DARK = "0E3A52"
 INK = "1A1A1A"
 MUTED = "5A6570"
-TINT = "EAF3F8"
+TINT = "F3F7FA"
 WHITE = "FFFFFF"
-HEAD = "Georgia"
+HEAD = "Arial"
 BODY = "Arial"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
@@ -64,6 +64,8 @@ def text(sl, x, y, w, h, paras, anchor="top", align="left"):
         t, size, color = p[0], p[1], p[2]
         bold = p[3] if len(p) > 3 else False
         font = p[4] if len(p) > 4 else BODY
+        if font == HEAD and size >= 30:
+            bold = True
         after = p[5] if len(p) > 5 else 0
         para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         para.alignment = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}[align]
@@ -116,7 +118,7 @@ def foot(sl, n, color=MUTED):
     text(sl, 17.2, 10.6, 2.0, 0.4, [(f"{n} / 16", 14, color)], align="right")
 
 
-def title(sl, t, color=DARK, y=0.7, size=46, x=0.8, w=18.4):
+def title(sl, t, color=DARK, y=0.7, size=44, x=0.8, w=18.4):
     text(sl, x, y, w, 1.2, [(t, size, color, False, HEAD)])
 
 
@@ -128,47 +130,43 @@ def caption_row(sl, items, y, w=6.0, gap=0.3, h=3.75):
 
 
 s = new(1)
-pic(s, "scene-day.jpg", 0, 0, W, H)
-rect(s, 0, 0, 9.6, H, DARK, alpha=95)
-rect(s, 0.8, 3.0, 0.12, 3.2, "7CC4E8")
-text(s, 1.3, 2.9, 8.0, 3.4, [("SAFAR-26", 72, WHITE, False, HEAD, 6), ("Bus Terminal Assistant", 36, "BFE3F5", False, HEAD)])
-text(s, 1.3, 7.3, 8.0, 2.2, [("Shehroz Riaz (502741)", 24, WHITE, True, BODY, 2), ("Aliyan Zulfiqar (479753)", 24, WHITE, True, BODY, 14),
-                             ("HCI and Computer Graphics", 18, "BFE3F5", False, BODY, 2), ("NUST Balochistan Campus, Fall 2026", 18, "BFE3F5")])
+pic(s, "scene-day.jpg", 9.8, 0, 10.2, H)
+rect(s, 0.9, 3.0, 1.6, 0.1, BRAND)
+text(s, 0.9, 3.4, 8.6, 2.2, [("SAFAR-26", 80, DARK, True, HEAD, 4)])
+text(s, 0.9, 5.4, 8.6, 1.2, [("Bus Terminal Assistant", 36, BRAND, False, HEAD)])
+text(s, 0.9, 7.6, 8.6, 2.4, [("Shehroz Riaz (502741)", 24, INK, True, BODY, 2), ("Aliyan Zulfiqar (479753)", 24, INK, True, BODY, 14),
+                             ("HCI and Computer Graphics", 20, MUTED, False, BODY, 2), ("NUST Balochistan Campus, Fall 2026", 20, MUTED)])
 
 s = new(2)
-rect(s, 0, 0, 7.4, H, BRAND)
-text(s, 0.9, 4.4, 6, 2.5, [("Contents", 56, WHITE, False, HEAD)])
+rect(s, 0.9, 2.6, 1.6, 0.1, BRAND)
+text(s, 0.9, 3.0, 6, 2.5, [("Contents", 56, DARK, True, HEAD)])
 for i, t in enumerate(["The problem", "Our traveller", "The terminal we built", "The helper and accessibility", "How we test"]):
     y = 1.5 + i * 1.65
-    text(s, 8.6, y, 1.6, 1.2, [(str(i + 1), 54, BRAND, False, HEAD)], anchor="middle")
-    text(s, 10.2, y, 9, 1.2, [(t, 36, INK, False, HEAD)], anchor="middle")
+    text(s, 8.6, y, 1.6, 1.2, [(str(i + 1), 44, BRAND, True, HEAD)], anchor="middle")
+    text(s, 10.2, y, 9, 1.2, [(t, 34, INK, False, HEAD)], anchor="middle")
     if i < 4:
-        rect(s, 8.6, y + 1.42, 10.4, 0.02, "C9DCE6")
+        rect(s, 8.6, y + 1.42, 10.4, 0.02, "E1E8ED")
 
 s = new(3)
-pic(s, "scene-rain.jpg", 0, 0, W, H)
-rect(s, 0, 0, W, H, DARK, alpha=84)
-text(s, 1.0, 0.9, 18, 3.4, [("Terminals are loud.", 80, WHITE, False, HEAD), ("Travellers are tired.", 80, "7CC4E8", False, HEAD)])
+text(s, 0.9, 1.0, 18, 4.0, [("Terminals are loud.", 80, DARK, True, HEAD), ("Travellers are tired.", 80, BRAND, True, HEAD)])
 for i, (a, b) in enumerate([("Who has the problem?", "First-time, tired and elderly travellers who cannot read small text."),
                             ("What goes wrong?", "Announcements are hard to hear. People miss buses and crowd the aisles."),
                             ("What do we build?", "A helper panel and a live 3D view that shows every answer.")]):
-    x = 1.0 + i * 6.1
-    rect(s, x, 6.2, 5.7, 3.6, WHITE)
-    rect(s, x, 6.2, 5.7, 0.14, BRAND)
-    text(s, x + 0.4, 6.7, 4.9, 3.0, [(a, 28, BRAND, True, HEAD, 10), (b, 24, INK)])
+    x = 0.9 + i * 6.2
+    rect(s, x, 6.0, 5.7, 0.06, BRAND)
+    text(s, x, 6.5, 5.4, 3.6, [(a, 28, DARK, True, HEAD, 12), (b, 24, MUTED)])
 
-s = new(4, TINT)
+s = new(4)
 title(s, "Four travellers")
 for i, (a, b, hi) in enumerate([("Family", "Children, heavy bags, one free hand.", False), ("Elderly", "Small text is hard. Tires quickly. Our persona.", True),
                                 ("Student or worker", "Knows phones. In a hurry.", False), ("Low literacy", "Knows numbers and symbols, not words.", False)]):
     x = 0.8 + i * 4.65
-    rect(s, x, 2.6, 4.35, 6.8, BRAND if hi else WHITE, line=None if hi else "C9DCE6")
-    text(s, x + 0.45, 3.0, 3.5, 1.6, [(str(i + 1), 80, WHITE if hi else BRAND, False, HEAD)])
-    text(s, x + 0.45, 5.2, 3.5, 4.0, [(a, 36, WHITE if hi else DARK, False, HEAD, 14), (b, 24, WHITE if hi else INK)])
+    rect(s, x, 2.6, 4.35, 6.8, TINT, line=BRAND if hi else "E1E8ED")
+    text(s, x + 0.45, 3.0, 3.5, 1.6, [(str(i + 1), 80, BRAND, True, HEAD)])
+    text(s, x + 0.45, 5.2, 3.5, 4.0, [(a, 32, DARK, True, HEAD, 14), (b, 24, MUTED)])
 foot(s, 4)
 
-s = new(5, TINT)
-rect(s, 0, 0, 12.2, H, WHITE)
+s = new(5)
 title(s, "Our traveller")
 text(s, 0.8, 2.3, 10.6, 3.6, [("An elderly traveller going to Lahore.", 30, INK, True, BODY, 10), ("The bus uses Bay 4.", 30, INK, False, BODY, 22),
                               ("Big text, short words, one button for each question. Every answer also shows on the big screen.", 24, MUTED)])
@@ -178,14 +176,14 @@ text(s, 3.8, 6.5, 8, 2.6, [("4.64 : 1", 72, BRAND, False, HEAD, 4), ("White on o
 pic_fit(s, "phone.jpg", 12.9, 0.7, 6.4, 9.9, frame=False)
 foot(s, 5)
 
-s = new(6, TINT)
+s = new(6)
 title(s, "One scene, all day")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Sun, sky, lamp and board clock follow one hour.  Sun on from 6:00 to 18:00 at angle A = 15 x (H - 6).", 22, MUTED)])
 caption_row(s, [("scene-day.jpg", "Day", "Sun at 60 degrees at 10:00."), ("scene-dusk.jpg", "Dusk", "The sky fades. Sun and lamp switch at 18:00."),
                 ("scene-night.jpg", "Night", "The lamp is on. Windows and the sign glow.")], 3.3)
 foot(s, 6)
 
-s = new(7, TINT)
+s = new(7)
 title(s, "The 2D board")
 pic_fit(s, "board-card.jpg", 0.8, 2.4, 11.2, 7.4)
 text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points.", 26, DARK, False, HEAD, 22),
@@ -195,16 +193,15 @@ text(s, 12.8, 2.5, 6.4, 7.5, [("Drawn pixel by pixel, as points.", 26, DARK, Fal
                               ("Clock", 24, BRAND, True, BODY, 2), ("12 ticks, 2 hands, 1 scene minute per second.", 20, INK)])
 foot(s, 7)
 
-s = new(8, DARK)
-title(s, "Plain WebGL. Our own shaders. Our own matrix maths.", WHITE, size=40)
+s = new(8)
+title(s, "Plain WebGL. Our own shaders. Our own matrix maths.", DARK, size=40)
 for i, (img, cap) in enumerate([("scene-day.jpg", "Depth test on"), ("scene-depthoff.jpg", "Depth test off (key D)")]):
     x = 0.8 + i * 9.3
     pic(s, img, x, 2.3, 9.1, 5.69)
-    text(s, x, 8.2, 9.1, 0.6, [(cap, 24, "7CC4E8", True, HEAD)])
-text(s, 0.8, 9.0, 18.4, 1.6, [("Buses, stalls and the hall are simple shapes placed by translate, rotate and scale. Round parts use Gouraud shading with vertex normals.", 22, "D5E8F2")])
+    text(s, x, 8.2, 9.1, 0.6, [(cap, 24, BRAND, True, HEAD)])
+text(s, 0.8, 9.0, 18.4, 1.6, [("Buses, stalls and the hall are simple shapes placed by translate, rotate and scale. Round parts use Gouraud shading with vertex normals.", 22, MUTED)])
 
 s = new(9)
-rect(s, 9.6, 0, 10.4, H, TINT)
 pic(s, "intent-crowd.jpg", 9.9, 2.2, 9.8, 6.125, frame=True)
 text(s, 9.9, 8.6, 9.8, 0.8, [("People coloured by speed. Slow walkers are counted.", 22, BRAND, True, HEAD)])
 title(s, "The crowd", w=8.5)
@@ -218,7 +215,6 @@ for i, (n, a, b) in enumerate([("900", "Separation", "Move away from close neigh
     text(s, 4.2, y, 4.9, 1.85, [(a, 28, DARK, True, BODY, 2), (b, 22, MUTED)], anchor="middle")
 
 s = new(10)
-rect(s, 8.8, 0, 11.2, H, TINT)
 pic(s, "intent-bay.jpg", 9.2, 2.2, 10.4, 6.5, frame=True)
 text(s, 9.2, 8.95, 10.4, 0.8, [("Intent 2: Bay 4 pulses and a route is drawn on the board.", 22, BRAND, True, HEAD)])
 title(s, "The helper panel", w=7.8)
@@ -231,7 +227,7 @@ for i, (n, a, b) in enumerate([("1", "Next bus to Lahore", "Marks the bus and sa
     text(s, 2.2, y, 6.2, 1.4, [(a, 28, DARK, True, BODY, 2), (b, 21, MUTED)], anchor="middle")
 text(s, 0.8, 10.6, 7.6, 0.4, [("Also: Accessibility and Start again.", 16, MUTED)])
 
-s = new(11, TINT)
+s = new(11)
 title(s, "Accessibility")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Our persona is elderly, so accessibility is a full panel, not a single button. Choices are saved in the browser.", 22, MUTED)])
 for i, (img, a, b) in enumerate([("crop-access.jpg", "Seven switches", "Contrast, calm motion, colour-blind safe, larger people, read aloud."),
@@ -241,45 +237,42 @@ for i, (img, a, b) in enumerate([("crop-access.jpg", "Seven switches", "Contrast
     pic_fit(s, img, x, 3.0, 6.0, 5.2)
     text(s, x, 8.45, 6.0, 2.0, [(a, 26, BRAND, True, HEAD, 4), (b, 22, INK)])
 
-s = new(12, TINT)
+s = new(12)
 title(s, "Weather and sky")
 text(s, 0.8, 1.9, 18.4, 0.9, [("Six weather modes and four times of day. Weather changes only how it looks, never the crowd or the bus timetable.", 22, MUTED)])
 caption_row(s, [("scene-rain.jpg", "Rain", "Wet ground, thicker haze, a rainbow after."), ("scene-fog.jpg", "Fog", "The far distance fades into the sky."),
                 ("scene-snow.jpg", "Snow", "Flakes settle on the roof, pines and hills.")], 3.3)
 foot(s, 12)
 
-s = new(13, BRAND)
-text(s, 0.8, 0.8, 18.4, 1.4, [("How we test", 46, WHITE, False, HEAD)])
-text(s, 0.8, 2.0, 18.4, 1.4, [("We write the test cases first. People who are not in our group try the program. We record time, errors, help requests and one surprise for each person.", 22, "D5E8F2")])
+s = new(13)
+title(s, "How we test")
+text(s, 0.8, 2.0, 18.4, 1.4, [("We write the test cases first. People who are not in our group try the program. We record time, errors, help requests and one surprise for each person.", 22, MUTED)])
 for i, (n, t) in enumerate([("5", "test cases, written before testing"), ("5", "people, not in our group (P1 to P5)"), ("10", "questions in the System Usability Scale")]):
     x = 0.8 + i * 6.3
-    rect(s, x, 4.1, 6.0, 5.6, WHITE)
-    text(s, x + 0.5, 4.5, 5.0, 3.0, [(n, 140, BRAND, False, HEAD)], anchor="middle")
+    rect(s, x, 4.1, 6.0, 5.6, TINT, line="E1E8ED")
+    text(s, x + 0.5, 4.5, 5.0, 3.0, [(n, 140, BRAND, True, HEAD)], anchor="middle")
     text(s, x + 0.5, 7.7, 5.0, 1.8, [(t, 28, INK)])
 
 s = new(14)
-pic(s, "scene-dusk.jpg", 0, 0, W, H)
-rect(s, 0, 0, W, H, DARK, alpha=78)
-text(s, 2.0, 2.2, 16, 4.5, [("Every answer is also a change in the picture.", 72, WHITE, False, HEAD)], anchor="middle")
-rect(s, 2.0, 7.2, 1.6, 0.1, "7CC4E8")
-text(s, 2.0, 7.6, 16, 1.0, [("The idea behind the SAFAR-26 assistant", 26, "BFE3F5")])
+text(s, 2.0, 2.4, 16, 4.5, [("Every answer is also a change in the picture.", 72, DARK, True, HEAD)], anchor="middle")
+rect(s, 2.0, 7.4, 1.6, 0.1, BRAND)
+text(s, 2.0, 7.9, 16, 1.0, [("The idea behind the SAFAR-26 assistant", 26, MUTED)])
 
 s = new(15)
 pic(s, "scene-night.jpg", 9.8, 0, 10.2, H)
-text(s, 0.8, 1.8, 8.6, 1.6, [("Thank you.", 72, DARK, False, HEAD)])
+text(s, 0.8, 1.8, 8.6, 1.6, [("Thank you.", 72, DARK, True, HEAD)])
 rect(s, 0.8, 3.7, 1.6, 0.1, BRAND)
 text(s, 0.8, 4.3, 8.6, 5.5, [("Shehroz Riaz, CMS 502741", 26, INK, True, BODY, 4), ("Aliyan Zulfiqar, CMS 479753", 26, INK, True, BODY, 20),
                              ("HCI and Computer Graphics", 20, MUTED, False, BODY, 2), ("NUST Balochistan Campus", 20, MUTED, False, BODY, 20),
                              ("github.com/zorhehs/hci-safar26", 22, BRAND, True, BODY, 20), ("Questions are welcome.", 22, INK)])
 
-s = new(16, TINT)
-text(s, 0.8, 0.8, 18.4, 1.4, [("Credits", 46, DARK, False, HEAD)])
+s = new(16)
+title(s, "Credits")
 for i, (a, b) in enumerate([("Our own screenshots", "Every picture is a screenshot of the SAFAR-26 program, taken from our own code."),
                             ("AI help", "We used an AI tool for code and text and declare it in Appendix B of our report."),
                             ("Code and files", "github.com/zorhehs/hci-safar26")]):
     x = 0.8 + i * 6.3
-    rect(s, x, 3.0, 6.0, 4.6, WHITE, line="C9DCE6")
-    rect(s, x, 3.0, 6.0, 0.14, BRAND)
+    rect(s, x, 3.0, 6.0, 4.6, TINT, line="E1E8ED")
     text(s, x + 0.5, 3.7, 5.0, 4.0, [(a, 32, BRAND, True, HEAD, 12), (b, 26, INK)])
 
 prs.save(OUT)
