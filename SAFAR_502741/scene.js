@@ -189,6 +189,22 @@ function buildPine() {
   return { positions, normals };
 }
 
+// Builds a cone of base radius 1 and height 1 standing on y = 0 with its tip at y = 1. The side
+// normals lean upward and are smooth round the cone. parity 0 or 1 builds only the even or odd
+// slices (two such cones give stripes), -1 builds all of them. Input: segments, parity.
+// Output: { positions, normals }.
+function buildCone(segments, parity) {
+  const positions = [], normals = [];
+  for (let i = 0; i < segments; i++) {
+    if (parity >= 0 && i % 2 !== parity) continue;
+    const a0 = (i / segments) * Math.PI * 2, a1 = ((i + 1) / segments) * Math.PI * 2;
+    const lean = (a) => vec3Normalize([Math.cos(a), 0.5, Math.sin(a)]);
+    positions.push(Math.cos(a0), 0, Math.sin(a0), Math.cos(a1), 0, Math.sin(a1), 0, 1, 0);
+    normals.push(...lean(a0), ...lean(a1), ...lean((a0 + a1) / 2));
+  }
+  return { positions, normals };
+}
+
 // Builds a sphere of radius 1 from rings and segments. Every normal points straight
 // out from the centre, so Gouraud shading makes it look smooth.
 // Input: rings, segments. Output: { positions, normals }.
@@ -231,7 +247,10 @@ function initScene(gl) {
     prism: make(buildPrism()),
     arrowhead: make(buildArrowhead()),
     tumble: make(buildTumble(SETTINGS.busUpperTop)),
-    sphere: make(buildSphere(10, 16))
+    sphere: make(buildSphere(10, 16)),
+    cone: make(buildCone(12, -1)),
+    coneA: make(buildCone(12, 0)),
+    coneB: make(buildCone(12, 1))
   };
 }
 
@@ -581,46 +600,6 @@ function drawBus(app, bus) {
     const float = 4 * Math.sin(app.clockTime * 4);
     top(c, mat4Chain(mat4Translate(0, 96 + float, 0), mat4RotateY(app.clockTime * 2), mat4RotateZ(Math.PI / 4), mat4Scale(16, 16, 5)), s.routeColor, 0);
   }
-}
-
-// Draws the small symbol on a stall sign; each stall has its own shape.
-// Input: app, stall, position matrix of the sign face. Output: none.
-function drawSymbol(app, stall, at) {
-  const sc = app.scene, white = SETTINGS.symbolColor, up = mat4RotateX(Math.PI / 2);
-  const box = (x, y, w, h) => drawPart(app, sc.cube, mat4Chain(at, mat4Translate(x, y, 0), mat4Scale(w, h, 1)), white, 0);
-  if (stall.symbol === "cube") box(0, 0, 8, 8);
-  if (stall.symbol === "cylinder") drawPart(app, sc.cylinder, mat4Chain(at, up, mat4Scale(5, 1, 5)), white, 0);
-  if (stall.symbol === "triangle") drawPart(app, sc.triangle, mat4Chain(at, mat4RotateZ(Math.PI / 2), up, mat4Scale(12, 1, 12)), white, 0);
-  if (stall.symbol === "arrow") drawPart(app, sc.arrow, mat4Chain(at, up, mat4Scale(16, 1, 16)), white, 0);
-  if (stall.symbol === "cross") { box(0, 0, 12, 3); box(0, 0, 3, 12); }
-  if (stall.symbol === "bar") { box(0, -4, 12, 2); box(0, 0, 12, 2); box(0, 4, 12, 2); }
-}
-
-// Draws one stall: counter with goods, two posts, a tilted canopy roof with a light
-// edge, and a framed sign with its symbol. The sign glows at night.
-// Input: app, stall from SETTINGS.stalls, whether it is highlighted. Output: none.
-function drawStall(app, stall, highlighted) {
-  const s = SETTINGS, c = app.scene.cube, w = s.stallWidth, d = s.stallDepth;
-  const at = (x, y, z) => mat4Translate(stall.x + x, y, stall.z + z);
-  drawShadow(app, stall.x, stall.z, w + 8, d + 8, s.stallRoofHeight);
-  drawPart(app, c, mat4Chain(at(0, s.stallHeight / 2, 0), mat4Scale(w, s.stallHeight, d)), s.counterColor);
-  drawPart(app, c, mat4Chain(at(0, s.stallHeight + 1, 2), mat4Scale(w + 4, 2, d + 4)), s.counterTopColor);
-  for (let i = 0; i < s.goodsCount; i++) {
-    const gx = -w / 2 + 9 + i * ((w - 18) / (s.goodsCount - 1));
-    drawPart(app, app.scene.cylinder, mat4Chain(at(gx, s.stallHeight + 6, d / 2 - 6), mat4Scale(3, 8, 3)), stall.color);
-  }
-  for (const px of [-w / 2 + 3, w / 2 - 3]) {
-    const h = s.stallRoofHeight - s.stallHeight;
-    drawPart(app, c, mat4Chain(at(px, s.stallHeight + h / 2, d / 2 - 2), mat4Scale(3, h, 3)), s.roofColor);
-  }
-  const canopy = highlighted ? s.routeColor : stall.color, rise = s.stallRoofRise;
-  drawPart(app, app.scene.prism, mat4Chain(at(0, s.stallRoofHeight, 1), mat4Scale(w + 14, rise, d + 16)), canopy);
-  drawPart(app, c, mat4Chain(at(0, s.stallRoofHeight + rise, 1), mat4Scale(w + 14, 2, 3)), s.roofColor);
-  drawPart(app, c, mat4Chain(at(0, s.stallRoofHeight - 1.5, (d + 16) / 2 + 0.5), mat4Scale(w + 14, 3, 1.5)), s.awningWhite);
-  const signY = s.stallRoofHeight + rise + 12;
-  drawPart(app, c, mat4Chain(at(0, signY, d / 2 - 0.6), mat4Scale(48, 20, 1)), s.signFrameColor);
-  drawPart(app, c, mat4Chain(at(0, signY, d / 2), mat4Scale(44, 16, 2)), stall.color, app.light.lampOn ? 0 : 1);
-  drawSymbol(app, stall, at(0, signY, d / 2 + 1.5));
 }
 
 // Turns the entrance arrow a little toward its target each frame and draws it.

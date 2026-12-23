@@ -30,36 +30,7 @@ tpl = (here / "SAFAR_Submission.tpl.tex").read_text()
 (here / "SAFAR_Submission.tex").write_text(tpl.replace("%%TESTLOG%%", test_rows()))
 
 
-guide_pre = (here / "guide_preamble.tex").read_text()
-sheets = ["H1", "H2", "H3", "H4", "H5", "H6", "W1", "W2", "W3", "W4", "W5"]
-
-sketch = r"""\\clearpage
-\\noindent\\fcolorbox{warn}{warn!8}{\\parbox{\\dimexpr\\textwidth-2\\fboxsep-2\\fboxrule}{\\centering\\large\\bfseries\\color{warn}DRAW THIS BY HAND ON PAPER: Part 2, five paper sketches}}
-\\par\\vspace{2pt}
-{\\small\\textbf{The manual asks:} Before opening Figma, draw five screens on paper with a pencil: welcome, assistant menu, bus result for your destination city, an error or empty state, and an accessible version of the menu (larger text and higher contrast).}
-\\par\\vspace{2pt}\\noindent\\rule{\\textwidth}{0.4pt}\\par
-Use one phone-shaped box for each screen, about 6 cm wide and 12 cm high. Draw boxes for buttons, wavy lines for body text, and write the real words for titles and buttons. Copy the five screens below with a pencil.
-\\begin{figure}[H]
-\\centering
-\\includegraphics[width=0.185\\textwidth]{sketch-1.png}\\hfill\\includegraphics[width=0.185\\textwidth]{sketch-2.png}\\hfill\\includegraphics[width=0.185\\textwidth]{sketch-3.png}\\hfill\\includegraphics[width=0.185\\textwidth]{sketch-4.png}\\hfill\\includegraphics[width=0.185\\textwidth]{sketch-5.png}
-\\caption{Copy these five screens: 1 Welcome, 2 Assistant menu, 3 Bus result for Lahore, 4 Empty state (no guide free), 5 Accessible menu (big text, high contrast).}
-\\end{figure}
-\\textbf{Write these notes in the margins of your sketches:}
-\\begin{itemize}[nosep]
-\\item 1 Welcome: ``buttons at the bottom, easy for the thumb, no menu to hunt for''.
-\\item 2 Menu: ``icons always with words; one main action filled, the rest outlined''.
-\\item 3 Result: ``yellow and thick border, not colour alone''.
-\\item 4 Empty state: ``no red error text, no blame; always offer a next step''.
-\\item 5 Accessible menu: ``text at least 22 px, thicker borders, higher contrast, buttons about 1.5 times taller''.
-\\end{itemize}
-\\textbf{Draw arrows between the screens:} Welcome $\\to$ Menu $\\to$ Result (Task 1); Menu $\\to$ Guide $\\to$ No guide free $\\to$ Show me the way $\\to$ Result; Menu $\\to$ Accessibility $\\to$ Accessible menu; every ``Start again'' $\\to$ Welcome.
-\\handfoot
-"""
-
-body = "\\begin{document}\n\\section*{Handwriting guide: what to write and draw}\n\\textbf{This is not part of the report.} Read each sheet, then copy it onto paper by hand. The report has a blank page where each handwritten page goes.\n" + "\n".join("\\input{hand/%s.tex}" % x for x in sheets) + "\n\\end{document}\n"
-(here / "SAFAR_Handwriting_Guide.tex").write_text(guide_pre + body)
-
-order = ["settings.js", "math.js", "scene.js", "props.js", "world.js", "weather.js", "hall.js", "buses.js", "busmotion.js", "board.js", "crowd.js", "access.js", "panel.js", "post.js", "main.js", "index.html", "style.css"]
+order = ["settings.js", "math.js", "scene.js", "props.js", "stalls.js", "world.js", "weather.js", "hall.js", "buses.js", "busmotion.js", "board.js", "crowd.js", "access.js", "panel.js", "post.js", "main.js", "index.html", "style.css"]
 code = [r"""\documentclass[a4paper,10pt]{article}
 \usepackage[margin=1.6cm,top=2.2cm]{geometry}
 \usepackage{fontspec}

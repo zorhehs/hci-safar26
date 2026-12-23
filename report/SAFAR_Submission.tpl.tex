@@ -30,13 +30,11 @@
 % Hand sheets: the red banner, the manual's own wording, then exactly what to copy onto paper.
 \newcommand{\handhead}[3]{%
 \clearpage
-\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\large\bfseries\color{warn}
-WRITE THIS BY HAND ON PAPER: #1, #2}}
-\par\vspace{2pt}
+\noindent{\large\bfseries #1: #2}\hfill{\footnotesize\color{warn}\textbf{Write this yourself by hand}}
+\par\vspace{1pt}\noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}
 {\small\textbf{The manual asks:} #3}
-\par\vspace{2pt}
-\noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}}
-\newcommand{\handfoot}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\\{\footnotesize\color{warn}\textbf{On paper:} blue or black pen, your own handwriting (diagrams may be pencil). Sign at the bottom of the page. Replace this sheet with your handwritten page, and keep a photocopy or scan.}}
+\par\vspace{4pt}}
+\newcommand{\handfoot}{\par}
 
 % A blank sheet: the handwritten page is pasted here after printing.
 \newcommand{\blankpage}[2]{\clearpage\noindent{\large\bfseries #1: #2}\par\vspace*{\fill}}
@@ -149,8 +147,8 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \item Every control can be reached and used with Tab and Enter and has a text label. \hfill(accessibility)
 \end{enumerate}
 
-\blankpage{H1}{Task analysis (by hand)}
-\blankpage{W1}{Written answers, Part 1 (by hand)}
+\input{hand/H1.tex}
+\input{hand/W1.tex}
 
 % ------------------------------------------------------------------ PART 2
 \clearpage
@@ -159,7 +157,7 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \subsection*{2.1 Low fidelity: five paper sketches}
 The five screens were first drawn on paper with a pencil: welcome, assistant menu, bus result for Lahore, an error or empty state, and an accessible version of the menu (larger text, higher contrast). The sketches are on the next page. A digital copy of the same five screens is on the Figma page ``Low fidelity.
 
-\blankpage{Part 2}{five paper sketches}
+\input{hand/S.tex}
 
 \clearpage
 \subsection*{2.2 Medium fidelity: Figma frames}
@@ -207,8 +205,8 @@ Signifiers or affordance & 3 & Icons with words; a chevron on the main button & 
 \renewcommand{\arraystretch}{1}
 
 
-\blankpage{H2}{Action cycle (by hand)}
-\blankpage{W2}{Written answers, Part 2 (by hand)}
+\input{hand/H2.tex}
+\input{hand/W2.tex}
 
 % ------------------------------------------------------------------ PART 3
 \clearpage
@@ -276,11 +274,11 @@ We chose a high separation weight so people do not touch in narrow aisles; align
 \caption{Left: depth test off (D); buses and stalls overlap in the wrong order. Right: evening scene at 19:06, lamp on and windows lit.}
 \end{figure}
 
-\blankpage{H3}{Lines and circles (by hand)}
-\blankpage{H4}{Transformations (by hand)}
-\blankpage{H5}{Separation by hand}
-\blankpage{H6}{Gouraud by hand}
-\blankpage{W3}{Written answers, Part 3 (by hand)}
+\input{hand/H3.tex}
+\input{hand/H4.tex}
+\input{hand/H5.tex}
+\input{hand/H6.tex}
+\input{hand/W3.tex}
 
 % ------------------------------------------------------------------ PART 4
 \clearpage
@@ -333,7 +331,7 @@ The assistant is not a real chatbot and no AI or language model is connected. It
 \caption{Run 2: depth test off, evening scene, large-text mode, and the pause screen with passenger positions.}
 \end{figure}
 
-\blankpage{W4}{Written answers, Part 4 (by hand)}
+\input{hand/W4.tex}
 
 % ------------------------------------------------------------------ PART 5
 \clearpage
@@ -383,7 +381,7 @@ SUS score (0--100) & & & & & & \\\hline
 \subsection*{5.5 Two changes made because of the test, and the Norman principle improved}
 \ruled{7}
 
-\blankpage{W5}{Written answers, Part 5 (by hand)}
+\input{hand/W5.tex}
 
 % ------------------------------------------------------------------ PROCESS
 \clearpage
