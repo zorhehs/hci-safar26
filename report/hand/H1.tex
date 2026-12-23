@@ -1,0 +1,28 @@
+\handhead{H1}{Task analysis (by hand)}{Draw a hierarchy diagram of Task 1: the goal at the top, subgoals below, the actions at the bottom. Mark with a star each step where an error is likely, and write what error.}
+\textbf{Draw this on your paper} (pencil is allowed for diagrams). Draw the boxes, join them with lines, and put the star next to each action that has one.
+
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.84,transform shape,x=1cm,y=1cm,box/.style={draw,rounded corners=2pt,align=center,font=\small,inner sep=4pt,text width=2.75cm},goal/.style={box,text width=6cm,fill=black!6,font=\small\bfseries},sub/.style={box,text width=3.9cm,fill=black!3},line/.style={thick}]
+\node[goal] (g) at (8,9.2) {GOAL: find the bus to Lahore};
+\node[sub] (s1) at (1.9,6.9) {1. Open the assistant};
+\node[sub] (s2) at (7.2,6.9) {2. Ask for the next bus};
+\node[sub] (s3) at (14.2,6.9) {3. Understand the answer};
+\node[box] (a1) at (1.9,4.2) {1a. Look at the buttons in the left column $\bigstar$};
+\node[box] (a2) at (5.5,4.2) {2a. Find ``Next bus to Lahore'' (the filled blue button) $\bigstar$};
+\node[box] (a3) at (9.0,4.2) {2b. Tap it once $\bigstar$};
+\node[box] (a4) at (12.5,4.2) {3a. Read the bay and the minutes $\bigstar$};
+\node[box] (a5) at (16.0,4.2) {3b. Look at the big screen: arrow and Bay 4 $\bigstar$};
+\foreach \a/\b in {g/s1,g/s2,g/s3,s1/a1,s2/a2,s2/a3,s3/a4,s3/a5}{\draw[line] (\a.south) -- (\b.north);}
+\end{tikzpicture}
+\end{center}
+\vspace{2mm}
+\textbf{Write the errors under the diagram, one line for each star:}
+\begin{enumerate}[nosep,leftmargin=*,label={$\bigstar$ \textbf{\arabic*}\;}]
+\item (1a) The user does not see the buttons, or looks for a search box or a menu first.
+\item (2a) The user taps ``Which bay is my bus?'' because it also talks about the bus.
+\item (2b) The user taps twice and does not know the first tap worked.
+\item (3a) The user reads the minutes but not the bay number.
+\item (3b) The user does not look at the big screen, so does not connect ``Bay 4'' with a real place.
+\end{enumerate}
+\handfoot

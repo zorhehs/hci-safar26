@@ -1,18 +1,20 @@
 \documentclass[a4paper,11pt]{article}
 \usepackage[margin=2cm,top=2.4cm,bottom=2.2cm]{geometry}
 \usepackage{fontspec}
-\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
 \graphicspath{{img/}{../presentation/img/}}
 \definecolor{brand}{HTML}{247CA8}
 \definecolor{warn}{HTML}{B3261E}
@@ -26,21 +28,16 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 
-% A sheet that tells the students to write something by hand and put their own page here.
-\newcommand{\handpage}[3]{%
+% Hand sheets: the red banner, the manual's own wording, then exactly what to copy onto paper.
+\newcommand{\handhead}[3]{%
 \clearpage
-\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\Large\bfseries\color{warn}
-STOP: YOU MUST WRITE THIS PAGE YOURSELF, BY HAND\\[2pt]\large #1: #2}}
-\vspace{6pt}
-
-\textbf{What the manual asks for:}
-#3
-
-\vspace{4pt}
-\noindent\fcolorbox{warn}{white}{\parbox[c][11.5cm][c]{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\color{warn}\Large\bfseries
-Take this sheet out and put your handwritten page(s) here.\\[8pt]\normalsize\mdseries
-Blue or black pen, your own handwriting (diagrams may be in pencil).\\Use numbers from your own scene.\\Sign at the bottom of each handwritten page.\\Keep a photocopy or scan.}}
-}
+\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\centering\large\bfseries\color{warn}
+WRITE THIS BY HAND ON PAPER: #1, #2}}
+\par\vspace{2pt}
+{\small\textbf{The manual asks:} #3}
+\par\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}\par\vspace{2pt}}
+\newcommand{\handfoot}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\\{\footnotesize\color{warn}\textbf{On paper:} blue or black pen, your own handwriting (diagrams may be pencil). Sign at the bottom of the page. Replace this sheet with your handwritten page, and keep a photocopy or scan.}}
 
 % A box that marks something that can only be filled from real work (tests, sketches).
 \newcommand{\fillbox}[2]{%
@@ -50,35 +47,42 @@ Blue or black pen, your own handwriting (diagrams may be in pencil).\\Use number
 
 % ------------------------------------------------------------------ 1 TITLE PAGE
 \thispagestyle{fancy}
+\noindent\fbox{\begin{minipage}[c][2.6cm][c]{2.9cm}\centering\includegraphics[height=2.3cm]{nust-emblem.png}\end{minipage}}%
+\fbox{\begin{minipage}[c][2.6cm][c]{\dimexpr\textwidth-2.9cm-4\fboxsep-4\fboxrule\relax}\centering
+{\Large\bfseries National University of Sciences \& Technology (NUST)}\\[3pt]
+{\large Balochistan Campus (NBC), Department of Computer Science}\end{minipage}}
+
+\vspace{1.1cm}
 \begin{center}
-{\large National University of Sciences and Technology (NUST)\\NUST Balochistan Campus (NBC), Quetta\\Department of Computer Sciences}\\[10pt]
-{\large HCI and Computer Graphics}\\
-{\large End Semester Project}\\[14pt]
-{\Huge\bfseries\color{brand} SAFAR-26}\\[4pt]
-{\Large The Bus Terminal Assistant}\\[8pt]
-{\small Appendix A: Title page}
+{\Large\bfseries Department of Computer Science}\\[6pt]
+{\large\bfseries HCI and Computer Graphics}\\[4pt]
+{\large\bfseries Class: BSCS Fall 2026}\\[4pt]
+{\large\bfseries End Semester Project: SAFAR-26, The Bus Terminal Assistant}
 \end{center}
-\vspace{4pt}
-\renewcommand{\arraystretch}{1.9}
-\par\noindent\begin{tabular}{|L{5.0cm}|L{11.0cm}|}
+\vspace{0.8cm}
+\renewcommand{\arraystretch}{1.5}
+\par\noindent\begin{tabular}{|L{5.6cm}|L{10.4cm}|}
 \hline
-\textbf{Field} & \textbf{Entry}\\\hline
-Member 1: name and CMS ID & Shehroz Riaz, CMS 502741\\\hline
-Member 2: name and CMS ID & Aliyan Zulfiqar, CMS 479753\\\hline
-Persona, destination city, bay and brand hue & Elderly traveller, Lahore, Bay 4, hue 200 (HSL(200, 65\%, 40\%))\\\hline
-Program and section & \\\hline
-Submitted to & \\\hline
-Figma link (view access) & \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}\\\hline
-Code (same as the uploaded folder SAFAR\_502741) & \url{https://github.com/zorhehs/hci-safar26}\\\hline
-Date of submission & \\\hline
-Total pages & \\\hline
+\textbf{Member 1} & Shehroz Riaz\\\hline
+\textbf{CMS ID} & 502741\\\hline
+\textbf{Member 2} & Aliyan Zulfiqar\\\hline
+\textbf{CMS ID} & 479753\\\hline
+\textbf{Department} & BS Computer Science\\\hline
+\textbf{Semester} & 5th semester\\\hline
+\textbf{Program and section} & \\\hline
+\textbf{Persona, destination, bay, brand hue} & Elderly traveller, Lahore, Bay 4, hue 200\\\hline
+\textbf{Submitted to} & \\\hline
+\textbf{Figma link (view access)} & \url{https://www.figma.com/design/ut4HZ3eHmaU7aPrc6RvKzb}\\\hline
+\textbf{Code folder} & SAFAR\_502741 (same as the printed code)\\\hline
+\textbf{Date of submission} & \\\hline
+\textbf{Total pages} & \\\hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 
-\vspace{10pt}
-\textbf{Contents in the order the manual asks for}
+\vspace{0.7cm}
+\textbf{Contents, in the order the manual asks}
 \begin{enumerate}[nosep,leftmargin=*]
-\item Title page (Appendix A, this page)
+\item Title page (Appendix A)
 \item Declaration of originality and AI use (Appendix B)
 \item Part 1: problem, persona, tasks, requirements, H1, W1
 \item Part 2: paper sketches, Figma screenshots and link, Norman review, H2, W2
@@ -86,10 +90,8 @@ Total pages & \\\hline
 \item Part 4: intent table, screenshots, W4
 \item Part 5: test cases, results, SUS scores, changes, W5
 \item Work log and test log
-\item Full source code with line numbers (printed separately and bound at the end)
+\item Full source code with line numbers (bound at the end)
 \end{enumerate}
-\vspace{6pt}
-\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\bfseries\color{warn}Red sheets in this file are the pages you must write yourself by hand: H1 to H6 and W1 to W5. Brown boxes are for results that only real work can give (sketches, test people, SUS). Remove this note and the red sheets before printing the final copy.}}
 
 % ------------------------------------------------------------------ 2 DECLARATION
 \clearpage
@@ -161,14 +163,8 @@ Elderly and first-time travellers in a loud, crowded terminal cannot easily find
 \item Every control can be reached and used with Tab and Enter and has a text label. \hfill(accessibility)
 \end{enumerate}
 
-\handpage{H1}{Task analysis (by hand)}{
-Draw a hierarchy diagram of Task 1 (finding the bus to Lahore): the goal at the top, subgoals below, and the actions at the bottom. Mark with a star each step where an error is likely, and write what error.}
-\handpage{W1}{Think and explain (written, by hand)}{
-\begin{itemize}[nosep]
-\item Your persona has one limitation that most designers forget. Name it and explain how your design will respect it.
-\item A noisy hall changes how people use an app. List three ways that noise, crowds or time pressure change what your users can do, and give one design response to each.
-\item Why is it risky to design only for yourself and your classmates?
-\end{itemize}}
+\input{hand/H1.tex}
+\input{hand/W1.tex}
 
 % ------------------------------------------------------------------ PART 2
 \clearpage
@@ -228,14 +224,8 @@ Signifiers or affordance & 3 & Icons with words; a chevron on the main button & 
 \fillbox{scores are a draft}{Agree the scores as a group and change them if you disagree.}
 \fillbox{the principle you improved after the usability test (Part 5)}{Write which one principle you improved and what you changed. Fill this after the real test.}
 
-\handpage{H2}{Action cycle (by hand)}{
-Take Task 1 and map every step of it on Norman's seven stages of action: goal, plan, specify, perform, perceive, interpret, compare. For each step write what the user does and what your screen shows. Mark the biggest gulf of execution and the biggest gulf of evaluation.}
-\handpage{W2}{Think and explain (written, by hand)}{
-\begin{itemize}[nosep]
-\item Your text and brand colour passed or failed the contrast check. What was the ratio, and what did you change?
-\item Choose one screen and explain how it helps a user who has never seen the app before.
-\item Your elderly persona taps the wrong button. What does your design do, and why is that kinder than an error message in red text?
-\end{itemize}}
+\input{hand/H2.tex}
+\input{hand/W2.tex}
 
 % ------------------------------------------------------------------ PART 3
 \clearpage
@@ -303,23 +293,11 @@ We chose a high separation weight so people do not touch in narrow aisles; align
 \caption{Left: depth test off (D); buses and stalls overlap in the wrong order. Right: evening scene at 19:06, lamp on and windows lit.}
 \end{figure}
 
-\handpage{H3}{Lines and circles (by hand)}{
-(a) Choose the centres of two bays on your own board and write their pixel coordinates. Use the integer line algorithm for the line between them and make a table of the first 12 pixels: step, error value, decision and pixel (x, y).\\
-(b) Use the midpoint circle algorithm for the radius of your own bus marker and list the pixels of the first octant.\\
-Check both against your program and attach the program's pixel list.}
-\handpage{H4}{Transformations (by hand)}{
-Take one vertex of your own bus and write its coordinates in the bus's own space. Scale it by 2, rotate it 90 degrees anticlockwise about the origin, then translate it by (40, 25). Write the point after each step. Then do the same three steps in the order translate, rotate, scale and compare the two answers. Check the first answer in your program.}
-\handpage{H5}{Separation by hand}{
-Freeze your crowd with the pause key and pick three passengers that are close to each other. Write their positions from the screen. For the middle one, add up (its position minus the neighbour's position) divided by the squared distance, once for each neighbour. Then multiply the result by your separation weight. Show every step. Check it against your program and attach the printed positions.}
-\handpage{H6}{Gouraud by hand}{
-Choose an hour between 7 and 17 and compute the sun elevation A. Two vertices of a wall have normals (0, 1) and (1, 0). Compute the light at each vertex with the rule above (leave out ambient), then the light at the middle of the edge between them by blending the two vertex values equally. Write why the middle value is not the light computed directly from the middle normal.}
-\handpage{W3}{Think and explain (written, by hand)}{
-\begin{itemize}[nosep]
-\item Your passengers are tired, so you increase separation and the crowd spreads out. Explain how this changes the behaviour and why the weight cannot be set to a huge value.
-\item Switch the depth test off. Describe what you see and why.
-\item Why does a pillar look flat with a single colour but round with Gouraud shading? Where does Gouraud shading look wrong?
-\item Your clock runs one scene minute for each real second. Explain how you keep the clock, the sun and the lamp in step.
-\end{itemize}}
+\input{hand/H3.tex}
+\input{hand/H4.tex}
+\input{hand/H5.tex}
+\input{hand/H6.tex}
+\input{hand/W3.tex}
 
 % ------------------------------------------------------------------ PART 4
 \clearpage
@@ -372,12 +350,7 @@ The assistant is not a real chatbot and no AI or language model is connected. It
 \caption{Run 2: depth test off, evening scene, large-text mode, and the pause screen with passenger positions.}
 \end{figure}
 
-\handpage{W4}{Think and explain (written, by hand)}{
-\begin{itemize}[nosep]
-\item Which two of your intents matter most to your persona, and why?
-\item Show one place where the panel and the scene could disagree (for example the reply says 5 minutes but the bus is already there). How does your code prevent it?
-\item Your persona taps Reset by mistake while following a route. What happens, and is that acceptable?
-\end{itemize}}
+\input{hand/W4.tex}
 
 % ------------------------------------------------------------------ PART 5
 \clearpage
@@ -431,12 +404,7 @@ SUS score (0--100) & & & & & & \\\hline
 \subsection*{5.5 Two changes made because of the test}
 \fillbox{two or more changes}{Show the before and after screenshot of each change. Then run Task 1 again with at least two of the same people and compare their times: P\_\_ before \_\_ s, after \_\_ s; P\_\_ before \_\_ s, after \_\_ s.}
 
-\handpage{W5}{Think and explain (written, by hand)}{
-\begin{itemize}[nosep]
-\item Which finding surprised you the most, and what does it say about designing for yourself?
-\item A participant gave a high SUS score but made many errors. How can that happen? Which measure would you trust more?
-\item Five participants find most major problems, but not all. Name one kind of user your five did not include and what you would do about it.
-\end{itemize}}
+\input{hand/W5.tex}
 
 % ------------------------------------------------------------------ PROCESS
 \clearpage
@@ -487,5 +455,19 @@ The expected result is worked out from the code before running. Run each test on
 \end{longtable}
 \normalsize
 \renewcommand{\arraystretch}{1}
+
+% ------------------------------------------------------------------ READ ME (remove)
+\clearpage
+\noindent\fcolorbox{warn}{warn!8}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\Large\bfseries\color{warn}READ ME, THEN REMOVE THIS PAGE BEFORE PRINTING}}
+
+\medskip
+\begin{itemize}
+\item \textbf{Red sheets} (H1 to H6, W1 to W5) show exactly what to draw or write. Copy each one onto paper by hand, in blue or black pen (diagrams may be pencil), sign the bottom of each page, then put your handwritten page where the red sheet is. Do not print the red sheets.
+\item \textbf{Brown boxes} mark what only real work can give: your five paper sketches, test results, SUS scores, problems and changes, the work log, the checkpoints, and the actual results in the test log. Do not invent these.
+\item H5 uses the pause screen printed in this report. If you make your own pause screen, redo the sums with your own three passengers.
+\item The persona, the Norman scores and the first test-case details are drafts. Change them to your own view.
+\item Appendix B: if you used these notes for the hand tasks, say so in the AI table.
+\item Write the date, program, section, ``submitted to'' and total pages on the title page. Number the code pages so they continue after the last page of this report.
+\end{itemize}
 
 \end{document}

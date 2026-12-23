@@ -1,0 +1,11 @@
+\handhead{W3}{Think and explain (written, by hand)}{Your passengers are tired, so you increase separation and the crowd spreads out. Explain how this changes the behaviour and why the weight cannot be set to a huge value. Switch the depth test off. Describe what you see and why. Why does a pillar look flat with a single colour but round with Gouraud shading? Where does Gouraud shading look wrong? Your clock runs one scene minute for each real second. Explain how you keep the clock, the sun and the lamp in step.}
+\textbf{Write this in your own handwriting.}
+
+\textbf{1. More separation.} Passengers keep more distance from each other, so the crowd spreads out and fills more of the hall. If the weight is huge, separation is stronger than alignment, cohesion and the pull of the guides, so people push away from each other, hit the walls and the stalls and stop moving like a flock. The maximum speed also limits how far any force can push a person.
+
+\textbf{2. Depth test off (press D).} Objects are drawn in the order they are sent and not by distance. A far object drawn later covers a near object. I see buses drawn over the pillars they should be behind, and stalls drawn over the buses. (Look at your own screen and write what you really see.) With the depth test on, each pixel keeps only the nearest object.
+
+\textbf{3. Flat and round.} With one colour every point of the pillar gets the same light, so it shows no curve. With Gouraud shading the light is worked out at each vertex from its normal and blended across the surface, so the shade changes smoothly and the pillar looks round. It looks wrong when there are few vertices or a sharp highlight: a highlight inside a face is missed because light is worked out only at the corners.
+
+\textbf{4. Clock, sun and lamp.} One variable, the scene minutes, is the only source of time. The board clock, the hour for the sun (elevation $A = 15(H-6)$), the sky colour and the lamp switch all read that same variable in every frame, so they cannot disagree.
+\handfoot

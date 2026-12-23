@@ -1,0 +1,28 @@
+\handhead{H5}{Separation by hand}{Freeze your crowd with the pause key and pick three passengers that are close to each other. Write their positions from the screen. For the middle one, add up (its position minus the neighbour's position) divided by the squared distance, once for each neighbour. Then multiply the result by your separation weight. Show every step. Check it against your program and attach the printed positions.}
+\textbf{Write this.} Positions read from the pause screen in Run 2 (Figure with the pause box). Separation weight = \textbf{900}.
+\renewcommand{\arraystretch}{1.3}
+\par\noindent\begin{tabular}{|L{3.5cm}|L{3cm}|L{4cm}|}
+\hline
+\textbf{Role} & \textbf{Passenger} & \textbf{Position (x, z)}\\\hline
+Middle & P1 & (221.7, 101.6)\\\hline
+Neighbour & P22 & (213.9, 98.6)\\\hline
+Neighbour & P16 & (220.8, 111.6)\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\textbf{Neighbour P22.} difference = middle $-$ neighbour = $(221.7-213.9,\; 101.6-98.6) = (7.8,\; 3.0)$.\\
+squared distance $= 7.8^2 + 3.0^2 = 60.84 + 9.00 = 69.84$.\\
+term = difference / squared distance = $(7.8/69.84,\; 3.0/69.84) = (0.11168,\; 0.04296)$.
+
+\textbf{Neighbour P16.} difference = $(221.7-220.8,\; 101.6-111.6) = (0.9,\; -10.0)$.\\
+squared distance $= 0.81 + 100.00 = 100.81$.\\
+term = $(0.9/100.81,\; -10.0/100.81) = (0.00893,\; -0.09920)$.
+
+\textbf{Sum of the terms} $= (0.11168 + 0.00893,\; 0.04296 - 0.09920) = (0.12061,\; -0.05624)$.
+
+\textbf{Multiply by the weight 900:} $(0.12061 \times 900,\; -0.05624 \times 900) = \textbf{(108.55,\; -50.61)}$.
+
+\textbf{Check.} The pause box prints ``Separation x weight: (108.85, $-$50.74)''. The small difference is because the screen shows the positions rounded to one decimal place and the program uses the exact positions. Write this sentence. Attach the printed pause screen (the Run 2 pause picture).
+
+\textbf{Important.} If you pause the scene yourself, your numbers will be different. Use the same steps with the three passengers on your own screen and write your own numbers. The numbers above belong to the pause screen printed in this report.
+\handfoot

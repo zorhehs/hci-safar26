@@ -1,0 +1,52 @@
+\handhead{H3}{Lines and circles (by hand)}{(a) Choose the centres of two bays on your own board and write their pixel coordinates. Use the integer line algorithm for the line between them and make a table of the first 12 pixels: step, error value, decision and pixel (x, y). (b) Use the midpoint circle algorithm for the radius of your own bus marker and list the pixels of the first octant. Check both against your program and attach the program's pixel list.}
+\textbf{(a) Write this.} Board position of a bay centre: $x_b = 10 + 0.28\,x$, $z_b = 12 + 0.28\,z$, rounded. Bay 1 centre (100, 240) $\to$ pixel \textbf{(38, 79)}. Bay 4 centre (460, 240) $\to$ pixel \textbf{(139, 79)}.\\
+$dx = |139-38| = 101$, $dy = -|79-79| = 0$, start error $err = dx + dy = 101$. Each step: $e2 = 2\cdot err$; if $e2 \ge dy$ move $x$ and $err \mathrel{+}= dy$; if $e2 \le dx$ move $y$ and $err \mathrel{+}= dx$.
+\renewcommand{\arraystretch}{1.15}
+\par\noindent\begin{tabular}{|c|c|L{7.4cm}|c|c|}
+\hline
+\textbf{Step} & $e2$ & \textbf{Decision} & \textbf{err after} & \textbf{Pixel (x, y)}\\\hline
+0 & -- & start & 101 & (38, 79)\\\hline
+1 & 202 & move x ($202 \ge 0$); $202 > 101$ so no y move & 101 & (39, 79)\\\hline
+2--11 & 202 & the same decision every step: move x only & 101 & (40,79) \ldots\ (49,79)\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+Write all 12 rows (steps 1 to 11 give x = 39, 40, \ldots, 49 and y = 79). Because the two bays are in one row, the line is flat and every decision is ``move x''.
+
+\textbf{Extra line with a slope (write it too, it shows the whole algorithm).} Entrance (23, 46) to route corner (31, 67): $dx = 8$, $dy = -21$, start $err = -13$. Move x if $e2 \ge -21$; move y if $e2 \le 8$.
+\renewcommand{\arraystretch}{1.1}
+\par\noindent\begin{tabular}{|c|c|L{3.3cm}|c|c|}
+\hline
+\textbf{Step} & $e2$ & \textbf{Decision} & \textbf{err after} & \textbf{Pixel}\\\hline
+0 & -- & start & $-13$ & (23, 46)\\\hline
+1 & $-26$ & move y & $-5$ & (23, 47)\\\hline
+2 & $-10$ & move x and y & $-18$ & (24, 48)\\\hline
+3 & $-36$ & move y & $-10$ & (24, 49)\\\hline
+4 & $-20$ & move x and y & $-23$ & (25, 50)\\\hline
+5 & $-46$ & move y & $-15$ & (25, 51)\\\hline
+6 & $-30$ & move y & $-7$ & (25, 52)\\\hline
+7 & $-14$ & move x and y & $-20$ & (26, 53)\\\hline
+8 & $-40$ & move y & $-12$ & (26, 54)\\\hline
+9 & $-24$ & move y & $-4$ & (26, 55)\\\hline
+10 & $-8$ & move x and y & $-17$ & (27, 56)\\\hline
+11 & $-34$ & move y & $-9$ & (27, 57)\\\hline
+12 & $-18$ & move x and y & $-22$ & (28, 58)\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+\textbf{(b) Write this.} Bus marker radius $r = 5$ (\code{busMarkerRadius}). Start $x = 0$, $y = 5$, $d = 1 - r = -4$. Repeat while $x \le y$: if $d < 0$ then $d \mathrel{+}= 2x + 3$; otherwise $d \mathrel{+}= 2(x-y) + 5$ and $y \mathrel{-}= 1$; then $x \mathrel{+}= 1$.
+\renewcommand{\arraystretch}{1.15}
+\par\noindent\begin{tabular}{|c|c|c|L{7cm}|}
+\hline
+$x$ & $y$ & $d$ here & \textbf{Next step}\\\hline
+0 & 5 & $-4$ & $d<0$: $d = -4 + 3 = -1$\\\hline
+1 & 5 & $-1$ & $d<0$: $d = -1 + 5 = 4$\\\hline
+2 & 5 & 4 & $d \ge 0$: $d = 4 + 2(2-5) + 5 = 3$, $y = 4$\\\hline
+3 & 4 & 3 & $d \ge 0$: $d = 3 + 2(3-4) + 5 = 6$, $y = 3$; now $x=4 > y=3$, stop\\\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+
+First-octant pixels (from the centre): \textbf{(0,5), (1,5), (2,5), (3,4)}. The program copies each one into all 8 octants.
+
+\textbf{Check and attach.} Open \code{index.html}, press the \textbf{L} key, open the browser console (F12) and take a screenshot of the two tables it prints (H3(a) from [38,79] to [139,79], and H3(b) radius 5). Print it and attach it to your handwritten page. Write ``matches the program'' if the pixels are the same.
+\handfoot
