@@ -421,6 +421,7 @@ const SETTINGS = {
   gaitEase: 6,
   toneEase: 3,
   countEvery: 0.8,
+  countEase: 0.3,
   toneOn: 0.75,
   toneOff: 0.25,
   strideLength: 9,

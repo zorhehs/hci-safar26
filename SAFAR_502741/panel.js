@@ -294,12 +294,15 @@ function tick(el) {
 }
 
 // Writes text into an element only when it changed, so the page and screen readers are not
-// touched every frame. A changed text fades in. Input: element, text. Output: none.
+// touched every frame. A new sentence fades in, but a text whose only change is a number (the
+// minutes counting down, the clock) is swapped quietly, so nothing flickers every second.
+// Input: element, text. Output: none.
 function setNode(el, text) {
   if (el.textContent === text) return;
   const first = el.textContent === "";
+  const numbersOnly = el.textContent.replace(/\d+/g, "#") === text.replace(/\d+/g, "#");
   el.textContent = text;
-  if (!first) tick(el);
+  if (!first && !numbersOnly) tick(el);
 }
 
 // Builds one departures row, or updates the row that already exists for this bus, changing
@@ -380,7 +383,8 @@ function updatePanel(app) {
   const slow = updateBars(app);
   if (!(Math.abs(app.clockTime - app.countAt) < SETTINGS.countEvery)) {
     app.countAt = app.clockTime;
-    setText("live-slow", slow + " of " + SETTINGS.passengerCount);
+    app.slowShown = app.slowShown === undefined ? slow : app.slowShown + (slow - app.slowShown) * SETTINGS.countEase;
+    setText("live-slow", Math.round(app.slowShown) + " of " + SETTINGS.passengerCount);
   }
   setText("live-time", time);
   updateDepartures(app);
